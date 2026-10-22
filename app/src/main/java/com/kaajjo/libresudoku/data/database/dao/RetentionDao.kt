@@ -44,6 +44,9 @@ interface RetentionDao {
     @Query("SELECT * FROM album_reward ORDER BY reward_id")
     suspend fun allAlbumRewards(): List<AlbumReward>
 
+    @Query("SELECT * FROM album_reward ORDER BY reward_id")
+    fun albumRewardsFlow(): Flow<List<AlbumReward>>
+
     @Query("DELETE FROM paw_seal")
     suspend fun clearPaws()
 

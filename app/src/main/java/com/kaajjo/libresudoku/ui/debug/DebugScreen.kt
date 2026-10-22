@@ -153,6 +153,26 @@ fun DebugScreen(
             item {
                 val log by viewModel.log.collectAsStateWithLifecycle()
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Reten\u00e7\u00e3o (Desafio, miss\u00f5es, patinhas)", style = MaterialTheme.typography.titleMedium)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { viewModel.completeDailyNow() }) { Text("Concluir desafio") }
+                        OutlinedButton(onClick = { viewModel.completeGameNow() }) { Text("Partida simulada") }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { viewModel.fillPawsTo(false) }) { Text("Patinhas at\u00e9 60%") }
+                        OutlinedButton(onClick = { viewModel.fillPawsTo(true) }) { Text("Patinhas at\u00e9 100%") }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { viewModel.showRetentionState() }) { Text("Estado") }
+                        OutlinedButton(onClick = { viewModel.resetRetentionAll() }) { Text("Zerar reten\u00e7\u00e3o") }
+                    }
+                    if (log.isNotEmpty()) Text(log, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+
+            item {
+                val log by viewModel.log.collectAsStateWithLifecycle()
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Premium e Sem An\u00fancios (simulado)", style = MaterialTheme.typography.titleMedium)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = { viewModel.accessSubscribe(PremiumPlan.YEARLY) }) { Text("Anual") }

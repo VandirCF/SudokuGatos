@@ -752,7 +752,8 @@ class GameViewModel @Inject constructor(
             livesLeft = state.livesLeft,
             reward = rewardManager.calculate(state.gameDifficulty, state.livesLeft),
             personalBestText = best.toKotlinDuration().toFormattedString(),
-            newRecord = newRecord
+            newRecord = newRecord,
+            boardUid = navArgs.gameUid
         )
     }
 

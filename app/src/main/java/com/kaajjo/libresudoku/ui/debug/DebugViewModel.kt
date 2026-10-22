@@ -9,6 +9,14 @@ import com.kaajjo.libresudoku.ads.InterstitialEvent
 import com.kaajjo.libresudoku.ads.RewardedPlacement
 import com.kaajjo.libresudoku.ads.watchRewarded
 import com.kaajjo.libresudoku.billing.AccessManager
+import com.kaajjo.libresudoku.core.qqwing.GameDifficulty
+import com.kaajjo.libresudoku.core.qqwing.GameType
+import com.kaajjo.libresudoku.domain.game.GameEvent
+import com.kaajjo.libresudoku.retention.DailyChallengeManager
+import com.kaajjo.libresudoku.retention.MissionManager
+import com.kaajjo.libresudoku.retention.PawSealManager
+import com.kaajjo.libresudoku.retention.RetentionCoordinator
+import com.kaajjo.libresudoku.retention.RetentionStore
 import com.kaajjo.libresudoku.billing.EntitlementManager
 import com.kaajjo.libresudoku.billing.EntitlementStore
 import com.kaajjo.libresudoku.billing.PremiumPlan
@@ -47,7 +55,12 @@ class DebugViewModel @Inject constructor(
     private val purchases: PurchaseManager,
     private val access: AccessManager,
     private val accessProvider: RoutingAccessProvider,
-    private val entitlementStore: EntitlementStore
+    private val entitlementStore: EntitlementStore,
+    private val retention: RetentionCoordinator,
+    private val dailyChallenge: DailyChallengeManager,
+    private val pawSeals: PawSealManager,
+    private val retentionStore: RetentionStore,
+    private val missionManager: MissionManager
 ) : ViewModel() {
     val ownedIds = themeManager.ownedIds
     val activeTheme = themeManager.activeTheme
@@ -247,6 +260,58 @@ class DebugViewModel @Inject constructor(
 
     fun showAccessState() {
         _log.value = accessSummary()
+    }
+
+    // ---- Retenção (Fase 6): Desafio Diário, missões, patinhas e sequência
+    private fun fakeCompleted(
+        uid: Long, difficulty: GameDifficulty, mistakes: Int = 0, hints: Int = 0, seconds: Long = 120
+    ) = GameEvent.Completed(
+        boardUid = uid, difficulty = difficulty, type = GameType.Default9x9, timeSeconds = seconds,
+        mistakes = mistakes, livesLeft = GameConfig.STARTING_LIVES - mistakes, hintsUsed = hints,
+        advancedHintsUsed = 0, perfectGame = mistakes == 0, isDailyChallenge = false, isCustomPuzzle = false,
+        completedAtMillis = timeGuard.nowMillis()
+    )
+
+    fun completeDailyNow() = viewModelScope.launch {
+        val uid = dailyChallenge.ensureTodayBoard()
+        retention.onCompleted(fakeCompleted(uid, dailyChallenge.difficultyFor(timeGuard.today())))
+        _log.value = "desafio de hoje concluido (simulado)"
+    }
+
+    fun completeGameNow() = viewModelScope.launch {
+        retention.onCompleted(fakeCompleted(-System.nanoTime(), GameDifficulty.Moderate))
+        _log.value = "partida simulada concluida (perfeita, media, 2 min)"
+    }
+
+    /** Concede as patinhas que faltam para a meta de figurinha (60%) ou para a brilhante (100%). */
+    fun fillPawsTo(shiny: Boolean) = viewModelScope.launch {
+        val day = timeGuard.today()
+        val month = java.time.YearMonth.from(day)
+        pawSeals.noteAppOpen(day)
+        val goals = pawSeals.goals(month)
+        val target = if (shiny) goals.shinyGoal else goals.stickerGoal
+        var current = storage.pawCount(month)
+        var i = 0
+        while (current < target && i < 200) {
+            if (pawSeals.award("debug_${month}_${i++}", day) != null) current++
+        }
+        _log.value = "patinhas do mes: $current/$target (meta ${if (shiny) "brilhante" else "figurinha"})"
+    }
+
+    fun showRetentionState() = viewModelScope.launch {
+        val s = retentionStore.read()
+        val day = timeGuard.today()
+        val goals = pawSeals.goals(java.time.YearMonth.from(day))
+        _log.value = "dia=$day sequencia=${s.streakCount}/max ${s.streakMax} protecoes=${s.protections} " +
+            "missao2=${s.mission2Id} m1=${s.m1Done} m2=${s.m2Done} partidasHoje=${s.gamesToday} " +
+            "patinhas=${storage.pawCount(java.time.YearMonth.from(day))}/${goals.stickerGoal} " +
+            "(possiveis ${goals.possible}, dias ${goals.eligibleDays}, aquecimento=${goals.warmUp})"
+    }
+
+    fun resetRetentionAll() = viewModelScope.launch {
+        retentionStore.reset()
+        storage.resetAll()
+        _log.value = "retencao zerada (estado, patinhas, figurinhas, recompensas do album)"
     }
 
     fun showRetentionSummary() = viewModelScope.launch {

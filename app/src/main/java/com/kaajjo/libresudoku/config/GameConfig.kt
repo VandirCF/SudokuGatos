@@ -1,5 +1,7 @@
 package com.kaajjo.libresudoku.config
 
+import com.kaajjo.libresudoku.core.qqwing.GameDifficulty
+
 /**
  * Parâmetros centralizados do jogo (plano mestre, seção D2).
  * Nada de economia, produtos, missões ou figurinhas deve ficar fora daqui.
@@ -81,6 +83,7 @@ object GameConfig {
     const val MILESTONE_25_SACHETS = 100
     const val MILESTONE_50_SACHETS = 150
     const val MILESTONE_60_SACHETS = 200
+    const val MILESTONE_100_SACHETS = 300
     const val MIN_ELIGIBLE_DAYS_FOR_STICKER = 7
     const val ALBUM_6_STICKERS_REWARD_SACHETS = 300
     const val STICKER_COLLECTION_1_ID = "colecao_1_2026_11_a_2027_10"
@@ -91,4 +94,24 @@ object GameConfig {
     val STREAK_REWARDS = mapOf(1 to 10, 3 to 30, 7 to 70, 30 to 300)
     const val STREAK_PROTECTION_COST_SACHETS = 150
     const val STREAK_PROTECTION_COST_GOLDEN = 10
+
+    // Desafio Diário, missões e Álbum (Fase 6; valores PROVISÓRIOS)
+    /** Dificuldade do Desafio Diário de segunda (índice 0) a domingo (índice 6). */
+    val DAILY_DIFFICULTIES = listOf(
+        GameDifficulty.Easy, GameDifficulty.Easy, GameDifficulty.Moderate, GameDifficulty.Moderate,
+        GameDifficulty.Hard, GameDifficulty.Hard, GameDifficulty.Challenge
+    )
+    const val DAILY_SEED_SALT = 20_261_101L
+    const val MISSION_MAX_HINTS = 1
+    const val MISSION_FAST_SECONDS = 600L
+    const val ALBUM_REWARD_SIX = "six_stickers"
+    const val ALBUM_REWARD_TWELVE = "twelve_stickers"
+    const val ALBUM_REWARD_TWELVE_SHINY = "twelve_shiny"
+    const val ALBUM_12_STICKERS_REWARD_SACHETS = 500
+    const val ACHIEVEMENT_COLLECTOR_THEMES = 4
+    const val ACHIEVEMENT_TEN_GAMES = 10
+    const val ACHIEVEMENT_HUNDRED_GAMES = 100
+    const val ACHIEVEMENT_TEN_PERFECT = 10
+    const val NOTIFICATION_NEAR_PAWS = 4
+    const val NOTIFICATION_HOUR = 19
 }

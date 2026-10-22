@@ -33,6 +33,11 @@ import com.kaajjo.libresudoku.ads.LocalAdGuard
 import com.kaajjo.libresudoku.ads.LocalAdManager
 import com.kaajjo.libresudoku.core.PreferencesConstants
 import com.kaajjo.libresudoku.billing.AccessManager
+import com.kaajjo.libresudoku.retention.RetentionCoordinator
+import com.kaajjo.libresudoku.retention.RetentionStore
+import com.kaajjo.libresudoku.retention.StickerReminderScheduler
+import com.kaajjo.libresudoku.destinations.AlbumScreenDestination
+import com.kaajjo.libresudoku.ui.retention.RetentionOverlays
 import com.kaajjo.libresudoku.billing.PurchaseManager
 import com.kaajjo.libresudoku.destinations.GameScreenDestination
 import com.kaajjo.libresudoku.destinations.PlansScreenDestination
@@ -90,10 +95,17 @@ class MainActivity : AppCompatActivity() {
     @Inject
     lateinit var accessManager: AccessManager
 
+    @Inject
+    lateinit var retentionCoordinator: RetentionCoordinator
+
+    @Inject
+    lateinit var retentionStore: RetentionStore
+
     override fun onStart() {
         super.onStart()
         // ao voltar do segundo plano: reconfere compras e assinatura (reembolso, expiração, renovação)
         lifecycleScope.launch { accessManager.refresh() }
+        lifecycleScope.launch { retentionCoordinator.onAppOpen() }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -107,6 +119,10 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch { themeStore.reconcile() }
         purchaseManager.start()
         accessManager.start()
+        retentionCoordinator.start()
+        lifecycleScope.launch {
+            StickerReminderScheduler.apply(applicationContext, retentionStore.read().notificationsEnabled)
+        }
         // Consentimento (UMP) primeiro; o SDK de anúncios só inicia se for permitido.
         adManager.start(this)
 
@@ -190,9 +206,15 @@ class MainActivity : AppCompatActivity() {
                             startRoute = NavGraphs.root.startRoute,
                             modifier = Modifier.padding(paddingValues)
                         )
+                        val overlaysEnabled =
+                            navBackStackEntry?.destination?.route?.startsWith(GameScreenDestination.route) != true
                         AccessOverlays(
-                            enabled = navBackStackEntry?.destination?.route?.startsWith(GameScreenDestination.route) != true,
+                            enabled = overlaysEnabled,
                             onSeePlans = { navController.navigate(PlansScreenDestination()) }
+                        )
+                        RetentionOverlays(
+                            enabled = overlaysEnabled,
+                            onOpenAlbum = { navController.navigate(AlbumScreenDestination()) }
                         )
                     }
                 }

@@ -12,7 +12,7 @@ Fonte da verdade: `Novo_Modelo_Sudoku para gatos.md` (plano mestre v3).
 - [x] **Fase 3 — Anúncios por evento (AdMob)** — concluída, aguardando aprovação (ver "Relatório da Fase 3"; refeita sobre o ajuste de idiomas)
 - [x] Fase 4 — Loja Gatil e Sachês Dourados
 - [x] Fase 5 — Sem Anúncios, Premium, épicos e Pretinho
-- [ ] Fase 6 — Retenção: Desafio Diário, missões, patinhas, figurinhas, Álbum
+- [x] Fase 6 — Retenção: Desafio Diário, missões, patinhas, figurinhas, Álbum
 - [ ] Fase 7 — Analytics, Remote Config, Starter Pack
 
 Branches: `robot-sudoku-tema` (tema de teste), `fase-0-diagnostico` (este relatório). Uma branch por fase a partir daqui.
@@ -161,6 +161,41 @@ Estimativa (a validar): Fase 1 ≈ 1–2 sem · Fase 2 ≈ 1–2 sem · Fase 3 �
 2. **Confirmar o `applicationId`** (ver acima).
 3. **Nome definitivo da loja** (hoje "Sudoku para Gatos").
 4. **Arte final das figurinhas** (ilustrador/ferramenta) — antes da Fase 6.
+
+## 9.7 Relatório da Fase 6 — Retenção: Desafio Diário, missões, Patinhas, Figurinhas, Álbum, conquistas e estatísticas
+
+> ⚠️ **Aviso:** a **Coleção 2** de figurinhas precisa estar cadastrada (dados + assets, nome e descrição nos 3 idiomas) **antes de Nov/2027**. Sem ela, o app não quebra: as patinhas continuam, o mês mostra "figurinha em breve" e os 60% concedem Sachês (evento registrado em log; analytics na Fase 7).
+
+**Entregue (branch `fase-6-retencao`), pacote `retention/`:**
+- **`DailyChallengeManager`:** um Sudoku 9x9 por dia gerado pela **semente da data** (o mesmo dia gera o mesmo tabuleiro com o mesmo código; teste automatizado compara com uma geração independente). Dificuldade por dia da semana (`GameConfig.DAILY_DIFFICULTIES`). O tabuleiro do dia fica guardado, então reabrir o app não gera outro. **Sequência 🔥** com prêmios em 1, 3, 7 e 30 dias (idempotentes) e **proteção de sequência** (150 Sachês ou 10 Sachês Dourados, máximo 2; mantém a sequência se faltar 1 dia). Perder um dia nunca zera o resto do progresso; a maior sequência é mantida.
+- **`MissionManager`:** 2 missões por dia. Missão 1 = Desafio Diário; missão 2 sorteada do pool configurável (sem repetir a do dia anterior, repetível pela data). Cada missão concede **Sachês + 1 Selo de Patinha**, no máximo 1 por missão e dia. O anúncio recompensado dobra **só os Sachês** (testado: a patinha não muda). Renovam à meia-noite local; missão não feita só fica sem marca.
+- **`PawSealManager`:** metas do mês (`patinhas_possíveis = 2 × dias_elegíveis`; figurinha em 60% arredondando para cima; brilhante em 100%) com **meta proporcional para quem começa no meio do mês** e **mês de aquecimento** abaixo de 7 dias elegíveis (sem figurinha, mas com Sachês). Marcos de 25%, 50%, 60% e 100%, progresso zerado na virada do mês, concessão idempotente. **Proteção de data:** com o relógio do aparelho suspeito (`TimeGuard`) a patinha não é concedida e o fato é registrado em log, sem acusar o jogador.
+- **`StickerManager` e Álbum:** estados Brilhante, Normal, Vazio (mês encerrado, sem cobrança), Mês atual (barra de patinhas) e Futuro ("?"); tela ampliada com nome, descrição, mês e data; **compartilhar** (imagem com a figurinha, o nome e o nome do jogo, via FileProvider); **recompensas do Álbum** (6 figurinhas → 300 Sachês; 12 → 500 Sachês + moldura "Ano 1" no tabuleiro + selo; 12 brilhantes → selo "Gateiro Lendário do Ano 1" e brilho na moldura), todas permanentes. Fallback "Em breve" para meses sem figurinha.
+- **Cerimônias de revelação** (a silhueta vira a figurinha; a brilhante tem borda dourada e chuva de faíscas), da recompensa do Álbum e de conquista nova, uma por vez e nunca durante uma partida. **Lembretes opcionais** (desligados por padrão, desativáveis no Álbum): WorkManager às 19h, só quando faltam de 1 a 4 patinhas, no máximo 3 por semana, sem tom de culpa.
+- **`AchievementManager`:** 13 conquistas com nomes temáticos (Primeiro Miau, 10 e 100 Sudokus, Patinhas Perfeitas, 10 Partidas Perfeitas, Gato Especialista, Sete Vidas, sequência de 30 dias, Colecionador, **Mestre do Gatil** derivada do Pretinho em tempo real, Primeira Figurinha, Primeira Brilhante, Álbum Completo — Ano 1). Tela Conquistas.
+- **`StatsManager`:** partidas concluídas, taxa de conclusão, Partidas Perfeitas, sequência atual e maior, figurinhas, patinhas por mês e melhor/médio por dificuldade; **Premium:** gráfico de evolução do tempo médio por mês e histórico detalhado (sem Premium os dados continuam guardados e aparece um convite discreto).
+- **Interface:** Home com o card do Desafio Diário (dificuldade, recompensa, sequência) e o resumo do mês (figurinha em silhueta, barra com marcos 25% / 50% / 60% 🎁 / 100% ✨, missões de hoje, dias restantes); "missões concluídas" na tela de resultado; Álbum e Conquistas no menu Mais; "Meu progresso" em Estatísticas.
+- **`RetentionCoordinator`:** escuta os eventos do jogo (o jogo não conhece missões nem figurinhas) e aciona tudo de forma idempotente. Estado em DataStore (`RetentionState`); patinhas, figurinhas e recompensas do Álbum continuam no banco, assinadas.
+- **Debug:** seção "Retenção" (concluir desafio, partida simulada, patinhas até 60% ou 100%, estado, zerar) e o "+30 dias" que já existia para avançar a data.
+- Textos em pt-BR, es e en (`strings_retention.xml`, termos do glossário).
+
+**Figurinhas nesta fase:** paridade total (as mesmas missões, patinhas, metas e figurinhas para Free, Sem Anúncios e Premium: nenhum caminho da retenção consulta direitos de compra); figurinhas e recompensas do Álbum não são afetadas por expiração, reembolso ou teste grátis do Premium (testes das Fases 5 e 6); nenhuma mensagem de culpa por missão ou mês perdido; nada se compra nem se ganha com anúncio (só os Sachês das missões dobram).
+
+**Testes:** 354 testes, 0 falhas (novos: `RetentionRulesTest` e `RetentionFlowTest`, incluindo a **jornada Nov/26 → Out/27** com as 12 figurinhas normais e brilhantes e as 3 recompensas do Álbum). Verificado no emulador: card do Desafio Diário e do mês, abrir o desafio do dia, conclusão (sequência 🔥, 2 missões, patinhas e meta proporcional), Álbum, Conquistas, Estatísticas, cerimônia da figurinha normal e da brilhante, mês sem figurinha ("em breve").
+
+**Como testar:** Mais → Configurações → Debug → "Retenção" (e "+30 dias" para virar o mês; a data de debug volta ao reiniciar o app).
+
+**Arte das 24 figurinhas:** continuam **placeholders** de boa qualidade (mesmo estilo nas 24, para o Álbum já ficar coeso). A arte final depende de ilustrador; o briefing de cada uma está em `FIGURINHAS_BRIEFING.md` e basta trocar os arquivos mantendo os nomes (`sticker_c1_AAAA_MM_normal` e `_brilhante`).
+
+**Limitações e decisões:**
+- O Desafio Diário é o mesmo para todos **com o mesmo código**; o gerador tem um limite de tempo por tabuleiro que, em um aparelho muito lento, poderia gerar outro. Um servidor ou um tabuleiro pré-gerado por data resolveria; fica para a Fase 7 se for necessário.
+- A proteção de data usa só o relógio ancorado do `TimeGuard`; a hora de rede/servidor (B9.9) entra na Fase 7.
+- Recompensa opcional "prévia gratuita de um tema por 24h" (6.1) **não** implementada (é opcional; evita um terceiro estado de posse de tema).
+- O pool da missão 2 ainda não adapta a dificuldade ao nível do jogador.
+- Notificações e compartilhamento de imagem foram escritos e testados em lógica, mas a entrega real da notificação e a folha de compartilhamento não foram exercitadas no emulador.
+- Analytics (evento de mês sem figurinha, relógio suspeito) por enquanto só em log; entram na Fase 7.
+
+**Próximo passo:** aprovar a Fase 6 e abrir a Fase 7 (analytics, Remote Config, Starter Pack e `COLECAO_2_GUIA.md`).
 
 ## 9.6 Relatório da Fase 5 — Sem Anúncios, Premium e temas Épicos/Lendário
 

@@ -11,6 +11,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.rounded.SettingsBackupRestore
+import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -29,6 +31,8 @@ import com.kaajjo.libresudoku.destinations.BackupScreenDestination
 import com.kaajjo.libresudoku.destinations.FoldersScreenDestination
 import com.kaajjo.libresudoku.destinations.LearnScreenDestination
 import com.kaajjo.libresudoku.destinations.SettingsCategoriesScreenDestination
+import com.kaajjo.libresudoku.destinations.AchievementsScreenDestination
+import com.kaajjo.libresudoku.destinations.AlbumScreenDestination
 import com.kaajjo.libresudoku.destinations.GatilScreenDestination
 import com.kaajjo.libresudoku.destinations.PlansScreenDestination
 import com.kaajjo.libresudoku.ui.components.AnimatedNavigation
@@ -77,6 +81,16 @@ fun MoreScreen(
                 title = stringResource(R.string.premium_title),
                 painter = rememberVectorPainter(Icons.Rounded.Star),
                 onClick = { navigator.navigate(PlansScreenDestination()) }
+            )
+            PreferenceRow(
+                title = stringResource(R.string.album_title),
+                painter = rememberVectorPainter(Icons.Rounded.PhotoLibrary),
+                onClick = { navigator.navigate(AlbumScreenDestination()) }
+            )
+            PreferenceRow(
+                title = stringResource(R.string.achievements_title),
+                painter = rememberVectorPainter(Icons.Rounded.EmojiEvents),
+                onClick = { navigator.navigate(AchievementsScreenDestination()) }
             )
             PreferenceRow(
                 title = stringResource(R.string.settings_title),

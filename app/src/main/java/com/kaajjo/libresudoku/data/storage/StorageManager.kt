@@ -61,6 +61,8 @@ class StorageManager @Inject constructor(
 
     suspend fun albumRewards(): List<AlbumReward> = dao.allAlbumRewards().filter { it.isValid() }
 
+    fun albumRewardsFlow(): Flow<List<AlbumReward>> = dao.albumRewardsFlow().map { list -> list.filter { it.isValid() } }
+
     /** Somente para o menu de debug. */
     suspend fun resetAll() {
         dao.clearPaws()

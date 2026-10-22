@@ -97,6 +97,8 @@ import com.kaajjo.libresudoku.ui.game.components.OutOfHintsDialog
 import com.kaajjo.libresudoku.ui.util.findActivity
 import kotlinx.coroutines.flow.MutableStateFlow
 import com.kaajjo.libresudoku.ui.game.components.GameResultDialog
+import com.kaajjo.libresudoku.ui.retention.ResultRetentionSection
+import com.kaajjo.libresudoku.ui.retention.rememberYearFrameModifier
 import com.kaajjo.libresudoku.ui.theme.cats.ThemeCatalog
 import com.kaajjo.libresudoku.ui.theme.cats.PeekingEyes
 import com.kaajjo.libresudoku.ui.theme.LocalCatTheme
@@ -382,8 +384,9 @@ private fun GameScreenContent(
                 if (catTheme.id == ThemeCatalog.PRETINHO) {
                     PeekingEyes(catTheme.cat.eyes, Modifier.align(Alignment.TopCenter).offset(y = (-11).dp))
                 }
+                val yearFrame = rememberYearFrameModifier()
                 Board(
-                    modifier = Modifier.blur(boardBlur).scale(boardScale, boardScale),
+                    modifier = Modifier.blur(boardBlur).scale(boardScale, boardScale).then(yearFrame),
                     board = if (uiState.showSolution) uiState.solvedBoard else uiState.gameBoard,
                     size = uiState.size,
                     mainTextSize = fontSize,
@@ -468,7 +471,8 @@ private fun GameScreenContent(
             onEvent = onEvent,
             doubled = uiState.rewardDoubled,
             rewardedAvailable = rewardedAvailable,
-            onWatchAd = onWatchAd
+            onWatchAd = onWatchAd,
+            missionsSection = { ResultRetentionSection(result.boardUid) }
         )
     }
     if (uiState.restartDialog) {

@@ -77,7 +77,16 @@ import com.kaajjo.libresudoku.core.qqwing.GameDifficulty
 import com.kaajjo.libresudoku.core.qqwing.GameType
 import com.kaajjo.libresudoku.core.utils.toFormattedString
 import com.kaajjo.libresudoku.data.database.model.SavedGame
+import com.kaajjo.libresudoku.destinations.AlbumScreenDestination
 import com.kaajjo.libresudoku.destinations.GameScreenDestination
+import com.kaajjo.libresudoku.ads.LocalAdManager
+import com.kaajjo.libresudoku.ads.RewardedPlacement
+import com.kaajjo.libresudoku.ads.watchRewarded
+import com.kaajjo.libresudoku.ui.retention.RetentionHomeSection
+import com.kaajjo.libresudoku.ui.retention.RetentionHomeViewModel
+import com.kaajjo.libresudoku.ui.util.findActivity
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.flow.MutableStateFlow
 import com.kaajjo.libresudoku.ui.components.AnimatedNavigation
 import com.kaajjo.libresudoku.ui.components.ScrollbarLazyColumn
 import com.kaajjo.libresudoku.ui.components.generation.GenerationDialog
@@ -221,6 +230,25 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), navigator: Destinatio
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+
+            val homeAdManager = LocalAdManager.current
+            val homeRewardedFlow = homeAdManager?.rewardedAvailable ?: remember { MutableStateFlow(false) }
+            val homeRewardedAvailable by homeRewardedFlow.collectAsStateWithLifecycle()
+            val homeActivity = LocalContext.current.findActivity()
+            val retentionViewModel: RetentionHomeViewModel = hiltViewModel()
+            RetentionHomeSection(
+                    onPlayDaily = { uid -> navigator.navigate(GameScreenDestination(uid, playedBefore = false)) },
+                    onOpenAlbum = { navigator.navigate(AlbumScreenDestination()) },
+                    rewardedAvailable = homeRewardedAvailable,
+                    onWatchToDouble = { kind ->
+                        if (homeAdManager != null && homeActivity != null) {
+                            homeAdManager.watchRewarded(homeActivity, RewardedPlacement.DOUBLE_MISSION) {
+                                retentionViewModel.doubleMission(kind)
+                            }
+                        }
+                    },
+                    viewModel = retentionViewModel
+            )
 
             Card(
                     modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),

@@ -25,6 +25,27 @@ import kotlin.math.sin
 fun ThemeDefinition.hasSpecialEffects(): Boolean =
     unlock == ThemeUnlock.PREMIUM || unlock == ThemeUnlock.COLLECTION
 
+/** Chuva de faíscas genérica (cerimônias de figurinha brilhante). */
+@Composable
+fun SparkleRain(colors: List<Color>, modifier: Modifier = Modifier, count: Int = 26) {
+    val transition = rememberInfiniteTransition(label = "sparkle_rain")
+    val phase = transition.animateFloat(
+        initialValue = 0f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(4200, easing = LinearEasing)), label = "sparkle_phase"
+    ).value
+    Canvas(modifier = modifier) {
+        for (i in 0 until count) {
+            val column = (i * 37 % count) / count.toFloat()
+            val speed = 0.6f + (i % 5) * 0.12f
+            val t = (phase * speed + i / count.toFloat()) % 1f
+            val x = size.width * (0.04f + 0.92f * column) + 14f * sin((t * 2f + i) * PI.toFloat())
+            val y = size.height * t
+            val strength = sin(t * PI.toFloat()).coerceIn(0f, 1f)
+            drawSparkle(Offset(x, y), (6f + (i % 4) * 3f) * strength, colors[i % colors.size].copy(alpha = 0.25f + 0.6f * strength))
+        }
+    }
+}
+
 /**
  * Efeito de vitória exclusivo: chuva de faíscas na cor do tema (dourado no Bengal, prata-azulado no
  * Azul Russo, âmbar no Pretinho). Apenas decorativo e sem interação.

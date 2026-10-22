@@ -18,6 +18,9 @@ Tom: fofo e acolhedor nos 3 idiomas, sem tradução literal robótica. Datas, me
 | Sem Anúncios / Premium | Sin anuncios / Premium | No Ads / Premium |
 | Teste grátis | Prueba gratis | Free trial |
 | Mestre do Gatil | Maestro de la Gatería | Cattery Master |
+| Sequência (🔥) | Racha | Streak |
+| Desafio Diário | Desafío Diario | Daily Challenge |
+| Selo de Patinha | Sello de Patita | Paw Seal |
 | Gateiro (nível básico) | Gatero | Cat Lover |
 | Especial / Épico / Lendário | Especial / Épico / Legendario | Special / Epic / Legendary |
 | Desafio Diário | Desafío Diario | Daily Challenge |

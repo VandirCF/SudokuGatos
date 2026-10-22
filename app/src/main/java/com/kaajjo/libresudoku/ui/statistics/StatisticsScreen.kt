@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kaajjo.libresudoku.R
+import com.kaajjo.libresudoku.destinations.PlansScreenDestination
 import com.kaajjo.libresudoku.core.qqwing.GameDifficulty
 import com.kaajjo.libresudoku.core.qqwing.GameType
 import com.kaajjo.libresudoku.data.datastore.AppSettingsManager
@@ -112,6 +113,7 @@ fun StatisticsScreen(
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            ProgressStatsSection(onSeePlans = { navigator.navigate(PlansScreenDestination()) })
             ChipRowDifficulty(
                 items = listOf(
                     GameDifficulty.Unspecified,

@@ -35,6 +35,8 @@ enum class EconomySource(val id: String) {
     NO_ADS_PURCHASE("no_ads_purchase"),
     MONTHLY_CHALLENGE("monthly_challenge"),
     ALBUM_REWARD("album_reward"),
+    MISSION_REWARD("mission_reward"),
+    STREAK_REWARD("streak_reward"),
     DEBUG("debug"),
 
     // gastos

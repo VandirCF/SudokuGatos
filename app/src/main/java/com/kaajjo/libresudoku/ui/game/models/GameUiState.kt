@@ -169,5 +169,7 @@ data class GameResult(
     val personalBestText: String,
     val newRecord: Boolean,
     /** Comparativo "No Premium você receberia..." (só sem Premium e 1 a cada N partidas). */
-    val premiumComparison: PremiumComparison? = null
+    val premiumComparison: PremiumComparison? = null,
+    /** Id do tabuleiro concluído (a retenção do resultado é buscada por ele). */
+    val boardUid: Long = 0
 )
