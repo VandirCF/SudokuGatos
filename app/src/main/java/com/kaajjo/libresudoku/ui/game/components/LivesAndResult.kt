@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.kaajjo.libresudoku.R
+import com.kaajjo.libresudoku.ads.RewardedPlacement
 import com.kaajjo.libresudoku.config.GameConfig
 import com.kaajjo.libresudoku.ui.game.models.GameResult
 import com.kaajjo.libresudoku.ui.game.models.GameUiEvent
@@ -91,7 +92,12 @@ fun SachetAmount(
 }
 
 @Composable
-fun OutOfLivesDialog(uiState: GameUiState, onEvent: (GameUiEvent) -> Unit) {
+fun OutOfLivesDialog(
+    uiState: GameUiState,
+    onEvent: (GameUiEvent) -> Unit,
+    rewardedAvailable: Boolean = false,
+    onWatchAd: (RewardedPlacement, GameUiEvent) -> Unit = { _, _ -> }
+) {
     val canRecover = uiState.lifeRecoveries < GameConfig.MAX_LIFE_RECOVERIES_PER_GAME
     val cost = GameConfig.LIFE_COST_SACHETS
     val affordable = uiState.sachetBalance >= cost
@@ -129,6 +135,12 @@ fun OutOfLivesDialog(uiState: GameUiState, onEvent: (GameUiEvent) -> Unit) {
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    if (rewardedAvailable) {
+                        OutlinedButton(
+                            onClick = { onWatchAd(RewardedPlacement.RECOVER_LIFE, GameUiEvent.LifeRewardEarned) },
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text(stringResource(R.string.ad_watch_recover_life)) }
+                    }
                 } else {
                     Text(
                         text = stringResource(R.string.out_of_lives_limit_reached),
@@ -158,6 +170,9 @@ fun GameResultDialog(
     result: GameResult,
     onEvent: (GameUiEvent) -> Unit,
     modifier: Modifier = Modifier,
+    doubled: Boolean = false,
+    rewardedAvailable: Boolean = false,
+    onWatchAd: (RewardedPlacement, GameUiEvent) -> Unit = { _, _ -> },
     missionsSection: (@Composable () -> Unit)? = null
 ) {
     Dialog(
@@ -233,7 +248,7 @@ fun GameResultDialog(
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold
                                 )
-                                SachetAmount(reward.total)
+                                SachetAmount(if (doubled) reward.total * GameConfig.REWARDED_MULTIPLIER else reward.total)
                             }
                         }
                     }
@@ -243,6 +258,21 @@ fun GameResultDialog(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                }
+
+                if (reward.total > 0) {
+                    if (doubled) {
+                        Text(
+                            text = stringResource(R.string.ad_doubled),
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Bold
+                        )
+                    } else if (rewardedAvailable) {
+                        OutlinedButton(
+                            onClick = { onWatchAd(RewardedPlacement.DOUBLE_SACHETS, GameUiEvent.DoubleRewardEarned) },
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text(stringResource(R.string.ad_watch_double, reward.total)) }
+                    }
                 }
 
                 missionsSection?.invoke()
@@ -255,7 +285,12 @@ fun GameResultDialog(
                         .height(56.dp)
                 ) {
                     Text(
-                        text = if (reward.total > 0) stringResource(R.string.result_receive, reward.total)
+                        text = if (reward.total > 0) {
+                            stringResource(
+                                R.string.result_receive,
+                                if (doubled) reward.total * GameConfig.REWARDED_MULTIPLIER else reward.total
+                            )
+                        }
                         else stringResource(R.string.result_continue),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
@@ -293,5 +328,57 @@ private fun RewardRow(label: String, amount: Int, plus: Boolean = false) {
     ) {
         Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant)
         SachetAmount(amount, prefix = if (plus) "+" else "")
+    }
+}
+
+/** Sem dicas no estoque: comprar 1 com Sachês ou ganhar 1 com um anúncio recompensado (opcional). */
+@Composable
+fun OutOfHintsDialog(
+    uiState: GameUiState,
+    onEvent: (GameUiEvent) -> Unit,
+    rewardedAvailable: Boolean,
+    onWatchAd: (RewardedPlacement, GameUiEvent) -> Unit
+) {
+    val cost = GameConfig.HINT_COST_SACHETS
+    Dialog(onDismissRequest = { onEvent(GameUiEvent.DismissHintDialog) }) {
+        Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+            Column(
+                modifier = Modifier
+                    .padding(24.dp)
+                    .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.hint_dialog_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = stringResource(R.string.hint_dialog_text),
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Button(
+                    onClick = { onEvent(GameUiEvent.BuyHintWithSachets) },
+                    enabled = uiState.sachetBalance >= cost,
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text(stringResource(R.string.hint_buy_sachets, cost)) }
+                Text(
+                    text = stringResource(R.string.out_of_lives_balance, uiState.sachetBalance),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (rewardedAvailable) {
+                    OutlinedButton(
+                        onClick = { onWatchAd(RewardedPlacement.FREE_HINT, GameUiEvent.HintRewardEarned) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text(stringResource(R.string.ad_watch_free_hint)) }
+                }
+                TextButton(onClick = { onEvent(GameUiEvent.DismissHintDialog) }) {
+                    Text(stringResource(R.string.hint_dialog_cancel))
+                }
+            }
+        }
     }
 }

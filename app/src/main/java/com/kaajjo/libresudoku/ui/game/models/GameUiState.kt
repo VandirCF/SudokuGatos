@@ -54,6 +54,9 @@ import com.kaajjo.libresudoku.economy.RewardBreakdown
  * @property advancedHintsUsed Advanced hints applied in the current session.
  * @property outOfLivesDialog Whether the out-of-lives dialog is visible.
  * @property sachetBalance Current Sachê balance, shown in the out-of-lives dialog.
+ * @property hintStock Hints available to use in this and other games.
+ * @property hintDialog Whether the out-of-hints dialog is visible.
+ * @property rewardDoubled Whether the result reward was already doubled by a rewarded ad.
  * @property result The result screen data after finishing a game in this session, or null.
  * @property size The number of rows and columns in [gameBoard].
  */
@@ -96,7 +99,10 @@ data class GameUiState(
     val advancedHintsUsed: Int = 0,
     val outOfLivesDialog: Boolean = false,
     val sachetBalance: Int = 0,
-    val result: GameResult? = null
+    val result: GameResult? = null,
+    val hintStock: Int = 0,
+    val hintDialog: Boolean = false,
+    val rewardDoubled: Boolean = false
 ) {
     val size: Int get() = gameBoard.size
 }

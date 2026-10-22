@@ -27,7 +27,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navOptions
+import com.kaajjo.libresudoku.ads.AdGuard
+import com.kaajjo.libresudoku.ads.AdManager
+import com.kaajjo.libresudoku.ads.LocalAdGuard
+import com.kaajjo.libresudoku.ads.LocalAdManager
 import com.kaajjo.libresudoku.core.PreferencesConstants
+import com.kaajjo.libresudoku.economy.HintsManager
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import com.kaajjo.libresudoku.ui.theme.cats.ThemeCatalog
 import com.kaajjo.libresudoku.ui.theme.cats.ThemeManager
 import com.kaajjo.libresudoku.core.utils.GlobalExceptionHandler
@@ -59,12 +66,25 @@ class MainActivity : AppCompatActivity() {
     @Inject
     lateinit var settings: AppSettingsManager
 
+    @Inject
+    lateinit var adManager: AdManager
+
+    @Inject
+    lateinit var adGuard: AdGuard
+
+    @Inject
+    lateinit var hintsManager: HintsManager
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         if (!BuildConfig.DEBUG) {
             GlobalExceptionHandler.initialize(applicationContext, CrashActivity::class.java)
         }
+
+        lifecycleScope.launch { hintsManager.grantInitialStockOnce() }
+        // Consentimento (UMP) primeiro; o SDK de anúncios só inicia se for permitido.
+        adManager.start(this)
 
         setContent {
             val mainViewModel: MainActivityViewModel = hiltViewModel()
@@ -126,7 +146,11 @@ class MainActivity : AppCompatActivity() {
                             thinLineColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(0.25f)
                         )
                     }
-                CompositionLocalProvider(LocalBoardColors provides boardColors) {
+                CompositionLocalProvider(
+                    LocalBoardColors provides boardColors,
+                    LocalAdManager provides adManager,
+                    LocalAdGuard provides adGuard
+                ) {
                     Scaffold(
                         bottomBar = {
                             NavigationBarComponent(

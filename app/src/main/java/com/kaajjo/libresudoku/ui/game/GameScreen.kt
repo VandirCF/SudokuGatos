@@ -87,7 +87,14 @@ import com.kaajjo.libresudoku.ui.game.components.UndoRedoMenu
 import com.kaajjo.libresudoku.ui.game.models.GameUiEvent
 import com.kaajjo.libresudoku.ui.game.models.GameUiSideEffect
 import com.kaajjo.libresudoku.ui.game.models.GameUiState
+import com.kaajjo.libresudoku.ads.InterstitialEvent
+import com.kaajjo.libresudoku.ads.LocalAdManager
+import com.kaajjo.libresudoku.ads.RewardedPlacement
+import com.kaajjo.libresudoku.ads.watchRewarded
 import com.kaajjo.libresudoku.config.GameConfig
+import com.kaajjo.libresudoku.ui.game.components.OutOfHintsDialog
+import com.kaajjo.libresudoku.ui.util.findActivity
+import kotlinx.coroutines.flow.MutableStateFlow
 import com.kaajjo.libresudoku.ui.game.components.GameResultDialog
 import com.kaajjo.libresudoku.ui.game.components.LivesRow
 import com.kaajjo.libresudoku.ui.game.components.OutOfLivesDialog
@@ -171,10 +178,36 @@ fun GameScreen(
 
     BackHandler { viewModel.sendEvent(GameUiEvent.NavigateBack) }
 
+    val adManager = LocalAdManager.current
+    val activity = context.findActivity()
+    val rewardedFlow = adManager?.rewardedAvailable ?: remember { MutableStateFlow(false) }
+    val rewardedAvailable by rewardedFlow.collectAsStateWithLifecycle()
+
+    // Interstitial somente nas pausas naturais depois do resultado (B8.1); o resto segue direto.
+    val onEvent: (GameUiEvent) -> Unit = { event ->
+        val interstitialEvent = when (event) {
+            GameUiEvent.ResultNewGame -> InterstitialEvent.RESULT_NEW_GAME
+            GameUiEvent.ResultMenu -> InterstitialEvent.RESULT_MENU
+            else -> null
+        }
+        if (interstitialEvent != null && adManager != null && activity != null) {
+            adManager.showInterstitialIfEligible(activity, interstitialEvent) { viewModel.sendEvent(event) }
+        } else {
+            viewModel.sendEvent(event)
+        }
+    }
+    val onWatchAd: (RewardedPlacement, GameUiEvent) -> Unit = { placement, rewardedEvent ->
+        if (adManager != null && activity != null) {
+            adManager.watchRewarded(activity, placement) { viewModel.sendEvent(rewardedEvent) }
+        }
+    }
+
     GameScreenContent(
         uiState = uiState,
-        onEvent = viewModel::sendEvent,
-        restartButtonAngle = restartButtonAngle
+        onEvent = onEvent,
+        restartButtonAngle = restartButtonAngle,
+        rewardedAvailable = rewardedAvailable,
+        onWatchAd = onWatchAd
     )
 }
 
@@ -183,7 +216,9 @@ fun GameScreen(
 private fun GameScreenContent(
     uiState: GameUiState,
     onEvent: (GameUiEvent) -> Unit,
-    restartButtonAngle: Float
+    restartButtonAngle: Float,
+    rewardedAvailable: Boolean,
+    onWatchAd: (RewardedPlacement, GameUiEvent) -> Unit
 ) {
     val settings = uiState.settings
     val sudokuUtils = remember { SudokuUtils() }
@@ -404,10 +439,29 @@ private fun GameScreenContent(
         FirstGameDialog(onFinished = { onEvent(GameUiEvent.FirstGameFinished) })
     }
     if (uiState.outOfLivesDialog) {
-        OutOfLivesDialog(uiState = uiState, onEvent = onEvent)
+        OutOfLivesDialog(
+            uiState = uiState,
+            onEvent = onEvent,
+            rewardedAvailable = rewardedAvailable && uiState.lifeRecoveries < GameConfig.MAX_LIFE_RECOVERIES_PER_GAME,
+            onWatchAd = onWatchAd
+        )
+    }
+    if (uiState.hintDialog) {
+        OutOfHintsDialog(
+            uiState = uiState,
+            onEvent = onEvent,
+            rewardedAvailable = rewardedAvailable,
+            onWatchAd = onWatchAd
+        )
     }
     uiState.result?.let { result ->
-        GameResultDialog(result = result, onEvent = onEvent)
+        GameResultDialog(
+            result = result,
+            onEvent = onEvent,
+            doubled = uiState.rewardDoubled,
+            rewardedAvailable = rewardedAvailable,
+            onWatchAd = onWatchAd
+        )
     }
     if (uiState.restartDialog) {
         AlertDialog(
@@ -509,6 +563,7 @@ private fun GameControls(uiState: GameUiState, onEvent: (GameUiEvent) -> Unit) {
                 ToolbarItem(
                     modifier = Modifier.weight(1f),
                     painter = painterResource(R.drawable.ic_lightbulb_stars_24),
+                    badge = uiState.hintStock.toString(),
                     onClick = { onEvent(GameUiEvent.ToolbarClicked(ToolBarItem.Hint)) }
                 )
             }

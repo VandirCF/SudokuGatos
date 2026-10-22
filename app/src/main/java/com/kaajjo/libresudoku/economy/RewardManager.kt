@@ -76,4 +76,43 @@ class RewardManager @Inject constructor(private val economy: EconomyManager) {
         }
         return granted
     }
+
+    /**
+     * Rewarded de "dobrar": concede a diferença (multiplicador - 1) sobre a recompensa já recebida,
+     * uma única vez por partida. A parcela Premium segue registrada à parte.
+     */
+    suspend fun grantDouble(gameUid: Long, breakdown: RewardBreakdown, premiumProvisional: Boolean = false): Boolean {
+        val factor = GameConfig.REWARDED_MULTIPLIER - 1
+        var granted = false
+        if (breakdown.commonPart > 0) {
+            granted = economy.earn(
+                Currency.SACHET, breakdown.commonPart * factor, EconomySource.REWARD_AD,
+                idempotencyKey = "game_reward_double:$gameUid"
+            ) is EarnResult.Granted
+        }
+        if (breakdown.premiumPart > 0) {
+            economy.earn(
+                Currency.SACHET, breakdown.premiumPart * factor, EconomySource.PREMIUM_BONUS,
+                provisional = premiumProvisional, idempotencyKey = "game_reward_double_premium:$gameUid"
+            )
+        }
+        return granted
+    }
+
+    /**
+     * Dobra somente os Sachês de uma missão diária (uma vez por missão e dia). Patinhas pertencem ao
+     * StorageManager e nunca passam por aqui: anúncio algum concede patinha (B9.1).
+     */
+    suspend fun grantMissionDouble(missionId: String, dayKey: String, missionSachets: Int): Boolean {
+        val extra = missionSachets * (GameConfig.REWARDED_MULTIPLIER - 1)
+        if (extra <= 0) return false
+        return economy.earn(
+            Currency.SACHET, extra, EconomySource.REWARD_AD,
+            idempotencyKey = "mission_double:$missionId:$dayKey"
+        ) is EarnResult.Granted
+    }
+
+    /** Rewarded da loja: pequena quantia de Sachês (o limite diário é de [AdManager]). */
+    suspend fun grantStoreSachets(): Boolean =
+        economy.earn(Currency.SACHET, GameConfig.REWARDED_STORE_SACHETS, EconomySource.REWARD_AD) is EarnResult.Granted
 }

@@ -27,6 +27,9 @@ android {
         // So pt, es e en vao para o app (en-rXA = pseudo-locale de textos longos, gerado apenas no debug)
         resourceConfigurations += listOf("pt", "es", "en", "en-rXA")
 
+        // IDs de TESTE do AdMob (documentação do Google). Trocar pelos reais só na publicação.
+        manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
+
         ksp {
             arg("room.schemaLocation", "${projectDir}/schemas")
         }
@@ -128,5 +131,6 @@ dependencies {
     ksp(libs.hilt.common.compiler)
     ksp(libs.hilt.work)
     implementation(libs.materialKolor)
+    implementation(libs.play.services.ads)
 
 }

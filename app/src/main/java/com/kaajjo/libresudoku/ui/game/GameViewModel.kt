@@ -32,6 +32,7 @@ import com.kaajjo.libresudoku.domain.usecase.board.UpdateBoardUseCase
 import com.kaajjo.libresudoku.domain.usecase.record.GetAllRecordsUseCase
 import com.kaajjo.libresudoku.economy.Currency
 import com.kaajjo.libresudoku.economy.EconomyManager
+import com.kaajjo.libresudoku.economy.HintsManager
 import com.kaajjo.libresudoku.economy.LivesManager
 import com.kaajjo.libresudoku.economy.RewardManager
 import com.kaajjo.libresudoku.economy.SpendResult
@@ -81,6 +82,7 @@ class GameViewModel @Inject constructor(
     private val livesManager: LivesManager,
     private val rewardManager: RewardManager,
     private val economyManager: EconomyManager,
+    private val hintsManager: HintsManager,
     private val gameEvents: GameEventBus,
     private val timeGuard: TimeGuard
 ) : ViewModel() {
@@ -131,6 +133,9 @@ class GameViewModel @Inject constructor(
                     request.completed.complete(Unit)
                 }
             }
+        }
+        viewModelScope.launch {
+            hintsManager.stock.collect { stock -> _uiState.update { it.copy(hintStock = stock) } }
         }
         viewModelScope.launch {
             economyManager.balanceFlow(Currency.SACHET).collect { balance ->
@@ -213,6 +218,11 @@ class GameViewModel @Inject constructor(
             GameUiEvent.DismissResult -> _uiState.update { it.copy(result = null) }
             GameUiEvent.ResultNewGame -> requestNewGameAndLeave()
             GameUiEvent.ResultMenu -> leaveScreen(GameUiSideEffect.NavigateBack)
+            GameUiEvent.BuyHintWithSachets -> buyHintWithSachets()
+            GameUiEvent.DismissHintDialog -> dismissHintDialog()
+            GameUiEvent.HintRewardEarned -> hintRewardEarned()
+            GameUiEvent.LifeRewardEarned -> lifeRewardEarned()
+            GameUiEvent.DoubleRewardEarned -> doubleRewardEarned()
         }
 
         onGameStateChanged(previous)
@@ -560,7 +570,7 @@ class GameViewModel @Inject constructor(
         when (item) {
             ToolBarItem.Undo -> if (undoRedoManager.canUndo()) restoreMove(undoRedoManager.undo())
             ToolBarItem.Redo -> if (undoRedoManager.canRedo()) undoRedoManager.redo()?.let(::restoreMove)
-            ToolBarItem.Hint -> if (!state.settings.disableHints) useHint()
+            ToolBarItem.Hint -> if (!state.settings.disableHints) requestHint()
             ToolBarItem.Note -> _uiState.update { it.copy(notesToggled = !it.notesToggled, eraseButtonToggled = false) }
             ToolBarItem.Remove -> {
                 if (state.settings.inputMethod == 1 || state.eraseButtonToggled) toggleEraseButton()
@@ -589,6 +599,65 @@ class GameViewModel @Inject constructor(
         }
     }
 
+    /** Dica da partida: consome 1 do estoque; sem estoque, abre o diálogo de compra/anúncio. */
+    private fun requestHint() {
+        if (!selectedCellEditable()) return
+        viewModelScope.launch {
+            when (hintsManager.useOne()) {
+                is SpendResult.Success -> {
+                    if (selectedCellEditable()) useHint() else hintsManager.refundOne()
+                }
+                is SpendResult.Insufficient -> {
+                    pauseTimer()
+                    _uiState.update { it.copy(hintDialog = true) }
+                }
+                SpendResult.Invalid -> Unit
+            }
+        }
+    }
+
+    private fun dismissHintDialog() {
+        _uiState.update { it.copy(hintDialog = false) }
+        startTimer()
+    }
+
+    private fun buyHintWithSachets() {
+        if (!state.hintDialog) return
+        viewModelScope.launch {
+            when (hintsManager.buyOneWithSachets()) {
+                is SpendResult.Success -> {
+                    _uiState.update { it.copy(hintDialog = false) }
+                    startTimer()
+                    requestHint()
+                }
+                is SpendResult.Insufficient -> produceSideEffect(GameUiSideEffect.NotEnoughSachets)
+                SpendResult.Invalid -> Unit
+            }
+        }
+    }
+
+    private fun hintRewardEarned() {
+        viewModelScope.launch {
+            hintsManager.grantFromRewardedAd()
+            if (state.hintDialog) {
+                _uiState.update { it.copy(hintDialog = false) }
+                startTimer()
+                requestHint()
+            }
+        }
+    }
+
+    private fun lifeRewardEarned() {
+        if (state.outOfLivesDialog && livesManager.canRecover(state.lifeRecoveries)) applyLifeRecovery()
+    }
+
+    private fun doubleRewardEarned() {
+        val result = state.result ?: return
+        if (state.rewardDoubled || result.reward.total <= 0) return
+        _uiState.update { it.copy(rewardDoubled = true) }
+        viewModelScope.launch { rewardManager.grantDouble(navArgs.gameUid, result.reward) }
+    }
+
     private fun useHint() {
         if (!selectedCellEditable()) return
         clearNotesAtCell()
@@ -608,7 +677,8 @@ class GameViewModel @Inject constructor(
                 isLoading = false, settings = it.settings, gameType = it.gameType, gameDifficulty = it.gameDifficulty,
                 gameBoard = board, solvedBoard = it.solvedBoard, cages = it.cages,
                 remainingUsesList = countRemainingUses(board), timeText = duration.toFormattedString(),
-                allRecords = it.allRecords, renderNotes = it.renderNotes, sachetBalance = it.sachetBalance
+                allRecords = it.allRecords, renderNotes = it.renderNotes, sachetBalance = it.sachetBalance,
+                hintStock = it.hintStock
             )
         }
         undoRedoManager = UndoRedoManager(GameState(state.gameBoard, state.notes))
@@ -687,18 +757,7 @@ class GameViewModel @Inject constructor(
         if (!state.outOfLivesDialog || !livesManager.canRecover(state.lifeRecoveries)) return
         viewModelScope.launch {
             when (livesManager.recoverWithSachets()) {
-                is SpendResult.Success -> {
-                    _uiState.update {
-                        val recoveries = it.lifeRecoveries + 1
-                        it.copy(
-                            lifeRecoveries = recoveries,
-                            livesLeft = livesManager.livesLeft(it.mistakesCount, recoveries),
-                            outOfLivesDialog = false
-                        )
-                    }
-                    queueSave()
-                    startTimer()
-                }
+                is SpendResult.Success -> applyLifeRecovery()
                 is SpendResult.Insufficient -> produceSideEffect(GameUiSideEffect.NotEnoughSachets)
                 SpendResult.Invalid -> Unit
             }
@@ -712,6 +771,19 @@ class GameViewModel @Inject constructor(
         leaveScreen(GameUiSideEffect.NavigateBack)
     }
 
+    private fun applyLifeRecovery() {
+        _uiState.update {
+            val recoveries = it.lifeRecoveries + 1
+            it.copy(
+                lifeRecoveries = recoveries,
+                livesLeft = livesManager.livesLeft(it.mistakesCount, recoveries),
+                outOfLivesDialog = false
+            )
+        }
+        queueSave()
+        startTimer()
+    }
+
     private fun restartAfterOutOfLives() {
         if (state.outOfLivesDialog) resetGame()
     }
@@ -722,7 +794,7 @@ class GameViewModel @Inject constructor(
 
     private fun startTimer() {
         if (!screenResumed || !playRequested || state.isLoading || state.loadError || state.endGame ||
-            state.settings.firstGame || state.restartDialog || state.giveUpDialog || state.outOfLivesDialog ||
+            state.settings.firstGame || state.restartDialog || state.giveUpDialog || state.outOfLivesDialog || state.hintDialog ||
             timerJob?.isActive == true) return
         _uiState.update { it.copy(gamePlaying = true) }
         timerJob = viewModelScope.launch {

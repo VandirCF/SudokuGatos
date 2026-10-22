@@ -31,7 +31,15 @@ object GameConfig {
     const val DEFAULT_THEME_ID = "gato_laranja"
     const val LEGENDARY_REQUIRED_THEMES = 8 // Pretinho: possuir os temas 1 a 8
 
-    // Anúncios (Fase 3)
+    // Dicas (Fase 3): estoque inicial único e recompensa do rewarded
+    const val INITIAL_HINT_STOCK = 3 // PROVISÓRIO
+    const val HINT_REWARD_AMOUNT = 1
+
+    // Anúncios (Fase 3) — somente IDs de TESTE do AdMob; os reais entram na publicação
+    const val ADMOB_TEST_INTERSTITIAL_ID = "ca-app-pub-3940256099942544/1033173712"
+    const val ADMOB_TEST_REWARDED_ID = "ca-app-pub-3940256099942544/5224354917"
+    const val AD_BLOCK_AFTER_EVENT_SECONDS = 90 // sem interstitial logo após revelação, compra ou rewarded
+    const val REWARDED_STORE_SACHETS = 30 // PROVISÓRIO; "Sachês na loja" ganha tela na Fase 4
     const val INTERSTITIAL_EVERY_N_GAMES = 2
     const val INTERSTITIAL_MIN_COOLDOWN_SECONDS = 180 // trava de segurança, nunca gatilho
     const val INTERSTITIAL_MAX_PER_SESSION = 4 // PROVISÓRIO

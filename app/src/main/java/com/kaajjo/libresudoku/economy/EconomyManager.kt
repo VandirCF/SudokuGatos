@@ -16,7 +16,10 @@ enum class Currency(val id: String) {
     SACHET("sachet"),
 
     /** Sachês Dourados ✨🐟: moeda premium, só por compra real ou bônus de produtos pagos. */
-    GOLDEN("golden")
+    GOLDEN("golden"),
+
+    /** Dicas: estoque que a dica da partida consome (comprável com Sachês ou ganha com anúncio). */
+    HINT("hint")
 }
 
 /** Origem de cada lançamento (B4). Os ids são gravados no banco; não renomear. */

@@ -200,4 +200,29 @@ sealed interface GameUiEvent {
      * Returns to the menu from the result screen
      */
     data object ResultMenu : GameUiEvent
+
+    /**
+     * Buys one hint with Sachês from the out-of-hints dialog and uses it on the selected cell
+     */
+    data object BuyHintWithSachets : GameUiEvent
+
+    /**
+     * Closes the out-of-hints dialog without using a hint
+     */
+    data object DismissHintDialog : GameUiEvent
+
+    /**
+     * The player completed a rewarded ad offered for a free hint
+     */
+    data object HintRewardEarned : GameUiEvent
+
+    /**
+     * The player completed a rewarded ad offered to recover a life
+     */
+    data object LifeRewardEarned : GameUiEvent
+
+    /**
+     * The player completed a rewarded ad offered to double the game reward
+     */
+    data object DoubleRewardEarned : GameUiEvent
 }
