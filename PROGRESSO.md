@@ -8,7 +8,8 @@ Fonte da verdade: `Novo_Modelo_Sudoku para gatos.md` (plano mestre v3).
 - [x] **Fase 0 — Diagnóstico** (aprovada em 22/10/2026)
 - [x] **Fase 1 — Sistema de temas e migração do "Robôs"** (+ dados das 12 figurinhas, `TimeGuard`) — concluída, aguardando aprovação (ver "Relatório da Fase 1")
 - [x] **Fase 2 — Núcleo: vidas, Sachês, fim de partida** — concluída, aguardando aprovação (ver "Relatório da Fase 2")
-- [ ] Fase 3 — Anúncios por evento (AdMob)
+- [x] **Ajuste — idiomas (pt-BR/es/en) e atalho de temas** — concluído, aguardando aprovação (branch `ajuste-idiomas-e-atalho-tema`; ver "Relatório do ajuste")
+- [ ] Fase 3 — Anúncios por evento (AdMob) — **pausada**: trabalho em andamento no commit local `be86e10` (`fase-3-anuncios`), a ser refeito sobre este ajuste
 - [ ] Fase 4 — Loja Gatil e Sachês Dourados
 - [ ] Fase 5 — Sem Anúncios, Premium, épicos e Pretinho
 - [ ] Fase 6 — Retenção: Desafio Diário, missões, patinhas, figurinhas, Álbum
@@ -160,6 +161,37 @@ Estimativa (a validar): Fase 1 ≈ 1–2 sem · Fase 2 ≈ 1–2 sem · Fase 3 �
 2. **Confirmar o `applicationId`** (ver acima).
 3. **Nome definitivo da loja** (hoje "Sudoku para Gatos").
 4. **Arte final das figurinhas** (ilustrador/ferramenta) — antes da Fase 6.
+
+## 9.3 Relatório do ajuste: idiomas e atalho de temas
+
+**Branch:** `ajuste-idiomas-e-atalho-tema` (a partir da Fase 2). A Fase 3 ficou pausada e será refeita em cima deste ajuste, com os textos novos nos 3 idiomas.
+
+**Feito**
+- **Estrutura de idiomas:** `values/` = português do Brasil (padrão), `values-en/` e `values-es/` completos. O português antigo (`values-pt`, `values-pt-rBR`) foi fundido no padrão, com **39 textos que faltavam traduzidos**; o espanhol ganhou **83** (9 do projeto original e 74 meus). Os 26 idiomas extras ficam no repositório, mas **fora do app** (`resourceConfigurations` = pt, es, en e o pseudo-locale de debug).
+- **Glossário aplicado:** Pouches/Sobres/Sachês, Cattery/Gatería/Gatil, selos de nível curtos, nomes dos temas e das 12 figurinhas (nome e descrição) nos 3 idiomas. Resumos das configurações que citavam recursos removidos foram corrigidos. O app se chama "Sudoku para Gatos" (pt/es) e "Sudoku for Cats" (en), vindo de recurso de string.
+- **Lógica de idioma (`LanguageManager`):** 3 idiomas; na primeira abertura usa o idioma do sistema se for pt, es ou en, senão inglês; o idioma escolhido é salvo (AppCompat + Android 13+) e a troca é imediata, sem fechar o app (abaixo do Android 13 a tela é recriada; a partida é salva). `locales_config.xml` lista só pt-BR, es e en.
+- **Bandeiras:** 3 ícones vetoriais (BR, ES simplificada, GB) com toque de 48dp, descrição no idioma de destino, bandeira ativa com anel na cor do tema e as outras a 50%. Aparecem no canto superior direito da Home e na tela "Idioma" das Configurações (reduzida a 3 opções). Fade de 350 ms ao trocar.
+- **Atalho de temas:** silhueta de gato original na cor primária do tema ativo + "Tema", no canto superior esquerdo da Home (saldos de Sachês desceram para a linha de baixo). Abre a nova tela **Temas** (grade com os 9 temas, estado e preço), preparada para virar o Gatil na Fase 4. Item "Temas" também no menu Mais.
+- **Tela Sobre e crash:** removidos doações em cripto, Telegram, Weblate e links do projeto original; ficam GitHub do nosso projeto, créditos "Baseado no LibreSudoku (GPL-3.0), por kaajjo" e licenças. Texto do relatório de falha usa o nome do app. Rótulo "Importar sudoku" do manifest agora vem de recurso.
+- **Home rolável:** corrigido corte do cartão e do botão Jogar em tela pequena com fonte grande.
+- **Debug:** alternar PT/ES/EN e ligar o pseudo-locale `en-XA` (textos longos).
+- **Proteções:** `InternationalizationTest` (mesmas chaves e mesmos parâmetros nos 3 idiomas, só 3 idiomas oferecidos, nenhum texto fixo no código fora do debug). 232 testes passam.
+- **Documentos:** `GLOSSARIO_I18N.md` criado; regra de internacionalização acrescentada às "Regras de trabalho" (item 13) e às "Proibições" do plano mestre, mais a exigência de 3 idiomas nas figurinhas futuras e no `COLECAO_2_GUIA.md`.
+
+**Como testar:** instalar o debug; tocar nas bandeiras da Home e conferir Home, barra inferior, Mais, Configurações, Temas e Sobre nos 3 idiomas; Mais → Configurações → Debug para o pseudo-locale; no emulador, `wm size 720x1280` e fonte 1,3 para testar telas pequenas.
+
+**Verificado no emulador:** primeira abertura em inglês (sistema em inglês), troca imediata entre os 3 idiomas, persistência após reabrir, Home/Mais/Configurações/Idioma/Temas, pseudo-locale, tela pequena com fonte grande em espanhol.
+**Não verificado:** Android abaixo do 13 (caminho com recriação da tela), trocar o idioma com uma partida aberta (a troca só existe na Home e em Configurações), Sobre e Aprender em todos os idiomas, aparelhos reais.
+
+**Riscos e pendências**
+- Os 22 textos da Fase 3 (anúncios, dicas, privacidade) precisam dos 3 idiomas quando ela for refeita.
+- Cerca de 93 ícones ainda têm `contentDescription = null` (acessibilidade); não faz parte deste ajuste.
+- Textos do português herdados do projeto original podem ter outras estranhezas (corrigi "Aprender", "Pastas", "Backup e restauração"); vale uma revisão geral antes da publicação.
+- A listagem da loja (fastlane) ainda só tem en-US e fala do projeto original; localizar em pt-BR, es e en na publicação.
+- O nome do app no ícone do celular segue o idioma do sistema, não o do app (limitação do Android).
+- A arte placeholder do "Gato Branco" tem pouco contraste no cartão da tela Temas.
+
+**Próximo passo sugerido:** aprovar o ajuste e retomar a Fase 3 sobre esta base.
 
 ## 9.2 Relatório da Fase 2
 

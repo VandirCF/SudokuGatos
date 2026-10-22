@@ -5,10 +5,16 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -51,6 +57,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -73,6 +81,8 @@ import com.kaajjo.libresudoku.ui.components.ScrollbarLazyColumn
 import com.kaajjo.libresudoku.ui.components.generation.GenerationDialog
 import com.kaajjo.libresudoku.ui.components.generation.GenerationState
 import com.kaajjo.libresudoku.ui.components.board.BoardPreview
+import com.kaajjo.libresudoku.destinations.ThemesScreenDestination
+import com.kaajjo.libresudoku.ui.components.LanguageFlagsRow
 import com.kaajjo.libresudoku.ui.game.components.SachetAmount
 import com.kaajjo.libresudoku.ui.theme.LocalCatTheme
 import com.kaajjo.libresudoku.ui.theme.cats.CatIllustration
@@ -137,22 +147,48 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), navigator: Destinatio
             ),
             containerColor = Color.Transparent
     ) { paddingValues ->
-        Column(
+        // Fade curto ao trocar de idioma, para a mudança de textos não parecer um corte seco.
+        val localeTags = LocalConfiguration.current.locales.toLanguageTags()
+        val languageFade = remember { Animatable(1f) }
+        LaunchedEffect(localeTags) {
+            languageFade.snapTo(0f)
+            languageFade.animateTo(1f, tween(durationMillis = 350))
+        }
+        // Rolável: em telas pequenas ou com fonte grande nada fica cortado; em telas altas o
+        // espaçamento continua distribuído (altura mínima = altura disponível).
+        BoxWithConstraints(
                 modifier = Modifier
                         .padding(paddingValues)
                         .fillMaxSize()
-                        .padding(horizontal = 28.dp, vertical = 16.dp),
+                        .graphicsLayer { alpha = languageFade.value }
+        ) {
+        Column(
+                modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = maxHeight)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceAround
         ) {
-            Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically
-            ) {
-                SachetAmount(amount = sachets)
-                Spacer(Modifier.width(16.dp))
-                SachetAmount(amount = goldenSachets, golden = true)
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.Top
+                ) {
+                    ThemeShortcutButton(onClick = { navigator.navigate(ThemesScreenDestination()) })
+                    LanguageFlagsRow()
+                }
+                Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically
+                ) {
+                    SachetAmount(amount = sachets)
+                    Spacer(Modifier.width(16.dp))
+                    SachetAmount(amount = goldenSachets, golden = true)
+                }
             }
 
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -176,7 +212,7 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), navigator: Destinatio
             }
 
             Card(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                     shape = RoundedCornerShape(24.dp),
                     colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainer
@@ -203,7 +239,7 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), navigator: Destinatio
             }
 
             Column(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 if (lastGame != null && !lastGame!!.completed) {
@@ -239,6 +275,7 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), navigator: Destinatio
                     ) { BigButtonText(stringResource(R.string.action_play)) }
                 }
             }
+        }
         }
 
         if (continueGameDialog) {

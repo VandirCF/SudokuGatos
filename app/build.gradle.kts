@@ -24,6 +24,9 @@ android {
             useSupportLibrary = true
         }
 
+        // So pt, es e en vao para o app (en-rXA = pseudo-locale de textos longos, gerado apenas no debug)
+        resourceConfigurations += listOf("pt", "es", "en", "en-rXA")
+
         ksp {
             arg("room.schemaLocation", "${projectDir}/schemas")
         }
@@ -36,6 +39,9 @@ android {
     }
 
     buildTypes {
+        debug {
+            isPseudoLocalesEnabled = true
+        }
         release {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

@@ -107,6 +107,7 @@ O projeto foi customizado inicialmente com um tema fixo de **"Robôs"**, apenas 
 10. **Pergunte quando houver ambiguidade relevante.** Decisões pequenas: decida, registre no `PROGRESSO.md` e siga.
 11. **O projeto deve compilar e rodar ao final de cada fase.**
 12. Ao concluir qualquer etapa, revise a seção **D5 — Proibições**.
+13. **Internacionalização:** todo texto novo deve ser criado nos 3 idiomas (pt-BR, es, en), seguindo o `GLOSSARIO_I18N.md`.
 
 ## A4. Glossário
 
@@ -644,6 +645,7 @@ Observações:
 ### B9.6 Coleções futuras
 
 - As figurinhas a partir de **Nov/2027** serão definidas por mim depois. **Não crie** figurinhas além de Out/2027.
+- Toda figurinha nova exige **nome e descrição nos 3 idiomas** (pt-BR, es, en).
 - A estrutura deve permitir adicionar novas coleções **somente com dados e assets** (configuração/Remote Config + download de assets), sem alterar a lógica.
 - Se não houver figurinha cadastrada para o mês atual, o app **não pode quebrar**: o sistema de patinhas continua, a figurinha aparece como "Em breve" e os 60% concedem Sachês. Registrar evento no analytics.
 - Gerar um aviso no `PROGRESSO.md` lembrando que a Coleção 2 precisa estar cadastrada antes de **Nov/2027**.
@@ -1153,7 +1155,7 @@ Oferta única para novos jogadores após algumas partidas, por exemplo:
 - [ ] Analytics: implementar todos os eventos de patinhas e figurinhas (D3) e propor um **painel** com: % de jogadores que atingem 25/50/60/100% por mês, dia médio em que a figurinha é conquistada, retenção de quem conquista vs. quem não conquista, compartilhamentos.
 - [ ] Remote Config: permitir ajustar `sticker_threshold`, pool de missões, recompensas dos marcos e **cadastrar novas coleções** sem nova versão do app.
 - [ ] Download de assets sob demanda para coleções futuras (se aprovado na Fase 0).
-- [ ] Criar `COLECAO_2_GUIA.md`: passo a passo para eu cadastrar a Coleção 2 (Nov/2027 a Out/2028) — formato dos dados, padrão de nomes, tamanho e estilo dos assets, como testar no debug.
+- [ ] Criar `COLECAO_2_GUIA.md`: passo a passo para eu cadastrar a Coleção 2 (Nov/2027 a Out/2028), exigindo nome e descrição nos 3 idiomas (pt-BR, es, en) — formato dos dados, padrão de nomes, tamanho e estilo dos assets, como testar no debug.
 - [ ] **Alerta de calendário:** aviso em log/analytics e no `PROGRESSO.md` quando faltarem 60 dias para o fim da última coleção cadastrada.
 
 ### Critérios de aceite
@@ -1341,6 +1343,7 @@ sticker_missing_for_month, suspicious_date_change
 - ❌ Criar figurinhas além de Out/2027 sem minha definição.
 - ❌ Mensagens de culpa por missão ou mês perdido.
 - ❌ Concluir qualquer fase sem executar o bloco **"🐾 Figurinhas nesta fase"**.
+- ❌ Texto visível ao usuário hardcoded ou em apenas um idioma.
 
 ## D6. Comece agora
 

@@ -1,33 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Vidas e Sachês -->
-    <string name="lives_content_description">Lives: %1$d of %2$d</string>
-    <string name="sachets_balance_description">%1$d Sachets</string>
-    <string name="golden_sachets_balance_description">%1$d Golden Sachets</string>
-    <string name="out_of_lives_title">Out of lives</string>
-    <string name="out_of_lives_text">Your cat needs another chance. How do you want to continue?</string>
-    <string name="out_of_lives_recover_sachets">Recover 1 life (%1$d Sachets)</string>
-    <string name="out_of_lives_balance">You have %1$d Sachets</string>
-    <string name="out_of_lives_limit_reached">You already recovered the maximum number of lives in this game.</string>
-    <string name="out_of_lives_restart">Restart game</string>
-    <string name="out_of_lives_give_up">End game</string>
-    <string name="not_enough_sachets">Not enough Sachets yet. Play more to earn them!</string>
+    <string name="lives_content_description">Vidas: %1$d de %2$d</string>
+    <string name="sachets_balance_description">%1$d Sachês</string>
+    <string name="golden_sachets_balance_description">%1$d Sachês Dourados</string>
+    <string name="out_of_lives_title">Acabaram as vidas</string>
+    <string name="out_of_lives_text">Seu gatinho precisa de mais uma chance. Como você quer continuar?</string>
+    <string name="out_of_lives_recover_sachets">Recuperar 1 vida (%1$d Sachês)</string>
+    <string name="out_of_lives_balance">Você tem %1$d Sachês</string>
+    <string name="out_of_lives_limit_reached">Você já recuperou o máximo de vidas nesta partida.</string>
+    <string name="out_of_lives_restart">Reiniciar partida</string>
+    <string name="out_of_lives_give_up">Encerrar partida</string>
+    <string name="not_enough_sachets">Ainda não há Sachês suficientes. Jogue mais para ganhar!</string>
 
     <!-- Tela de resultado -->
-    <string name="result_title">Well done!</string>
-    <string name="result_time">Time</string>
-    <string name="result_difficulty">Difficulty</string>
-    <string name="result_mistakes">Mistakes</string>
-    <string name="result_lives_left">Lives left</string>
-    <string name="result_personal_best">Personal best: %1$s</string>
-    <string name="result_new_record">New record!</string>
+    <string name="result_title">Muito bem!</string>
+    <string name="result_time">Tempo</string>
+    <string name="result_difficulty">Dificuldade</string>
+    <string name="result_mistakes">Erros</string>
+    <string name="result_lives_left">Vidas restantes</string>
+    <string name="result_personal_best">Recorde pessoal: %1$s</string>
+    <string name="result_new_record">Novo recorde!</string>
     <string name="result_reward_base">Base</string>
-    <string name="result_reward_lives_bonus">Lives bonus (+%1$d%%)</string>
-    <string name="result_reward_perfect">Perfect game (+%1$d%%)</string>
+    <string name="result_reward_lives_bonus">Bônus de vidas (+%1$d%%)</string>
+    <string name="result_reward_perfect">Partida Perfeita (+%1$d%%)</string>
     <string name="result_reward_total">Total</string>
-    <string name="result_receive">Receive %1$d</string>
-    <string name="result_continue">Continue</string>
-    <string name="result_new_game">New game</string>
+    <string name="result_receive">Receber %1$d</string>
+    <string name="result_continue">Continuar</string>
+    <string name="result_new_game">Novo jogo</string>
     <string name="result_menu">Menu</string>
-    <string name="result_no_reward">Imported puzzles do not earn Sachets.</string>
+    <string name="result_no_reward">Quebra-cabeças importados não rendem Sachês.</string>
 </resources>

@@ -39,6 +39,9 @@ import com.kaajjo.libresudoku.economy.RewardBreakdown
 import com.kaajjo.libresudoku.ui.game.components.GameResultDialog
 import com.kaajjo.libresudoku.ui.game.models.GameResult
 import com.kaajjo.libresudoku.stickers.StickerCatalog
+import com.kaajjo.libresudoku.ui.util.AppLanguage
+import com.kaajjo.libresudoku.ui.util.LanguageManager
+import com.kaajjo.libresudoku.ui.util.findActivity
 import com.kaajjo.libresudoku.stickers.StickerDefinition
 import com.kaajjo.libresudoku.ui.components.AnimatedNavigation
 import com.kaajjo.libresudoku.ui.theme.cats.CatIllustration
@@ -79,6 +82,20 @@ fun DebugScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            item {
+                val activity = LocalContext.current.findActivity()
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Idioma", style = MaterialTheme.typography.titleMedium)
+                    Text("atual: ${LanguageManager.current().tag}")
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { LanguageManager.set(AppLanguage.PT_BR, activity) }) { Text("PT") }
+                        OutlinedButton(onClick = { LanguageManager.set(AppLanguage.ES, activity) }) { Text("ES") }
+                        OutlinedButton(onClick = { LanguageManager.set(AppLanguage.EN, activity) }) { Text("EN") }
+                        OutlinedButton(onClick = { LanguageManager.setRawTag("en-XA", activity) }) { Text("Pseudo") }
+                    }
+                }
+            }
+
             item {
                 val sachets by viewModel.sachets.collectAsStateWithLifecycle(initialValue = 0)
                 val golden by viewModel.goldenSachets.collectAsStateWithLifecycle(initialValue = 0)

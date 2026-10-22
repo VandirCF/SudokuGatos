@@ -28,6 +28,7 @@ import com.kaajjo.libresudoku.destinations.BackupScreenDestination
 import com.kaajjo.libresudoku.destinations.FoldersScreenDestination
 import com.kaajjo.libresudoku.destinations.LearnScreenDestination
 import com.kaajjo.libresudoku.destinations.SettingsCategoriesScreenDestination
+import com.kaajjo.libresudoku.destinations.ThemesScreenDestination
 import com.kaajjo.libresudoku.ui.components.AnimatedNavigation
 import com.kaajjo.libresudoku.ui.components.PreferenceRow
 import com.ramcosta.composedestinations.annotation.Destination
@@ -65,6 +66,11 @@ fun MoreScreen(
                     .padding(top = 12.dp)
             )
 
+            PreferenceRow(
+                title = stringResource(R.string.themes_title),
+                painter = painterResource(R.drawable.ic_cat_silhouette),
+                onClick = { navigator.navigate(ThemesScreenDestination()) }
+            )
             PreferenceRow(
                 title = stringResource(R.string.settings_title),
                 painter = painterResource(R.drawable.ic_settings_24),
