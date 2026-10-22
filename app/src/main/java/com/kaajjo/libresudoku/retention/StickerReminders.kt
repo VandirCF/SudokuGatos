@@ -52,13 +52,14 @@ object ReminderPolicy {
         paws: Int,
         hasStickerForMonth: Boolean,
         alreadyHasSticker: Boolean,
-        today: LocalDate
+        today: LocalDate,
+        maxPerWeek: Int = GameConfig.STICKER_NOTIFICATIONS_MAX_PER_WEEK
     ): Int? {
         if (!state.notificationsEnabled || !hasStickerForMonth || alreadyHasSticker || goals.warmUp) return null
         val missing = goals.stickerGoal - paws
         if (missing !in 1..GameConfig.NOTIFICATION_NEAR_PAWS) return null
         val sentThisWeek = if (state.notificationWeek == weekKey(today)) state.notificationsThisWeek else 0
-        if (sentThisWeek >= GameConfig.STICKER_NOTIFICATIONS_MAX_PER_WEEK) return null
+        if (sentThisWeek >= maxPerWeek) return null
         return missing
     }
 }
@@ -94,7 +95,8 @@ class StickerReminderWorker @AssistedInject constructor(
     private val store: RetentionStore,
     private val paws: PawSealManager,
     private val storage: com.kaajjo.libresudoku.data.storage.StorageManager,
-    private val timeGuard: TimeGuard
+    private val timeGuard: TimeGuard,
+    private val settings: com.kaajjo.libresudoku.config.GameSettings
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val state = store.read()
@@ -107,7 +109,8 @@ class StickerReminderWorker @AssistedInject constructor(
             paws = storage.pawCount(month),
             hasStickerForMonth = sticker != null,
             alreadyHasSticker = sticker != null && storage.stickers().any { it.stickerId == sticker.id },
-            today = timeGuard.today()
+            today = timeGuard.today(),
+            maxPerWeek = settings.value.stickerNotificationsMaxPerWeek
         ) ?: return Result.success()
         val definition = sticker ?: return Result.success()
 
@@ -121,7 +124,7 @@ class StickerReminderWorker @AssistedInject constructor(
             context, 0, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
-        val name = context.getString(definition.nameRes)
+        val name = definition.name(context)
         val text = if (missing == 1) context.getString(R.string.notif_text_one, name)
         else context.getString(R.string.notif_text_other, missing, name)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)

@@ -153,6 +153,27 @@ fun DebugScreen(
             item {
                 val log by viewModel.log.collectAsStateWithLifecycle()
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Config remota, Starter Pack e analytics", style = MaterialTheme.typography.titleMedium)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { viewModel.applyTestCollection() }) { Text("Cole\u00e7\u00e3o de teste") }
+                        OutlinedButton(onClick = { viewModel.applyBrokenConfig() }) { Text("Config inv\u00e1lida") }
+                        OutlinedButton(onClick = { viewModel.resetRemoteConfig() }) { Text("Config local") }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { viewModel.unlockStarterOffer() }) { Text("Liberar oferta") }
+                        OutlinedButton(onClick = { viewModel.starterPurchase() }) { Text("Comprar Starter") }
+                        OutlinedButton(onClick = { viewModel.starterRefund() }) { Text("Reemb. Starter") }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { viewModel.showAnalytics() }) { Text("Eventos de analytics") }
+                    }
+                    if (log.isNotEmpty()) Text(log, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+
+            item {
+                val log by viewModel.log.collectAsStateWithLifecycle()
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Reten\u00e7\u00e3o (Desafio, miss\u00f5es, patinhas)", style = MaterialTheme.typography.titleMedium)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = { viewModel.completeDailyNow() }) { Text("Concluir desafio") }
@@ -305,8 +326,8 @@ private fun StickerRow(sticker: StickerDefinition) {
             }
         }
         Column(modifier = Modifier.padding(start = 12.dp)) {
-            Text("${sticker.id}  ${stringResource(sticker.nameRes)}")
-            Text(stringResource(sticker.descriptionRes), style = MaterialTheme.typography.bodySmall)
+            Text("${sticker.id}  ${sticker.name(androidx.compose.ui.platform.LocalContext.current)}")
+            Text(sticker.description(androidx.compose.ui.platform.LocalContext.current), style = MaterialTheme.typography.bodySmall)
         }
     }
 }

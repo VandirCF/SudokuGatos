@@ -51,6 +51,10 @@ class EntitlementManager @Inject constructor() {
     private val _pendingMessage = MutableStateFlow<EntitlementMessage?>(null)
     val pendingMessage: StateFlow<EntitlementMessage?> = _pendingMessage.asStateFlow()
 
+    /** Comprou o Starter Pack (oferta única: some depois de comprado). */
+    private val _ownsStarterPack = MutableStateFlow(false)
+    val ownsStarterPack: StateFlow<Boolean> = _ownsStarterPack.asStateFlow()
+
     /** Já houve alguma assinatura (para esconder o teste grátis e mostrar "renovar"). */
     private val _everSubscribed = MutableStateFlow(false)
     val everSubscribed: StateFlow<Boolean> = _everSubscribed.asStateFlow()
@@ -62,8 +66,10 @@ class EntitlementManager @Inject constructor() {
         provisional: Boolean,
         token: String?,
         plan: PremiumPlan?,
-        everSubscribed: Boolean
+        everSubscribed: Boolean,
+        starterPack: Boolean = false
     ) {
+        _ownsStarterPack.value = starterPack
         _ownsNoAds.value = ownsNoAds
         _premiumState.value = state
         _isPremiumActive.value = state.benefitsActive

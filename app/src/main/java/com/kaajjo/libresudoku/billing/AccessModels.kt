@@ -59,7 +59,9 @@ data class NoAdsSnapshot(val token: String, val acknowledged: Boolean)
 data class AccessSnapshot(
     val noAds: NoAdsSnapshot?,
     val subscription: SubscriptionSnapshot?,
-    val storeAvailable: Boolean = true
+    val storeAvailable: Boolean = true,
+    /** Starter Pack comprado (produto único, uma vez por conta). */
+    val starterPack: NoAdsSnapshot? = null
 )
 
 /** Preço localizado de um produto de acesso; [trialAvailable] vale para o anual de quem nunca assinou. */

@@ -1,6 +1,8 @@
 package com.kaajjo.libresudoku.ui.theme.cats
 
 import com.kaajjo.libresudoku.ads.AdGuard
+import com.kaajjo.libresudoku.analytics.Analytics
+import com.kaajjo.libresudoku.analytics.AnalyticsEvent
 import com.kaajjo.libresudoku.economy.Currency
 import com.kaajjo.libresudoku.economy.EconomyManager
 import com.kaajjo.libresudoku.economy.EconomySource
@@ -43,6 +45,7 @@ class ThemeStore @Inject constructor(
 
         return when (val result = economy.spend(currency, price, EconomySource.SPEND_THEME, purchaseKey(themeId))) {
             is SpendResult.Success -> {
+                Analytics.track(AnalyticsEvent.THEME_UNLOCKED, "theme" to themeId, "currency" to currency.id)
                 themeManager.unlock(themeId)
                 adGuard.markPurchase()
                 ThemePurchaseResult.Success

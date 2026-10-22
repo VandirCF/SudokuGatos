@@ -30,6 +30,7 @@ class SimulatedAccessProvider @Inject constructor(private val timeGuard: TimeGua
         private set
 
     private var noAdsToken: String? = null
+    private var starterToken: String? = null
     private var noAdsAcked = false
     private var counter = 0
     private var sub: SimSub? = null
@@ -48,6 +49,7 @@ class SimulatedAccessProvider @Inject constructor(private val timeGuard: TimeGua
 
     override suspend fun products(): Map<String, AccessProduct> = mapOf(
         GameConfig.PRODUCT_NO_ADS to AccessProduct(GameConfig.PRODUCT_NO_ADS, "R$ 14,99"),
+        GameConfig.PRODUCT_STARTER_PACK to AccessProduct(GameConfig.PRODUCT_STARTER_PACK, "R$ 19,99"),
         GameConfig.BASE_PLAN_MONTHLY to AccessProduct(
             GameConfig.BASE_PLAN_MONTHLY, "R$ 9,99",
             discountPriceText = if (noAdsToken != null) "R$ 7,99" else null
@@ -59,6 +61,8 @@ class SimulatedAccessProvider @Inject constructor(private val timeGuard: TimeGua
     )
 
     override suspend fun launchNoAds(activity: Activity) = launchNoAdsSimulated()
+
+    override suspend fun launchStarterPack(activity: Activity) = launchStarterPackSimulated()
 
     override suspend fun launchSubscription(activity: Activity, plan: PremiumPlan, useNoAdsDiscount: Boolean) =
         subscribe(plan)
@@ -75,6 +79,23 @@ class SimulatedAccessProvider @Inject constructor(private val timeGuard: TimeGua
             Outcome.CANCELED -> _events.tryEmit(AccessEvent.Canceled)
             Outcome.ERROR -> _events.tryEmit(AccessEvent.Failed("simulated error"))
         }
+    }
+
+    fun launchStarterPackSimulated() {
+        when (nextOutcome) {
+            Outcome.SUCCESS -> {
+                if (starterToken == null) starterToken = "sim-starter-${++counter}"
+                _events.tryEmit(AccessEvent.Changed)
+            }
+            Outcome.PENDING -> _events.tryEmit(AccessEvent.Pending)
+            Outcome.CANCELED -> _events.tryEmit(AccessEvent.Canceled)
+            Outcome.ERROR -> _events.tryEmit(AccessEvent.Failed("simulated error"))
+        }
+    }
+
+    fun refundStarterPack() {
+        starterToken = null
+        _events.tryEmit(AccessEvent.Changed)
     }
 
     fun subscribe(plan: PremiumPlan) {
@@ -136,6 +157,7 @@ class SimulatedAccessProvider @Inject constructor(private val timeGuard: TimeGua
     fun reset() {
         sub = null
         noAdsToken = null
+        starterToken = null
         noAdsAcked = false
         everSubscribed = false
         acknowledged.clear()
@@ -162,7 +184,7 @@ class SimulatedAccessProvider @Inject constructor(private val timeGuard: TimeGua
                 cycleStartMillis = it.cycleStarts.toList()
             )
         }
-        return AccessSnapshot(noAds, subscription)
+        return AccessSnapshot(noAds, subscription, starterPack = starterToken?.let { NoAdsSnapshot(it, it in acknowledged) })
     }
 
     override suspend fun acknowledge(token: String): Boolean {

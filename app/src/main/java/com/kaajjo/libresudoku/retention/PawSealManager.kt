@@ -1,13 +1,16 @@
 package com.kaajjo.libresudoku.retention
 
 import android.util.Log
-import com.kaajjo.libresudoku.config.GameConfig
+import com.kaajjo.libresudoku.analytics.Analytics
+import com.kaajjo.libresudoku.analytics.AnalyticsEvent
+import com.kaajjo.libresudoku.config.GameSettings
 import com.kaajjo.libresudoku.core.time.TimeGuard
 import com.kaajjo.libresudoku.data.storage.StickerGrant
 import com.kaajjo.libresudoku.data.storage.StorageManager
 import com.kaajjo.libresudoku.economy.Currency
 import com.kaajjo.libresudoku.economy.EconomyManager
 import com.kaajjo.libresudoku.economy.EconomySource
+import com.kaajjo.libresudoku.stickers.CollectionCalendar
 import com.kaajjo.libresudoku.stickers.StickerCatalog
 import com.kaajjo.libresudoku.stickers.StickerDefinition
 import kotlinx.coroutines.flow.Flow
@@ -40,6 +43,7 @@ class PawSealManager(
     private val store: RetentionStore,
     private val timeGuard: TimeGuard,
     private val stickers: StickerManager,
+    private val settings: GameSettings,
     private val stickerFor: (YearMonth) -> StickerDefinition?
 ) {
     @Inject
@@ -48,8 +52,9 @@ class PawSealManager(
         economy: EconomyManager,
         store: RetentionStore,
         timeGuard: TimeGuard,
-        stickers: StickerManager
-    ) : this(storage, economy, store, timeGuard, stickers, StickerCatalog::forMonth)
+        stickers: StickerManager,
+        settings: GameSettings = GameSettings()
+    ) : this(storage, economy, store, timeGuard, stickers, settings, StickerCatalog::forMonth)
 
     /** Registra o primeiro dia em que o app foi aberto em cada mês (base da meta proporcional). */
     suspend fun noteAppOpen(day: LocalDate = timeGuard.today()) {
@@ -61,7 +66,7 @@ class PawSealManager(
 
     suspend fun goals(month: YearMonth): MonthGoals {
         val first = store.read().firstOpenDays[month.toString()]?.let(LocalDate::parse)
-        return MonthGoals.of(month, first)
+        return MonthGoals.of(month, first, settings.value)
     }
 
     fun pawCountFlow(month: YearMonth): Flow<Int> = storage.pawCountFlow(month)
@@ -73,9 +78,11 @@ class PawSealManager(
     suspend fun award(missionId: String, day: LocalDate): MonthEvaluation? {
         if (timeGuard.isClockSuspicious()) {
             Log.w(TAG, "paw_skipped_suspicious_clock day=$day mission=$missionId")
+            Analytics.track(AnalyticsEvent.SUSPICIOUS_DATE_CHANGE, "mission" to missionId)
             return null
         }
         if (!storage.awardPaw(missionId, day)) return null
+        Analytics.track(AnalyticsEvent.PAW_SEAL_EARNED, "mission" to missionId)
         return evaluate(YearMonth.from(day))
     }
 
@@ -90,11 +97,15 @@ class PawSealManager(
                 Currency.SACHET, sachets, EconomySource.MONTHLY_CHALLENGE,
                 idempotencyKey = "milestone:$month:$percent"
             )
-            if (result is com.kaajjo.libresudoku.economy.EarnResult.Granted) granted += percent
+            if (result is com.kaajjo.libresudoku.economy.EarnResult.Granted) {
+                granted += percent
+                Analytics.track(AnalyticsEvent.MONTHLY_MILESTONE_REACHED, "percent" to percent, "month" to month)
+            }
         }
-        milestone(25, goals.milestone25, GameConfig.MILESTONE_25_SACHETS)
-        milestone(50, goals.milestone50, GameConfig.MILESTONE_50_SACHETS)
-        milestone(60, goals.stickerGoal, GameConfig.MILESTONE_60_SACHETS)
+        val amounts = settings.value
+        milestone(25, goals.milestone25, amounts.milestone25Sachets)
+        milestone(50, goals.milestone50, amounts.milestone50Sachets)
+        milestone(60, goals.stickerGoal, amounts.milestone60Sachets)
 
         var sticker: StickerDefinition? = null
         var shiny = false
@@ -105,11 +116,13 @@ class PawSealManager(
                 missing = "sticker_missing:$month" !in alreadyLogged
                 if (missing) {
                     alreadyLogged += "sticker_missing:$month"
-                    Log.w(TAG, "sticker_missing month=$month") // analytics: Fase 7
+                    Log.w(TAG, "sticker_missing month=$month")
+                    Analytics.track(AnalyticsEvent.STICKER_MISSING_FOR_MONTH, "month" to month)
                 }
             } else {
                 when (storage.awardSticker(definition.id, shiny = false)) {
                     StickerGrant.NEW -> {
+                        Analytics.track(AnalyticsEvent.STICKER_EARNED, "month" to month, "kind" to "normal")
                         sticker = definition
                         stickers.markUnseen(definition.id, shiny = false)
                     }
@@ -118,6 +131,7 @@ class PawSealManager(
                 if (paws >= goals.shinyGoal) {
                     val grant = storage.awardSticker(definition.id, shiny = true)
                     if (grant == StickerGrant.UPGRADED_TO_SHINY || grant == StickerGrant.NEW) {
+                        Analytics.track(AnalyticsEvent.STICKER_EARNED, "month" to month, "kind" to "shiny")
                         sticker = definition
                         shiny = true
                         stickers.markUnseen(definition.id, shiny = true)
@@ -127,12 +141,49 @@ class PawSealManager(
         }
         if (goals.possible > 0 && paws >= goals.shinyGoal) {
             economy.earn(
-                Currency.SACHET, GameConfig.MILESTONE_100_SACHETS, EconomySource.MONTHLY_CHALLENGE,
+                Currency.SACHET, settings.value.milestone100Sachets, EconomySource.MONTHLY_CHALLENGE,
                 idempotencyKey = "milestone:$month:100"
-            ).let { if (it is com.kaajjo.libresudoku.economy.EarnResult.Granted) granted += 100 }
+            ).let {
+                if (it is com.kaajjo.libresudoku.economy.EarnResult.Granted) {
+                    granted += 100
+                    Analytics.track(AnalyticsEvent.MONTHLY_MILESTONE_REACHED, "percent" to 100, "month" to month)
+                }
+            }
         }
         if (sticker != null) stickers.evaluateAlbum()
         return MonthEvaluation(granted, sticker, shiny, missing)
+    }
+
+    /**
+     * Rotina de abertura do app: registra os meses que terminaram sem figurinha (`sticker_month_missed`,
+     * uma vez por mês, sem mensagem ao jogador) e emite o alerta de calendário quando faltam 60 dias
+     * ou menos para o fim da última coleção cadastrada.
+     */
+    suspend fun housekeeping(today: LocalDate = timeGuard.today()) {
+        val current = YearMonth.from(today)
+        val collections = StickerCatalog.collections
+        val owned = storage.stickers().map { it.stickerId }.toSet()
+        val state = store.read()
+        val missed = collections.flatMap { it.stickers }
+            .filter { it.yearMonth.isBefore(current) && it.id !in owned && it.id !in state.missedMonthsLogged }
+        missed.forEach { Analytics.track(AnalyticsEvent.STICKER_MONTH_MISSED, "month" to it.id) }
+        val due = CollectionCalendar.alertDue(today, collections) && state.lastCalendarAlertDay != today.toString()
+        if (due) {
+            val daysLeft = CollectionCalendar.daysLeft(today, collections)
+            Log.w(TAG, "calendar_alert: faltam $daysLeft dias para o fim da ultima colecao; cadastre a proxima (COLECAO_2_GUIA.md)")
+            Analytics.track(
+                AnalyticsEvent.COLLECTION_CALENDAR_ALERT, "days_left" to daysLeft,
+                "last_month" to CollectionCalendar.lastMonth(collections)
+            )
+        }
+        if (missed.isNotEmpty() || due) {
+            store.update {
+                it.copy(
+                    missedMonthsLogged = it.missedMonthsLogged + missed.map { m -> m.id },
+                    lastCalendarAlertDay = if (due) today.toString() else it.lastCalendarAlertDay
+                )
+            }
+        }
     }
 
     private val alreadyLogged = mutableSetOf<String>()

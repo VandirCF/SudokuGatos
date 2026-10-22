@@ -20,6 +20,9 @@ android {
         versionName = "2.0.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
+        // Endereço https do JSON de configuração remota (vazio = só valores locais). Ex.: -PremoteConfigUrl=https://...
+        buildConfigField("String", "REMOTE_CONFIG_URL", "\"${project.findProperty("remoteConfigUrl") ?: ""}\"")
+
         vectorDrawables {
             useSupportLibrary = true
         }

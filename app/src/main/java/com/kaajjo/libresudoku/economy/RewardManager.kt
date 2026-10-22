@@ -40,7 +40,8 @@ interface ComparisonCounter {
 class RewardManager @Inject constructor(
     private val economy: EconomyManager,
     private val entitlement: EntitlementManager,
-    private val comparisonCounter: ComparisonCounter
+    private val comparisonCounter: ComparisonCounter,
+    private val settings: com.kaajjo.libresudoku.config.GameSettings = com.kaajjo.libresudoku.config.GameSettings()
 ) {
     /** Sem direitos de compra (testes e usos sem Premium). */
     constructor(economy: EconomyManager) : this(
@@ -56,7 +57,7 @@ class RewardManager @Inject constructor(
      */
     suspend fun premiumComparison(breakdown: RewardBreakdown): PremiumComparison? {
         if (entitlement.isPremiumActive.value || breakdown.subtotal <= 0) return null
-        if (!comparisonCounter.shouldShowComparison(GameConfig.PREMIUM_COMPARISON_FREQUENCY)) return null
+        if (!comparisonCounter.shouldShowComparison(settings.value.premiumComparisonFrequency)) return null
         val withPremium = (breakdown.subtotal * GameConfig.PREMIUM_SACHET_BONUS).roundToInt() + breakdown.subtotal
         return PremiumComparison(withPremium, entitlement.ownsNoAds.value)
     }

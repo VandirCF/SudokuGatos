@@ -9,6 +9,7 @@ import com.kaajjo.libresudoku.ads.InterstitialEvent
 import com.kaajjo.libresudoku.ads.RewardedPlacement
 import com.kaajjo.libresudoku.ads.watchRewarded
 import com.kaajjo.libresudoku.billing.AccessManager
+import com.kaajjo.libresudoku.config.GameConfig
 import com.kaajjo.libresudoku.core.qqwing.GameDifficulty
 import com.kaajjo.libresudoku.core.qqwing.GameType
 import com.kaajjo.libresudoku.domain.game.GameEvent
@@ -25,7 +26,6 @@ import com.kaajjo.libresudoku.billing.GoldenPacks
 import com.kaajjo.libresudoku.billing.PurchaseManager
 import com.kaajjo.libresudoku.billing.RoutingBillingProvider
 import com.kaajjo.libresudoku.billing.SimulatedBillingProvider
-import com.kaajjo.libresudoku.config.GameConfig
 import androidx.lifecycle.viewModelScope
 import com.kaajjo.libresudoku.core.time.TimeGuard
 import com.kaajjo.libresudoku.data.storage.StickerGrant
@@ -60,7 +60,9 @@ class DebugViewModel @Inject constructor(
     private val dailyChallenge: DailyChallengeManager,
     private val pawSeals: PawSealManager,
     private val retentionStore: RetentionStore,
-    private val missionManager: MissionManager
+    private val missionManager: MissionManager,
+    private val remoteConfig: com.kaajjo.libresudoku.config.RemoteConfigManager,
+    private val analytics: com.kaajjo.libresudoku.analytics.AnalyticsManager
 ) : ViewModel() {
     val ownedIds = themeManager.ownedIds
     val activeTheme = themeManager.activeTheme
@@ -312,6 +314,51 @@ class DebugViewModel @Inject constructor(
         retentionStore.reset()
         storage.resetAll()
         _log.value = "retencao zerada (estado, patinhas, figurinhas, recompensas do album)"
+    }
+
+    // ---- Fase 7: Remote Config, Starter Pack e analytics
+    fun applyTestCollection() = viewModelScope.launch {
+        val result = remoteConfig.apply(
+            com.kaajjo.libresudoku.config.RemoteConfigManager.DEBUG_TEST_COLLECTION_JSON, persist = false
+        )
+        _log.value = "colecao de teste: $result"
+    }
+
+    fun resetRemoteConfig() = viewModelScope.launch {
+        remoteConfig.debugReset()
+        _log.value = "configuracao remota: valores locais"
+    }
+
+    fun applyBrokenConfig() = viewModelScope.launch {
+        val result = remoteConfig.apply("{\"stickerThreshold\": 5.0}", persist = false)
+        _log.value = "config invalida: $result"
+    }
+
+    fun starterPurchase() {
+        sim.launchStarterPackSimulated()
+        _log.value = "Starter Pack simulado"
+    }
+
+    fun starterRefund() {
+        sim.refundStarterPack()
+        _log.value = "Starter Pack reembolsado (simulado)"
+    }
+
+    /** Libera a oferta do Starter Pack: partidas suficientes e exibicoes zeradas. */
+    fun unlockStarterOffer() = viewModelScope.launch {
+        retentionStore.update {
+            it.copy(
+                completedTotal = maxOf(it.completedTotal, GameConfig.STARTER_PACK_MIN_GAMES),
+                starterPackFirstViewDay = null, starterPackLastViewDay = null, starterPackViews = 0
+            )
+        }
+        _log.value = "oferta do Starter Pack liberada"
+    }
+
+    fun showAnalytics() {
+        val last = analytics.recent.value.takeLast(12)
+        _log.value = if (last.isEmpty()) "nenhum evento ainda"
+        else last.joinToString("\n") { it.event.id + " " + it.params }
     }
 
     fun showRetentionSummary() = viewModelScope.launch {

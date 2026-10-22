@@ -79,6 +79,7 @@ class RetentionCoordinator(
         val day = timeGuard.today()
         paws.noteAppOpen(day)
         missions.ensureDay(day)
+        paws.housekeeping(day)
         achievements.evaluate(silent = store.read().achievements.isEmpty())
     }
 
@@ -86,7 +87,7 @@ class RetentionCoordinator(
         when (event) {
             is GameEvent.Completed -> onCompleted(event)
             is GameEvent.Abandoned -> store.update { it.copy(abandonedTotal = it.abandonedTotal + 1) }
-            is GameEvent.Mistake -> Unit
+            is GameEvent.Mistake, is GameEvent.Started, is GameEvent.LifeRecovered -> Unit
         }
     }
 

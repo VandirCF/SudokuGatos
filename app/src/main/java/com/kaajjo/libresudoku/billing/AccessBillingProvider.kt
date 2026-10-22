@@ -12,6 +12,9 @@ interface AccessBillingProvider {
 
     suspend fun launchNoAds(activity: Activity)
 
+    /** Abre a compra do Starter Pack (produto in-app único). */
+    suspend fun launchStarterPack(activity: Activity)
+
     /** [useNoAdsDiscount]: usa a oferta de desenvolvedor para quem já tem Sem Anúncios. */
     suspend fun launchSubscription(activity: Activity, plan: PremiumPlan, useNoAdsDiscount: Boolean)
 

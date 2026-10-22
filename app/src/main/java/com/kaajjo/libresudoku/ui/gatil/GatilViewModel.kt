@@ -3,6 +3,8 @@ package com.kaajjo.libresudoku.ui.gatil
 import android.app.Activity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.kaajjo.libresudoku.analytics.Analytics
+import com.kaajjo.libresudoku.analytics.AnalyticsEvent
 import com.kaajjo.libresudoku.billing.EntitlementManager
 import com.kaajjo.libresudoku.billing.GoldenPack
 import com.kaajjo.libresudoku.billing.PurchaseManager
@@ -51,7 +53,12 @@ class GatilViewModel @Inject constructor(
         com.kaajjo.libresudoku.ui.theme.cats.ThemeCatalog.find(themeId)?.let(themeStore::currencyFor)
 
     fun select(id: String) {
+        Analytics.track(AnalyticsEvent.THEME_SELECTED, "theme" to id)
         viewModelScope.launch { themeManager.select(id) }
+    }
+
+    fun previewed(id: String) {
+        Analytics.track(AnalyticsEvent.THEME_PREVIEWED, "theme" to id)
     }
 
     fun purchaseTheme(id: String) {

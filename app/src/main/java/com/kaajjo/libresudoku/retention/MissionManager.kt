@@ -1,6 +1,8 @@
 package com.kaajjo.libresudoku.retention
 
-import com.kaajjo.libresudoku.config.GameConfig
+import com.kaajjo.libresudoku.analytics.Analytics
+import com.kaajjo.libresudoku.analytics.AnalyticsEvent
+import com.kaajjo.libresudoku.config.GameSettings
 import com.kaajjo.libresudoku.core.qqwing.GameDifficulty
 import com.kaajjo.libresudoku.economy.Currency
 import com.kaajjo.libresudoku.economy.EconomyManager
@@ -39,7 +41,8 @@ class MissionManager @Inject constructor(
     private val store: RetentionStore,
     private val economy: EconomyManager,
     private val rewards: RewardManager,
-    private val paws: PawSealManager
+    private val paws: PawSealManager,
+    private val settings: GameSettings = GameSettings()
 ) {
     /** Garante que o estado das missões é o do dia [day]; no primeiro acesso do dia sorteia a missão 2. */
     suspend fun ensureDay(day: LocalDate): RetentionState = store.update { state ->
@@ -47,7 +50,7 @@ class MissionManager @Inject constructor(
         else state.copy(
             missionsDay = day.toString(),
             previousMission2Id = state.mission2Id,
-            mission2Id = MissionRules.pickSecond(day, state.mission2Id).id,
+            mission2Id = MissionRules.pickSecond(day, state.mission2Id, settings.value.mission2Pool).id,
             m1Done = false, m2Done = false, m1Doubled = false, m2Doubled = false, gamesToday = 0
         )
     }
@@ -55,9 +58,9 @@ class MissionManager @Inject constructor(
     fun statuses(state: RetentionState): List<MissionStatus> {
         val second = MissionKind.fromId(state.mission2Id) ?: MissionKind.PERFECT_GAME
         return listOf(
-            MissionStatus(MissionKind.DAILY_CHALLENGE, state.m1Done, state.m1Doubled, GameConfig.MISSION_SACHET_REWARD),
+            MissionStatus(MissionKind.DAILY_CHALLENGE, state.m1Done, state.m1Doubled, settings.value.missionSachetReward),
             MissionStatus(
-                second, state.m2Done, state.m2Doubled, GameConfig.MISSION_SACHET_REWARD,
+                second, state.m2Done, state.m2Doubled, settings.value.missionSachetReward,
                 progress = if (second == MissionKind.COMPLETE_TWO_GAMES) minOf(state.gamesToday, 2) to 2 else null
             )
         )
@@ -99,11 +102,12 @@ class MissionManager @Inject constructor(
 
     private suspend fun complete(kind: MissionKind, pawId: String, day: LocalDate): MissionCompletion {
         economy.earn(
-            Currency.SACHET, GameConfig.MISSION_SACHET_REWARD, EconomySource.MISSION_REWARD,
+            Currency.SACHET, settings.value.missionSachetReward, EconomySource.MISSION_REWARD,
             idempotencyKey = "mission_reward:$pawId:$day"
         )
         val evaluation = paws.award(pawId, day)
-        return MissionCompletion(kind, GameConfig.MISSION_SACHET_REWARD, evaluation != null, evaluation)
+        Analytics.track(AnalyticsEvent.MISSION_COMPLETED, "mission" to kind.id, "paw" to (evaluation != null))
+        return MissionCompletion(kind, settings.value.missionSachetReward, evaluation != null, evaluation)
     }
 
     /** Anúncio recompensado concluído: dobra somente os Sachês da missão, uma vez por missão e dia. */
@@ -114,7 +118,7 @@ class MissionManager @Inject constructor(
         val alreadyDoubled = if (isFirst) state.m1Doubled else state.m2Doubled
         if (!completed || alreadyDoubled) return false
         val pawId = if (isFirst) kind.id else MissionRules.SECOND_MISSION_PAW_ID
-        val granted = rewards.grantMissionDouble(pawId, day.toString(), GameConfig.MISSION_SACHET_REWARD)
+        val granted = rewards.grantMissionDouble(pawId, day.toString(), settings.value.missionSachetReward)
         store.update { if (isFirst) it.copy(m1Doubled = true) else it.copy(m2Doubled = true) }
         return granted
     }

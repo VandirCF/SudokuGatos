@@ -39,7 +39,11 @@ object StickerCatalog {
         )
     )
 
-    val collections = listOf(collection1)
+    /** Coleções cadastradas por configuração (Remote Config); a Coleção 1 é sempre embutida. */
+    @Volatile
+    var remoteCollections: List<StickerCollection> = emptyList()
+
+    val collections: List<StickerCollection> get() = listOf(collection1) + remoteCollections
 
     fun forMonth(month: YearMonth): StickerDefinition? =
         collections.firstNotNullOfOrNull { it.stickerFor(month) }

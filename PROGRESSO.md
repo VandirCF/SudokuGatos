@@ -13,7 +13,7 @@ Fonte da verdade: `Novo_Modelo_Sudoku para gatos.md` (plano mestre v3).
 - [x] Fase 4 — Loja Gatil e Sachês Dourados
 - [x] Fase 5 — Sem Anúncios, Premium, épicos e Pretinho
 - [x] Fase 6 — Retenção: Desafio Diário, missões, patinhas, figurinhas, Álbum
-- [ ] Fase 7 — Analytics, Remote Config, Starter Pack
+- [x] Fase 7 — Analytics, Remote Config, Starter Pack
 
 Branches: `robot-sudoku-tema` (tema de teste), `fase-0-diagnostico` (este relatório). Uma branch por fase a partir daqui.
 
@@ -161,6 +161,35 @@ Estimativa (a validar): Fase 1 ≈ 1–2 sem · Fase 2 ≈ 1–2 sem · Fase 3 �
 2. **Confirmar o `applicationId`** (ver acima).
 3. **Nome definitivo da loja** (hoje "Sudoku para Gatos").
 4. **Arte final das figurinhas** (ilustrador/ferramenta) — antes da Fase 6.
+
+## 9.8 Relatório da Fase 7 — Analytics, Remote Config e Starter Pack
+
+> ⏰ **Calendário:** a Coleção 1 termina em **Out/2027**. O app já avisa (log e evento `collection_calendar_alert`) a partir de **1º/Set/2027** (60 dias). A Coleção 2 precisa estar cadastrada **antes de Nov/2027**: siga o `COLECAO_2_GUIA.md`.
+
+**Entregue (branch `fase-7-analytics`):**
+- **`AnalyticsManager`** (pacote `analytics`): camada abstrata com **todos os eventos de D3** (`AnalyticsEvent`, ids estáveis) mais `starter_pack_refunded`, `remote_config_applied` e `collection_calendar_alert`. Sem dados pessoais: só enumerações curtas (dificuldade, origem, plano, mês, mensagem) e contagens, com valores truncados em 40 caracteres. Backends plugáveis (`AnalyticsBackend`); hoje o padrão é o **log local** (`Log.i("Analytics")`), porque não há projeto de analytics configurado. O jogador pode desligar em Configurações → Outro → "Estatísticas anônimas" (padrão ligado). O acesso é pelo ponto único `Analytics.track(...)`, instalado na inicialização do app, e `AnalyticsCoordinator` traduz os eventos do jogo e os lançamentos da economia.
+- **Instrumentação:** jogo (iniciado, concluído, abandonado, vida perdida e recuperada com a origem), anúncios (rewarded oferecido, iniciado, concluído e falho; interstitial elegível, exibido e pulado com o motivo), economia (Sachês ganhos e gastos, Sachês Dourados comprados e gastos), temas (pré-visualizado, desbloqueado, selecionado, coleção completa), produtos (Sem Anúncios, Premium em todas as transições, reversão, Starter Pack), retenção (desafio, sequência, proteção, missão, conquista) e **todos os eventos de patinhas e figurinhas** (`paw_seal_earned`, `monthly_milestone_reached` 25/50/60/100, `sticker_earned` normal e brilhante, `sticker_month_missed`, `album_viewed`, `sticker_shared`, `album_reward_unlocked`, `sticker_missing_for_month`, `suspicious_date_change`).
+- **Remote Config** (pacote `config`): `GameSettings` guarda os valores em uso, com os padrões vindos do `GameConfig`. Um JSON parcial muda só o que informa. Cobre limiar da figurinha (`stickerThreshold`) e do brilhante, dias mínimos, pool de missões, recompensas (missão, marcos 25/50/60/100, Álbum, sequência, proteção), notificações por semana, frequência do comparativo Premium, o **Starter Pack** e o **cadastro de coleções de figurinhas**. Tudo é **validado por inteiro** (faixas, missões conhecidas, nome e descrição em pt, es e en, meses sem conflito, https): configuração inválida é recusada e a anterior continua. A última configuração válida fica no aparelho e é buscada de novo a cada 12 h. A **fonte** é plugável (`RemoteConfigSource`): vem uma fonte HTTP (`-PremoteConfigUrl=https://...`); o **Firebase Remote Config** entra implementando a mesma interface (nenhum projeto Firebase foi criado, pois exigiria o `google-services.json` real). Os demais parâmetros da economia (preços de tema, anúncios, vidas) continuam locais e podem migrar pelo mesmo padrão.
+- **Coleções por configuração e download sob demanda:** uma coleção nova aparece no Álbum **sem alterar código** (verificado no emulador com a "Coleção de teste" e coberto por teste). As figurinhas seguem as mesmas regras de patinhas; os textos vêm por idioma e as imagens (PNG, https, limite de 2 MB, tempo limite) são baixadas na primeira vez e guardadas; falha de rede nunca derruba o app. Coleções cadastradas **não** têm recompensas do Álbum (só a Coleção 1).
+- **Alerta de calendário:** ao abrir o app, se faltarem 60 dias ou menos para o fim da última coleção (embutida ou por configuração), registra log e evento uma vez por dia. Também registra `sticker_month_missed` (uma vez por mês, sem mensagem ao jogador).
+- **Starter Pack** (`billing/StarterPackManager`, produto `starter_pack`): oferta única para jogadores novos. Conteúdo **proposto:** **Sem Anúncios permanente + 600 Sachês + 150 Sachês Dourados + o tema Gato Branco**, a **R$ 19,99** (compra única, sem assinatura). **Momento:** depois de **5 partidas concluídas**, como card na Home enquanto vale e diálogo aberto no máximo **1 vez por dia e 3 no total**; a oferta dura **7 dias a partir da primeira exibição** (prazo real, sem contagem regressiva falsa) e some ao comprar, para quem já tem Sem Anúncios ou Premium e depois do prazo. "Agora não" sempre visível. Entrega idempotente pelo token da compra. **Sem conteúdo de origem Premium** (nenhum item provisório). **Nunca inclui patinhas ou figurinhas** (teste automatizado). Reembolso: o Sem Anúncios acaba (se não houver outro), Sachês e Sachês Dourados do pacote voltam só até o saldo (nunca negativo, idempotente) e o tema fica com o jogador (na dúvida, favorece o jogador).
+- **Debug:** seção "Config remota, Starter Pack e analytics" (coleção de teste, configuração inválida, voltar ao local, liberar a oferta, comprar e reembolsar o Starter, últimos eventos).
+- Textos em pt-BR, es e en (`strings_starter.xml`).
+
+**Painel de analytics proposto (figurinhas):** (1) funil mensal: % de jogadores ativos no mês que passam de 25, 50, 60 e 100% (`monthly_milestone_reached` por `month`); (2) dia médio do mês em que a figurinha normal e a brilhante são conquistadas (`sticker_earned` com a data do evento); (3) retenção D7 e D30 de quem conquistou a figurinha do mês contra quem não conquistou; (4) compartilhamentos (`sticker_shared` por mês e por tipo) e visitas ao Álbum (`album_viewed`); (5) meses sem figurinha cadastrada (`sticker_missing_for_month`) e meses perdidos (`sticker_month_missed`); (6) alerta de calendário (`collection_calendar_alert`). Montar no Firebase/BigQuery ou no serviço escolhido, assim que houver projeto.
+
+**Preço do Starter Pack (BRL; você configura no Play Console, não configurei nada):** produto in-app **não consumível** `starter_pack` a **R$ 19,99**. Justificativa: junta Sem Anúncios (R$ 14,99 sozinho) com um tema Gateiro e as moedas por pouco mais que o Sem Anúncios, para ser a primeira compra de baixo atrito. Ajuste o preço e o conteúdo pelo Remote Config (`starterPack`) ou pelo Play Console.
+
+**Testes:** 390 testes, 0 falhas (novos: `AnalyticsTest`, `RemoteConfigTest`, `StarterPackTest`). Verificado no emulador: configuração remota aplicada pelo debug e a coleção de teste aparecendo no Álbum sem alterar código.
+
+**Limitações e decisões:**
+- Sem projeto de analytics ou Firebase configurado, os eventos vão só para o log local; trocar o backend é implementar `AnalyticsBackend`. Em regiões com consentimento obrigatório, o backend remoto deve respeitar o consentimento (UMP) antes de enviar.
+- Sem endereço de configuração (`remoteConfigUrl`), nada é baixado: o app usa os valores locais. A busca da configuração e o download das imagens não foram exercitados contra um servidor real.
+- A moldura "Ano 1" e as recompensas do Álbum valem só para a Coleção 1; a Coleção 2 precisa de recompensas definidas por você.
+- O `PlayAccessProvider` do Starter Pack segue a mesma limitação das Fases 4 e 5: não foi exercitado em aparelho com a loja.
+- Fora do escopo desta fase e ainda abertos: criar os produtos e preços na Play Console (`golden_*`, `no_ads`, `premium`, `starter_pack`), arte final das 24 figurinhas, projeto de analytics e servidor para a Google Play Developer API (reembolso de assinatura sem servidor é inferido).
+
+**Plano concluído:** as Fases 0 a 7 estão entregues. Próximos passos sugeridos: Play Console (produtos, ofertas, testadores de licença), projeto Firebase (analytics e Remote Config), arte final das figurinhas, Coleção 2 até Out/2027 e a verificação de assinaturas em servidor.
 
 ## 9.7 Relatório da Fase 6 — Retenção: Desafio Diário, missões, Patinhas, Figurinhas, Álbum, conquistas e estatísticas
 

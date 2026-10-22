@@ -231,6 +231,8 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), navigator: Destinatio
                 )
             }
 
+            com.kaajjo.libresudoku.ui.premium.StarterPackSection()
+
             val homeAdManager = LocalAdManager.current
             val homeRewardedFlow = homeAdManager?.rewardedAvailable ?: remember { MutableStateFlow(false) }
             val homeRewardedAvailable by homeRewardedFlow.collectAsStateWithLifecycle()

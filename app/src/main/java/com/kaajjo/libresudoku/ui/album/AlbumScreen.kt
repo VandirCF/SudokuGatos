@@ -62,6 +62,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.kaajjo.libresudoku.R
 import com.kaajjo.libresudoku.ads.LocalAdGuard
+import com.kaajjo.libresudoku.analytics.Analytics
+import com.kaajjo.libresudoku.analytics.AnalyticsEvent
 import com.kaajjo.libresudoku.ads.ProtectedFromAds
 import com.kaajjo.libresudoku.config.GameConfig
 import com.kaajjo.libresudoku.core.time.TimeGuard
@@ -96,6 +98,9 @@ import javax.inject.Inject
 
 data class AlbumScreenState(
     val album: AlbumState,
+    val extras: List<AlbumState>,
+    val rewardSix: Int,
+    val rewardTwelve: Int,
     val currentPaws: Int,
     val goals: MonthGoals,
     val remindersEnabled: Boolean
@@ -108,16 +113,31 @@ class AlbumViewModel @Inject constructor(
     private val paws: PawSealManager,
     private val store: RetentionStore,
     private val timeGuard: TimeGuard,
+    private val settings: com.kaajjo.libresudoku.config.GameSettings,
     @dagger.hilt.android.qualifiers.ApplicationContext private val appContext: android.content.Context
 ) : ViewModel() {
     val state: Flow<AlbumScreenState> = combine(
-        stickers.albumFlow(),
+        stickers.albumsFlow(),
         timeGuard.todayFlow().flatMapLatest { paws.pawCountFlow(YearMonth.from(it)) },
         store.flow,
         timeGuard.todayFlow()
-    ) { album, count, retention, today ->
+    ) { albums, count, retention, today ->
         val first = retention.firstOpenDays[YearMonth.from(today).toString()]?.let(java.time.LocalDate::parse)
-        AlbumScreenState(album, count, MonthGoals.of(YearMonth.from(today), first), retention.notificationsEnabled)
+        AlbumScreenState(
+            album = albums.first(), extras = albums.drop(1),
+            rewardSix = settings.value.album6StickersRewardSachets,
+            rewardTwelve = settings.value.album12StickersRewardSachets,
+            currentPaws = count, goals = MonthGoals.of(YearMonth.from(today), first, settings.value),
+            remindersEnabled = retention.notificationsEnabled
+        )
+    }
+
+    init {
+        Analytics.track(AnalyticsEvent.ALBUM_VIEWED)
+    }
+
+    fun shared(stickerId: String, shiny: Boolean) {
+        Analytics.track(AnalyticsEvent.STICKER_SHARED, "sticker" to stickerId, "kind" to if (shiny) "shiny" else "normal")
     }
 
     fun setReminders(enabled: Boolean) {
@@ -192,7 +212,23 @@ fun AlbumScreen(
                     onClick = { detail = slot }
                 )
             }
-            item(span = { GridItemSpan(maxLineSpan) }) { RewardsCard(current.album) }
+            current.extras.forEach { extra ->
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Text(
+                        text = extra.collection.id.replace('_', ' ').replaceFirstChar { it.uppercase() } +
+                            "  " + extra.owned + "/" + extra.slots.size,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                items(extra.slots, key = { "${extra.collection.id}:${it.sticker.id}" }) { slot ->
+                    SlotCell(
+                        slot = slot, paws = current.currentPaws, goal = current.goals.stickerGoal,
+                        monthLabel = slot.sticker.yearMonth.format(monthFormat), onClick = { detail = slot }
+                    )
+                }
+            }
+            item(span = { GridItemSpan(maxLineSpan) }) { RewardsCard(current.album, current.rewardSix, current.rewardTwelve) }
             item(span = { GridItemSpan(maxLineSpan) }) {
                 OutlinedButton(
                     onClick = { navigator.navigate(AchievementsScreenDestination()) },
@@ -213,6 +249,7 @@ fun AlbumScreen(
 
     detail?.let { slot ->
         StickerDetailDialog(slot = slot, locale = locale, onClose = { detail = null }) { sticker, shiny ->
+            viewModel.shared(sticker.id, shiny)
             StickerShare.share(context, sticker, shiny)
         }
     }
@@ -222,7 +259,7 @@ fun AlbumScreen(
 private fun SlotCell(slot: StickerSlot, paws: Int, goal: Int, monthLabel: String, onClick: () -> Unit) {
     val owned = slot is StickerSlot.Shiny || slot is StickerSlot.Normal
     val shiny = slot is StickerSlot.Shiny
-    val name = stringResource(slot.sticker.nameRes)
+    val name = slot.sticker.name(androidx.compose.ui.platform.LocalContext.current)
     val description = when (slot) {
         is StickerSlot.Shiny -> name + ", " + stringResource(R.string.album_shiny)
         is StickerSlot.Normal -> name
@@ -271,7 +308,7 @@ private fun SlotCell(slot: StickerSlot, paws: Int, goal: Int, monthLabel: String
 }
 
 @Composable
-private fun RewardsCard(album: AlbumState) {
+private fun RewardsCard(album: AlbumState, rewardSix: Int, rewardTwelve: Int) {
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
@@ -280,10 +317,10 @@ private fun RewardsCard(album: AlbumState) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.album_rewards_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             RewardRow(
-                stringResource(R.string.album_reward_six, GameConfig.ALBUM_6_STICKERS_REWARD_SACHETS),
+                stringResource(R.string.album_reward_six, rewardSix),
                 album.rewards.sixStickers
             )
-            RewardRow(stringResource(R.string.album_reward_twelve, GameConfig.ALBUM_12_STICKERS_REWARD_SACHETS), album.rewards.twelveStickers)
+            RewardRow(stringResource(R.string.album_reward_twelve, rewardTwelve), album.rewards.twelveStickers)
             RewardRow(stringResource(R.string.album_reward_shiny), album.rewards.twelveShiny)
         }
     }
@@ -348,10 +385,10 @@ private fun StickerDetailDialog(
                         .aspectRatio(1f)
                 )
                 if (owned) {
-                    Text(stringResource(sticker.nameRes), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text(sticker.name(androidx.compose.ui.platform.LocalContext.current), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     if (shiny) Text(stringResource(R.string.album_shiny), color = Color(0xFFB8860B), fontWeight = FontWeight.Bold)
                     Text(
-                        stringResource(sticker.descriptionRes),
+                        sticker.description(androidx.compose.ui.platform.LocalContext.current),
                         textAlign = TextAlign.Center,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

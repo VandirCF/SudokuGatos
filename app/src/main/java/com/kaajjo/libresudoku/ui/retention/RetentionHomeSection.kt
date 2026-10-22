@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
@@ -70,14 +71,26 @@ fun StickerImage(
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val name = if (shiny) sticker.assetShiny else sticker.assetNormal
-    val resId = remember(name) { context.resources.getIdentifier(name, "drawable", context.packageName) }
-    if (resId == 0) return
-    Image(
-        painter = androidx.compose.ui.res.painterResource(resId),
-        contentDescription = contentDescription,
-        colorFilter = if (silhouette) ColorFilter.tint(Color.Black.copy(alpha = 0.55f)) else null,
-        modifier = modifier
-    )
+    val resId = remember(name) { com.kaajjo.libresudoku.stickers.StickerAssets.drawableId(context, name) }
+    val tint = if (silhouette) ColorFilter.tint(Color.Black.copy(alpha = 0.55f)) else null
+    if (resId != 0) {
+        Image(
+            painter = androidx.compose.ui.res.painterResource(resId),
+            contentDescription = contentDescription,
+            colorFilter = tint,
+            modifier = modifier
+        )
+    } else {
+        // coleção cadastrada por configuração: o PNG é baixado sob demanda
+        val bitmap by androidx.compose.runtime.produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, name) {
+            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                com.kaajjo.libresudoku.stickers.StickerAssets.load(context, sticker, shiny)?.asImageBitmap()
+            }
+        }
+        bitmap?.let {
+            Image(bitmap = it, contentDescription = contentDescription, colorFilter = tint, modifier = modifier)
+        }
+    }
 }
 
 /**
@@ -145,7 +158,7 @@ private fun DailyCard(
                     Text(
                         stringResource(
                             R.string.daily_subtitle, stringResource(state.difficulty.resName),
-                            GameConfig.MISSION_SACHET_REWARD
+                            state.missionReward
                         ),
                         style = MaterialTheme.typography.bodySmall
                     )
@@ -188,13 +201,13 @@ private fun DailyCard(
                             onBuyProtection(Currency.SACHET) { message = protectionMessage(it) }
                         },
                         modifier = Modifier.fillMaxWidth()
-                    ) { Text(stringResource(R.string.streak_protection_buy_sachets, GameConfig.STREAK_PROTECTION_COST_SACHETS)) }
+                    ) { Text(stringResource(R.string.streak_protection_buy_sachets, state.protectionSachets)) }
                     OutlinedButton(
                         onClick = {
                             onBuyProtection(Currency.GOLDEN) { message = protectionMessage(it) }
                         },
                         modifier = Modifier.fillMaxWidth()
-                    ) { Text(stringResource(R.string.streak_protection_buy_golden, GameConfig.STREAK_PROTECTION_COST_GOLDEN)) }
+                    ) { Text(stringResource(R.string.streak_protection_buy_golden, state.protectionGolden)) }
                 }
             },
             confirmButton = {
@@ -239,7 +252,7 @@ private fun MonthCard(
                 }
                 Column(Modifier.weight(1f)) {
                     Text(
-                        text = month.sticker?.let { stringResource(R.string.month_title, monthName, stringResource(it.nameRes)) }
+                        text = month.sticker?.let { stringResource(R.string.month_title, monthName, it.name(androidx.compose.ui.platform.LocalContext.current)) }
                             ?: stringResource(R.string.month_title_soon, monthName),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold
@@ -250,7 +263,7 @@ private fun MonthCard(
                             month.hasNormal -> stringResource(R.string.month_sticker_earned)
                             month.goals.warmUp -> stringResource(
                                 R.string.month_warmup,
-                                month.nextSticker?.let { stringResource(it.nameRes) } ?: stringResource(R.string.album_coming_soon)
+                                month.nextSticker?.name(androidx.compose.ui.platform.LocalContext.current) ?: stringResource(R.string.album_coming_soon)
                             )
                             month.sticker == null -> stringResource(R.string.month_sticker_soon_text)
                             else -> stringResource(R.string.month_progress, month.paws, month.goals.stickerGoal)

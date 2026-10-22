@@ -51,7 +51,8 @@ import javax.inject.Inject
 class RetentionOverlaysViewModel @Inject constructor(
     private val stickers: StickerManager,
     private val achievements: AchievementManager,
-    store: RetentionStore
+    store: RetentionStore,
+    val settings: com.kaajjo.libresudoku.config.GameSettings
 ) : ViewModel() {
     /** Cerimônia de figurinha pendente (a normal ou a brilhante), uma por vez. */
     val stickerCeremony = store.flow.map { stickers.pendingCeremony(it.unseenStickers) }
@@ -104,7 +105,7 @@ fun RetentionOverlays(
             },
             onClose = { viewModel.closeSticker(sticker.first.id) }
         )
-        rewardId != null -> AlbumRewardDialog(rewardId) { viewModel.closeAlbumReward(rewardId) }
+        rewardId != null -> AlbumRewardDialog(rewardId, viewModel.settings.value) { viewModel.closeAlbumReward(rewardId) }
         ach != null -> AchievementDialog(ach) { viewModel.closeAchievement(ach) }
     }
 }
@@ -155,9 +156,9 @@ fun StickerCeremonyDialog(
                                 .scale(0.9f + 0.1f * reveal)
                         )
                     }
-                    Text(stringResource(sticker.nameRes), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(sticker.name(androidx.compose.ui.platform.LocalContext.current), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Text(
-                        stringResource(sticker.descriptionRes),
+                        sticker.description(androidx.compose.ui.platform.LocalContext.current),
                         textAlign = TextAlign.Center,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -172,12 +173,12 @@ fun StickerCeremonyDialog(
 }
 
 @Composable
-private fun AlbumRewardDialog(rewardId: String, onClose: () -> Unit) {
+private fun AlbumRewardDialog(rewardId: String, settings: com.kaajjo.libresudoku.config.RemoteSettings, onClose: () -> Unit) {
     val text = when (rewardId) {
         GameConfig.ALBUM_REWARD_SIX ->
-            stringResource(R.string.album_reward_six, GameConfig.ALBUM_6_STICKERS_REWARD_SACHETS)
+            stringResource(R.string.album_reward_six, settings.album6StickersRewardSachets)
         GameConfig.ALBUM_REWARD_TWELVE ->
-            stringResource(R.string.album_reward_twelve, GameConfig.ALBUM_12_STICKERS_REWARD_SACHETS)
+            stringResource(R.string.album_reward_twelve, settings.album12StickersRewardSachets)
         else -> stringResource(R.string.album_reward_shiny)
     }
     Dialog(onDismissRequest = onClose) {

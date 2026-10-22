@@ -114,4 +114,16 @@ object GameConfig {
     const val ACHIEVEMENT_TEN_PERFECT = 10
     const val NOTIFICATION_NEAR_PAWS = 4
     const val NOTIFICATION_HOUR = 19
+
+    // Starter Pack (Fase 7; valores PROVISÓRIOS, ver PROGRESSO.md)
+    const val PRODUCT_STARTER_PACK = "starter_pack"
+    const val STARTER_PACK_ENABLED = true
+    /** Partidas concluídas para a oferta aparecer pela primeira vez. */
+    const val STARTER_PACK_MIN_GAMES = 5
+    /** Dias de duração da oferta, contados da primeira exibição (sem contagem regressiva falsa). */
+    const val STARTER_PACK_WINDOW_DAYS = 7
+    const val STARTER_PACK_MAX_VIEWS = 3
+    const val STARTER_PACK_SACHETS = 600
+    const val STARTER_PACK_GOLDEN_SACHETS = 150
+    const val STARTER_PACK_THEME_ID = "gato_branco"
 }

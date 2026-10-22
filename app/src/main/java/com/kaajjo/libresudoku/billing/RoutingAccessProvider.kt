@@ -19,6 +19,7 @@ class RoutingAccessProvider @Inject constructor(
 
     override suspend fun products() = active.products()
     override suspend fun launchNoAds(activity: Activity) = active.launchNoAds(activity)
+    override suspend fun launchStarterPack(activity: Activity) = active.launchStarterPack(activity)
     override suspend fun launchSubscription(activity: Activity, plan: PremiumPlan, useNoAdsDiscount: Boolean) =
         active.launchSubscription(activity, plan, useNoAdsDiscount)
 

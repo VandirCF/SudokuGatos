@@ -2,6 +2,8 @@ package com.kaajjo.libresudoku.ui.premium
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.kaajjo.libresudoku.analytics.Analytics
+import com.kaajjo.libresudoku.analytics.AnalyticsEvent
 import com.kaajjo.libresudoku.billing.AccessManager
 import com.kaajjo.libresudoku.billing.EntitlementManager
 import com.kaajjo.libresudoku.ui.theme.cats.ThemeCatalog
@@ -31,6 +33,7 @@ class AccessOverlaysViewModel @Inject constructor(
     fun dismissMessage() = access.dismissMessage()
 
     fun finishCeremony(useIt: Boolean) {
+        Analytics.track(AnalyticsEvent.COLLECTION_COMPLETED, "theme" to ThemeCatalog.PRETINHO)
         viewModelScope.launch {
             themes.markPretinhoRevealed()
             if (useIt) themes.select(ThemeCatalog.PRETINHO)

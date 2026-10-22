@@ -2,6 +2,8 @@ package com.kaajjo.libresudoku.retention
 
 import androidx.annotation.StringRes
 import com.kaajjo.libresudoku.R
+import com.kaajjo.libresudoku.analytics.Analytics
+import com.kaajjo.libresudoku.analytics.AnalyticsEvent
 import com.kaajjo.libresudoku.config.GameConfig
 import com.kaajjo.libresudoku.core.time.TimeGuard
 import com.kaajjo.libresudoku.data.storage.StorageManager
@@ -77,6 +79,7 @@ class AchievementManager @Inject constructor(
         val state = store.read()
         val fresh = reached(state).filter { it.id !in state.achievements }
         if (fresh.isEmpty()) return emptyList()
+        fresh.forEach { Analytics.track(AnalyticsEvent.ACHIEVEMENT_UNLOCKED, "achievement" to it.id) }
         val now = timeGuard.nowMillis()
         store.update { s ->
             val add = fresh.filter { it.id !in s.achievements }

@@ -37,6 +37,19 @@ sealed interface GameEvent {
         val completedAtMillis: Long
     ) : GameEvent
 
+    /** Uma partida nova começou (não vale para partidas retomadas). */
+    data class Started(
+        override val boardUid: Long,
+        val difficulty: GameDifficulty,
+        val type: GameType
+    ) : GameEvent
+
+    /** Uma vida foi recuperada; [origin] é `ad`, `sachets` ou `golden_sachets`. */
+    data class LifeRecovered(
+        override val boardUid: Long,
+        val origin: String
+    ) : GameEvent
+
     data class Mistake(
         override val boardUid: Long,
         val livesLeft: Int

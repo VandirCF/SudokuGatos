@@ -4,6 +4,8 @@ import android.app.Activity
 import android.content.Context
 import android.util.Log
 import com.kaajjo.libresudoku.billing.EntitlementManager
+import com.kaajjo.libresudoku.analytics.Analytics
+import com.kaajjo.libresudoku.analytics.AnalyticsEvent
 import com.kaajjo.libresudoku.core.time.TimeGuard
 import com.kaajjo.libresudoku.domain.game.GameEvent
 import com.kaajjo.libresudoku.domain.game.GameEventBus
@@ -125,6 +127,7 @@ class AdManager(
             lastBlockingEventMillis = guard.lastBlockingEventMillis
         )
         InterstitialPolicy.evaluate(counters, context, event)?.let { return it }
+        Analytics.track(AnalyticsEvent.INTERSTITIAL_ELIGIBLE, "event" to event.name.lowercase())
         if (debugSimulateFailure) return SkipReason.FAILED_TO_SHOW
         if (!provider.interstitialReady) return SkipReason.NOT_LOADED
         return null
@@ -139,6 +142,7 @@ class AdManager(
             val reason = evaluateInterstitial(event)
             if (reason != null) {
                 Log.d(TAG, "interstitial skipped: $reason ($event)")
+                Analytics.track(AnalyticsEvent.INTERSTITIAL_SKIPPED, "reason" to reason.name.lowercase())
                 if (reason == SkipReason.NOT_LOADED) preloadInterstitial()
                 onContinue()
                 return@launch
@@ -163,6 +167,7 @@ class AdManager(
         provider.showInterstitial(activity) { shown ->
             scope.launch {
                 if (shown) {
+                    Analytics.track(AnalyticsEvent.INTERSTITIAL_SHOWN)
                     interstitialsThisSession++
                     store.recordInterstitialShown(timeGuard.nowMillis(), timeGuard.today().toString())
                 }
@@ -189,25 +194,32 @@ class AdManager(
     ) {
         scope.launch {
             val today = timeGuard.today().toString()
+            val placementName = placement.name.lowercase()
+            Analytics.track(AnalyticsEvent.REWARDED_AD_OFFERED, "placement" to placementName)
             if (InterstitialPolicy.rewardedRemainingToday(store.load(), today) <= 0) {
+                Analytics.track(AnalyticsEvent.REWARDED_AD_FAILED, "placement" to placementName, "reason" to "limit_reached")
                 onFailure(RewardedFailure.LIMIT_REACHED)
                 return@launch
             }
             if (debugSimulateFailure) {
+                Analytics.track(AnalyticsEvent.REWARDED_AD_FAILED, "placement" to placementName, "reason" to "failed")
                 onFailure(RewardedFailure.FAILED)
                 return@launch
             }
             if (!provider.rewardedReady) {
                 preloadRewarded()
+                Analytics.track(AnalyticsEvent.REWARDED_AD_FAILED, "placement" to placementName, "reason" to "unavailable")
                 onFailure(RewardedFailure.UNAVAILABLE)
                 return@launch
             }
+            Analytics.track(AnalyticsEvent.REWARDED_AD_STARTED, "placement" to placementName)
             Log.d(TAG, "rewarded shown for $placement")
             var earned = false
             provider.showRewarded(
                 activity,
                 onEarned = {
                     earned = true
+                    Analytics.track(AnalyticsEvent.REWARDED_AD_COMPLETED, "placement" to placementName)
                     scope.launch { store.recordRewardedEarned(today) }
                     onRewarded()
                 },
@@ -215,7 +227,10 @@ class AdManager(
                     if (shown) guard.markRewardedWatched()
                     _rewardedAvailable.value = false
                     preloadRewarded()
-                    if (!earned) onFailure(if (shown) RewardedFailure.NOT_COMPLETED else RewardedFailure.FAILED)
+                    if (!earned) {
+                        Analytics.track(AnalyticsEvent.REWARDED_AD_FAILED, "placement" to placementName, "reason" to if (shown) "not_completed" else "failed")
+                        onFailure(if (shown) RewardedFailure.NOT_COMPLETED else RewardedFailure.FAILED)
+                    }
                 }
             )
         }

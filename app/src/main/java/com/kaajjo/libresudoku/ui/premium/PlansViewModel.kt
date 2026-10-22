@@ -3,6 +3,8 @@ package com.kaajjo.libresudoku.ui.premium
 import android.app.Activity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.kaajjo.libresudoku.analytics.Analytics
+import com.kaajjo.libresudoku.analytics.AnalyticsEvent
 import com.kaajjo.libresudoku.billing.AccessManager
 import com.kaajjo.libresudoku.billing.EntitlementManager
 import com.kaajjo.libresudoku.billing.PremiumPlan
@@ -23,6 +25,8 @@ class PlansViewModel @Inject constructor(
     val everSubscribed = entitlement.everSubscribed
 
     fun load() {
+        Analytics.track(AnalyticsEvent.PREMIUM_OFFER_VIEWED)
+        Analytics.track(AnalyticsEvent.NO_ADS_VIEWED)
         viewModelScope.launch { access.refreshProducts() }
     }
 

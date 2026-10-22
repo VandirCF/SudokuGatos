@@ -79,7 +79,12 @@ class PlayAccessProvider @Inject constructor(
             .setProductId(id).setProductType(type).build()
         val inapp = client.queryProductDetails(
             QueryProductDetailsParams.newBuilder()
-                .setProductList(listOf(query(GameConfig.PRODUCT_NO_ADS, BillingClient.ProductType.INAPP))).build()
+                .setProductList(
+                    listOf(
+                        query(GameConfig.PRODUCT_NO_ADS, BillingClient.ProductType.INAPP),
+                        query(GameConfig.PRODUCT_STARTER_PACK, BillingClient.ProductType.INAPP)
+                    )
+                ).build()
         )
         val subs = client.queryProductDetails(
             QueryProductDetailsParams.newBuilder()
@@ -94,6 +99,9 @@ class PlayAccessProvider @Inject constructor(
         val result = mutableMapOf<String, AccessProduct>()
         details[GameConfig.PRODUCT_NO_ADS]?.oneTimePurchaseOfferDetails?.let {
             result[GameConfig.PRODUCT_NO_ADS] = AccessProduct(GameConfig.PRODUCT_NO_ADS, it.formattedPrice)
+        }
+        details[GameConfig.PRODUCT_STARTER_PACK]?.oneTimePurchaseOfferDetails?.let {
+            result[GameConfig.PRODUCT_STARTER_PACK] = AccessProduct(GameConfig.PRODUCT_STARTER_PACK, it.formattedPrice)
         }
         val premium = details[GameConfig.PRODUCT_PREMIUM]
         premium?.subscriptionOfferDetails.orEmpty().groupBy { it.basePlanId }.forEach { (basePlan, offers) ->
@@ -120,6 +128,15 @@ class PlayAccessProvider @Inject constructor(
     override suspend fun launchNoAds(activity: Activity) {
         if (!loadDetails()) return fail("billing unavailable")
         val product = details[GameConfig.PRODUCT_NO_ADS] ?: return fail("product not found")
+        launch(
+            activity,
+            BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(product).build()
+        )
+    }
+
+    override suspend fun launchStarterPack(activity: Activity) {
+        if (!loadDetails()) return fail("billing unavailable")
+        val product = details[GameConfig.PRODUCT_STARTER_PACK] ?: return fail("product not found")
         launch(
             activity,
             BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(product).build()
@@ -194,10 +211,13 @@ class PlayAccessProvider @Inject constructor(
         val noAds = inapp.purchasesList.firstOrNull {
             GameConfig.PRODUCT_NO_ADS in it.products && it.purchaseState == Purchase.PurchaseState.PURCHASED
         }?.let { NoAdsSnapshot(it.purchaseToken, it.isAcknowledged) }
+        val starter = inapp.purchasesList.firstOrNull {
+            GameConfig.PRODUCT_STARTER_PACK in it.products && it.purchaseState == Purchase.PurchaseState.PURCHASED
+        }?.let { NoAdsSnapshot(it.purchaseToken, it.isAcknowledged) }
         val sub = subs.purchasesList.firstOrNull {
             GameConfig.PRODUCT_PREMIUM in it.products && it.purchaseState == Purchase.PurchaseState.PURCHASED
         }?.let(::toSubscription)
-        return AccessSnapshot(noAds, sub)
+        return AccessSnapshot(noAds, sub, starterPack = starter)
     }
 
     /** Estimativa no aparelho: ver a limitação descrita na classe. */

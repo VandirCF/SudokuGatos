@@ -70,6 +70,10 @@ class EconomyManager @Inject constructor(
     private val dao: EconomyDao,
     private val timeGuard: TimeGuard
 ) {
+    /** Chamado depois de cada ganho ou gasto efetivado (usado pelo analytics). */
+    @Volatile
+    var entryListener: ((Currency, Int, EconomySource) -> Unit)? = null
+
     fun balanceFlow(currency: Currency): Flow<Int> =
         dao.entriesFlow(currency.id).map(::balanceOf).distinctUntilChanged()
 
@@ -87,7 +91,7 @@ class EconomyManager @Inject constructor(
         idempotencyKey: String? = null
     ): EarnResult {
         if (amount <= 0) return EarnResult.Invalid
-        return database.withTransaction {
+        val result = database.withTransaction {
             val entry = EconomyEntry.create(
                 currency = currency.id, amount = amount, source = source.id, provisional = provisional,
                 relatedPurchaseToken = relatedPurchaseToken, grantedAt = timeGuard.nowMillis(),
@@ -96,6 +100,8 @@ class EconomyManager @Inject constructor(
             if (dao.insert(entry) == -1L) EarnResult.Duplicate
             else EarnResult.Granted(balanceOf(dao.entries(currency.id)))
         }
+        if (result is EarnResult.Granted) entryListener?.invoke(currency, amount, source)
+        return result
     }
 
     /** Verdadeiro se já existe um lançamento com esta chave de idempotência. */
@@ -112,7 +118,8 @@ class EconomyManager @Inject constructor(
         idempotencyKey: String? = null
     ): SpendResult {
         if (amount <= 0) return SpendResult.Invalid
-        return database.withTransaction {
+        var charged = false
+        val result = database.withTransaction {
             val balance = balanceOf(dao.entries(currency.id))
             if (idempotencyKey != null && dao.countByKey(idempotencyKey) > 0) {
                 SpendResult.Success(balance)
@@ -125,9 +132,12 @@ class EconomyManager @Inject constructor(
                         relatedPurchaseToken = null, grantedAt = timeGuard.nowMillis(), idempotencyKey = idempotencyKey
                     )
                 )
+                charged = true
                 SpendResult.Success(balance - amount)
             }
         }
+        if (charged) entryListener?.invoke(currency, -amount, source)
+        return result
     }
 
     /**

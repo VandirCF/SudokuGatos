@@ -357,5 +357,6 @@ fun accessMessageText(context: Context, type: AccessMessageType): String = conte
         AccessMessageType.NO_ADS_ACTIVE -> R.string.premium_msg_noads
         AccessMessageType.PREMIUM_ACTIVE -> R.string.premium_msg_premium
         AccessMessageType.TRIAL_ACTIVE -> R.string.premium_msg_trial
+        AccessMessageType.STARTER_PACK_ACTIVE -> R.string.starter_msg_active
     }
 )

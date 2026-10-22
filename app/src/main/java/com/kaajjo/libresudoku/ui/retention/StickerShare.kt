@@ -11,6 +11,7 @@ import android.graphics.Typeface
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.FileProvider
 import com.kaajjo.libresudoku.R
+import com.kaajjo.libresudoku.stickers.StickerAssets
 import com.kaajjo.libresudoku.stickers.StickerDefinition
 import java.io.File
 
@@ -24,8 +25,14 @@ object StickerShare {
 
     fun render(context: Context, sticker: StickerDefinition, shiny: Boolean): Bitmap? {
         val name = if (shiny) sticker.assetShiny else sticker.assetNormal
-        val resId = context.resources.getIdentifier(name, "drawable", context.packageName)
-        val drawable = AppCompatResources.getDrawable(context, resId) ?: return null
+        val resId = StickerAssets.drawableId(context, name)
+        val drawable: android.graphics.drawable.Drawable = if (resId != 0) {
+            AppCompatResources.getDrawable(context, resId) ?: return null
+        } else {
+            // coleção por configuração: usa o PNG já baixado (nunca baixa na thread principal)
+            val cached = StickerAssets.cachedBitmap(context, sticker, shiny) ?: return null
+            android.graphics.drawable.BitmapDrawable(context.resources, cached)
+        }
         val bitmap = Bitmap.createBitmap(SIZE_W, SIZE_H, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         canvas.drawColor(Color.parseColor("#FFF6EC"))
@@ -40,7 +47,7 @@ object StickerShare {
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             textAlign = Paint.Align.CENTER
         }
-        canvas.drawText(context.getString(sticker.nameRes), SIZE_W / 2f, card.bottom + 120f, title)
+        canvas.drawText(sticker.name(context), SIZE_W / 2f, card.bottom + 120f, title)
         val footer = Paint(title).apply {
             textSize = 48f
             typeface = Typeface.DEFAULT
@@ -59,7 +66,7 @@ object StickerShare {
         val send = Intent(Intent.ACTION_SEND).apply {
             type = "image/png"
             putExtra(Intent.EXTRA_STREAM, uri)
-            putExtra(Intent.EXTRA_TEXT, context.getString(R.string.album_share_text, context.getString(sticker.nameRes)))
+            putExtra(Intent.EXTRA_TEXT, context.getString(R.string.album_share_text, sticker.name(context)))
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         context.startActivity(Intent.createChooser(send, context.getString(R.string.album_share)))

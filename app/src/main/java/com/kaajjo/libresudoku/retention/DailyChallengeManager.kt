@@ -1,6 +1,8 @@
 package com.kaajjo.libresudoku.retention
 
-import com.kaajjo.libresudoku.config.GameConfig
+import com.kaajjo.libresudoku.analytics.Analytics
+import com.kaajjo.libresudoku.analytics.AnalyticsEvent
+import com.kaajjo.libresudoku.config.GameSettings
 import com.kaajjo.libresudoku.core.qqwing.GameDifficulty
 import com.kaajjo.libresudoku.core.qqwing.GameType
 import com.kaajjo.libresudoku.core.qqwing.QQWingControllerV2
@@ -39,6 +41,7 @@ class DailyChallengeManager(
     private val store: RetentionStore,
     private val economy: EconomyManager,
     private val timeGuard: TimeGuard,
+    private val settings: GameSettings = GameSettings(),
     private val generatorFor: (Long) -> QQWingControllerV2
 ) {
     @Inject
@@ -46,8 +49,9 @@ class DailyChallengeManager(
         boards: BoardRepository,
         store: RetentionStore,
         economy: EconomyManager,
-        timeGuard: TimeGuard
-    ) : this(boards, store, economy, timeGuard, { seed -> QQWingControllerV2(random = Random(seed)) })
+        timeGuard: TimeGuard,
+        settings: GameSettings = GameSettings()
+    ) : this(boards, store, economy, timeGuard, settings, { seed -> QQWingControllerV2(random = Random(seed)) })
 
     private val mutex = Mutex()
 
@@ -107,7 +111,10 @@ class DailyChallengeManager(
             )
         }
         val a = advance ?: return null
-        val reward = GameConfig.STREAK_REWARDS[a.count] ?: 0
+        Analytics.track(AnalyticsEvent.DAILY_CHALLENGE_COMPLETED, "difficulty" to difficultyFor(day).name.lowercase())
+        Analytics.track(AnalyticsEvent.STREAK_UPDATED, "streak" to a.count)
+        if (a.usedProtection) Analytics.track(AnalyticsEvent.STREAK_PROTECTED, "streak" to a.count)
+        val reward = settings.value.streakRewards[a.count] ?: 0
         if (reward > 0) {
             economy.earn(
                 Currency.SACHET, reward, EconomySource.STREAK_REWARD,
@@ -126,8 +133,8 @@ class DailyChallengeManager(
     suspend fun buyProtection(currency: Currency): SpendResult? {
         val state = store.read()
         if (state.protections >= MAX_PROTECTIONS) return null
-        val cost = if (currency == Currency.GOLDEN) GameConfig.STREAK_PROTECTION_COST_GOLDEN
-        else GameConfig.STREAK_PROTECTION_COST_SACHETS
+        val cost = if (currency == Currency.GOLDEN) settings.value.streakProtectionCostGolden
+        else settings.value.streakProtectionCostSachets
         val result = economy.spend(currency, cost, EconomySource.SPEND_STREAK_PROTECTION)
         if (result is SpendResult.Success) store.update { it.copy(protections = it.protections + 1) }
         return result

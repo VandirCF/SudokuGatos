@@ -99,7 +99,13 @@ class MainActivity : AppCompatActivity() {
     lateinit var retentionCoordinator: RetentionCoordinator
 
     @Inject
+    lateinit var analyticsCoordinator: com.kaajjo.libresudoku.analytics.AnalyticsCoordinator
+
+    @Inject
     lateinit var retentionStore: RetentionStore
+
+    @Inject
+    lateinit var remoteConfigManager: com.kaajjo.libresudoku.config.RemoteConfigManager
 
     override fun onStart() {
         super.onStart()
@@ -120,6 +126,8 @@ class MainActivity : AppCompatActivity() {
         purchaseManager.start()
         accessManager.start()
         retentionCoordinator.start()
+        analyticsCoordinator.start()
+        remoteConfigManager.start()
         lifecycleScope.launch {
             StickerReminderScheduler.apply(applicationContext, retentionStore.read().notificationsEnabled)
         }

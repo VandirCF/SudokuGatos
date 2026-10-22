@@ -124,7 +124,7 @@ fun ResultRetentionSection(
                 Text(
                     stringResource(
                         if (current.stickerShiny) R.string.result_sticker_shiny else R.string.result_sticker,
-                        stringResource(it.nameRes)
+                        it.name(androidx.compose.ui.platform.LocalContext.current)
                     ),
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary

@@ -2,6 +2,8 @@ package com.kaajjo.libresudoku.billing
 
 import android.app.Activity
 import com.kaajjo.libresudoku.ads.AdGuard
+import com.kaajjo.libresudoku.analytics.Analytics
+import com.kaajjo.libresudoku.analytics.AnalyticsEvent
 import com.kaajjo.libresudoku.config.GameConfig
 import com.kaajjo.libresudoku.core.time.TimeGuard
 import com.kaajjo.libresudoku.economy.Currency
@@ -26,7 +28,9 @@ import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 import javax.inject.Singleton
 
-enum class AccessMessageType { PENDING, CANCELED, FAILED, STORE_UNAVAILABLE, NO_ADS_ACTIVE, PREMIUM_ACTIVE, TRIAL_ACTIVE }
+enum class AccessMessageType {
+    PENDING, CANCELED, FAILED, STORE_UNAVAILABLE, NO_ADS_ACTIVE, PREMIUM_ACTIVE, TRIAL_ACTIVE, STARTER_PACK_ACTIVE
+}
 
 /**
  * Orquestra Sem Anúncios e Premium (B3 a B7): lê o estado na loja ao abrir o app, ao voltar do segundo
@@ -46,7 +50,8 @@ class AccessManager(
     private val economy: EconomyManager,
     private val timeGuard: TimeGuard,
     private val adGuard: AdGuard,
-    private val scope: CoroutineScope
+    private val scope: CoroutineScope,
+    private val settings: com.kaajjo.libresudoku.config.GameSettings = com.kaajjo.libresudoku.config.GameSettings()
 ) {
     @Inject
     constructor(
@@ -56,10 +61,11 @@ class AccessManager(
         themes: ThemeManager,
         economy: EconomyManager,
         timeGuard: TimeGuard,
-        adGuard: AdGuard
+        adGuard: AdGuard,
+        settings: com.kaajjo.libresudoku.config.GameSettings
     ) : this(
         provider, store, entitlement, themes, economy, timeGuard, adGuard,
-        CoroutineScope(SupervisorJob() + Dispatchers.Main)
+        CoroutineScope(SupervisorJob() + Dispatchers.Main), settings
     )
 
     private val mutex = Mutex()
@@ -104,6 +110,17 @@ class AccessManager(
         }
     }
 
+    fun buyStarterPack(activity: Activity) {
+        scope.launch {
+            if (_products.value.isEmpty()) refreshProducts()
+            if (_products.value.isEmpty()) {
+                _messages.tryEmit(AccessMessageType.STORE_UNAVAILABLE)
+                return@launch
+            }
+            provider.launchStarterPack(activity)
+        }
+    }
+
     fun subscribe(activity: Activity, plan: PremiumPlan) {
         scope.launch {
             if (_products.value.isEmpty()) refreshProducts()
@@ -130,9 +147,11 @@ class AccessManager(
             AccessEvent.Changed -> {
                 val before = entitlement.premiumState.value
                 val hadNoAds = entitlement.ownsNoAds.value
+                val hadStarter = entitlement.ownsStarterPack.value
                 refresh()
                 adGuard.markPurchase()
                 when {
+                    !hadStarter && entitlement.ownsStarterPack.value -> _messages.tryEmit(AccessMessageType.STARTER_PACK_ACTIVE)
                     !hadNoAds && entitlement.ownsNoAds.value -> _messages.tryEmit(AccessMessageType.NO_ADS_ACTIVE)
                     before != entitlement.premiumState.value && entitlement.premiumState.value == PremiumState.TRIAL ->
                         _messages.tryEmit(AccessMessageType.TRIAL_ACTIVE)
@@ -150,17 +169,87 @@ class AccessManager(
     suspend fun refresh() = mutex.withLock {
         val snapshot = provider.snapshot()
         if (!snapshot.storeAvailable) return@withLock
-        var record = store.load()
-        record = applyNoAds(snapshot.noAds, record)
+        val before = store.load()
+        var record = applyNoAds(snapshot.noAds, before)
+        record = applyStarterPack(snapshot.starterPack, record)
         record = applySubscription(snapshot.subscription, record)
         store.save(record)
         entitlement.setPendingMessage(record.pendingMessage)
+        trackTransitions(before, record)
+    }
+
+    /** Eventos de analytics de produtos a partir da mudança entre o registro anterior e o novo. */
+    private fun trackTransitions(before: AccessRecord, after: AccessRecord) {
+        if (!before.ownsNoAds && after.ownsNoAds) Analytics.track(AnalyticsEvent.NO_ADS_PURCHASED)
+        if (before.ownsNoAds && !after.ownsNoAds) Analytics.track(AnalyticsEvent.NO_ADS_REFUNDED)
+        val from = before.lastState
+        val to = after.lastState
+        if (from == to) return
+        val plan = after.plan?.name?.lowercase()
+        val fresh = from == PremiumState.NEVER_SUBSCRIBED || from == PremiumState.EXPIRED ||
+            from == PremiumState.TRIAL_ENDED_UNPAID || from == PremiumState.REFUNDED
+        when (to) {
+            PremiumState.TRIAL -> if (fresh) {
+                Analytics.track(AnalyticsEvent.PREMIUM_PURCHASED, "plan" to plan)
+                Analytics.track(AnalyticsEvent.PREMIUM_TRIAL_STARTED, "plan" to plan)
+            }
+            PremiumState.ACTIVE -> when {
+                from == PremiumState.TRIAL -> Analytics.track(AnalyticsEvent.PREMIUM_TRIAL_CONVERTED, "plan" to plan)
+                fresh -> Analytics.track(AnalyticsEvent.PREMIUM_PURCHASED, "plan" to plan)
+            }
+            PremiumState.ON_HOLD -> Analytics.track(AnalyticsEvent.PREMIUM_ON_HOLD)
+            PremiumState.EXPIRED -> Analytics.track(AnalyticsEvent.PREMIUM_EXPIRED)
+            PremiumState.TRIAL_ENDED_UNPAID -> Analytics.track(AnalyticsEvent.PREMIUM_TRIAL_ENDED_UNPAID)
+            PremiumState.REFUNDED -> Analytics.track(AnalyticsEvent.PREMIUM_REFUNDED)
+            else -> Unit
+        }
+        if (from.benefitsActive && to.benefitsActive && before.token != null && before.token != after.token) {
+            Analytics.track(AnalyticsEvent.PREMIUM_PLAN_CHANGED, "plan" to plan)
+        }
     }
 
     private suspend fun applyNoAds(noAds: NoAdsSnapshot?, record: AccessRecord): AccessRecord {
         if (noAds != null && !noAds.acknowledged) provider.acknowledge(noAds.token)
         // Reembolso do Sem Anúncios: só os interstitials voltam (se não houver Premium ativo).
         return record.copy(ownsNoAds = noAds != null)
+    }
+
+    /**
+     * Starter Pack (7.3): Sem Anúncios permanente, Sachês, Sachês Dourados e 1 tema Gateiro, entregues
+     * uma única vez pelo token da compra. Não tem conteúdo de origem Premium e nunca inclui patinhas ou
+     * figurinhas. Reembolso: o Sem Anúncios acaba (se não houver outro) e os Sachês e Sachês Dourados do
+     * pacote são debitados só até o saldo (nunca negativo, idempotente); o tema é mantido (na dúvida,
+     * favorece o jogador).
+     */
+    private suspend fun applyStarterPack(starter: NoAdsSnapshot?, record: AccessRecord): AccessRecord {
+        val pack = settings.value.starterPack
+        if (starter != null) {
+            if (!starter.acknowledged) provider.acknowledge(starter.token)
+            val token = starter.token
+            val sachets = economy.earn(
+                Currency.SACHET, pack.sachets, EconomySource.STARTER_PACK, relatedPurchaseToken = token,
+                idempotencyKey = "starter_pack:$token:sachets"
+            )
+            economy.earn(
+                Currency.GOLDEN, pack.goldenSachets, EconomySource.STARTER_PACK, relatedPurchaseToken = token,
+                idempotencyKey = "starter_pack:$token:golden"
+            )
+            themes.unlock(pack.themeId)
+            if (sachets is com.kaajjo.libresudoku.economy.EarnResult.Granted) {
+                Analytics.track(AnalyticsEvent.STARTER_PACK_PURCHASED)
+                adGuard.markPurchase()
+            }
+            return record.copy(ownsNoAds = true, starterToken = token)
+        }
+        val previous = record.starterToken ?: return record
+        economy.revokeMatching(Currency.SACHET, "starter_revert:$previous:sachets") {
+            it.relatedPurchaseToken == previous && it.source == EconomySource.STARTER_PACK.id
+        }
+        economy.revokeMatching(Currency.GOLDEN, "starter_revert:$previous:golden") {
+            it.relatedPurchaseToken == previous && it.source == EconomySource.STARTER_PACK.id
+        }
+        Analytics.track(AnalyticsEvent.STARTER_PACK_REFUNDED)
+        return record.copy(starterToken = null)
     }
 
     private suspend fun applySubscription(sub: SubscriptionSnapshot?, start: AccessRecord): AccessRecord {
@@ -219,11 +308,14 @@ class AccessManager(
 
         for (cycle in 1..sub.cycleCount) {
             if (cycle in sub.refundedCycles) continue
-            economy.earn(
+            val granted = economy.earn(
                 Currency.GOLDEN, sub.plan.goldenBonus, EconomySource.PREMIUM_CYCLE_BONUS,
                 provisional = !record.promoted, relatedPurchaseToken = sub.token,
                 idempotencyKey = cycleKey(sub.token, cycle)
             )
+            if (cycle > 1 && granted is com.kaajjo.libresudoku.economy.EarnResult.Granted) {
+                Analytics.track(AnalyticsEvent.PREMIUM_RENEWED, "cycle" to cycle)
+            }
         }
         return record
     }
@@ -231,6 +323,7 @@ class AccessManager(
     private suspend fun promote(token: String, record: AccessRecord): AccessRecord {
         themes.promoteProvisional()
         economy.promoteProvisional(token)
+        Analytics.track(AnalyticsEvent.PREMIUM_FIRST_CYCLE_CONFIRMED)
         return record.copy(promoted = true)
     }
 
@@ -299,6 +392,10 @@ class AccessManager(
                     it.source == EconomySource.PREMIUM_BONUS.id && it.relatedPurchaseToken == token &&
                         (it.provisional || refunded)
                 }
+                Analytics.track(
+                    AnalyticsEvent.PREMIUM_REVERSAL_APPLIED, "reason" to if (refunded) "refund" else "trial_unpaid",
+                    "golden" to golden, "sachets" to sachets, "themes" to removedThemes.size
+                )
                 record = record.copy(
                     promoted = false,
                     pendingMessage = EntitlementMessage(
@@ -322,7 +419,8 @@ class AccessManager(
     private fun publish(record: AccessRecord, state: PremiumState) {
         entitlement.publish(
             ownsNoAds = record.ownsNoAds, state = state, provisional = !record.promoted,
-            token = record.token, plan = record.plan, everSubscribed = record.everSubscribed
+            token = record.token, plan = record.plan, everSubscribed = record.everSubscribed,
+            starterPack = record.starterToken != null
         )
     }
 

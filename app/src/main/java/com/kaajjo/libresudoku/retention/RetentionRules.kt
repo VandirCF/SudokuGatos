@@ -1,6 +1,7 @@
 package com.kaajjo.libresudoku.retention
 
 import com.kaajjo.libresudoku.config.GameConfig
+import com.kaajjo.libresudoku.config.RemoteSettings
 import com.kaajjo.libresudoku.core.qqwing.GameDifficulty
 import java.time.LocalDate
 import java.time.YearMonth
@@ -25,7 +26,7 @@ data class MonthGoals(
     companion object {
         private fun ceilPercent(value: Int, percent: Int) = (value * percent + 99) / 100
 
-        fun of(month: YearMonth, firstOpenDay: LocalDate?): MonthGoals {
+        fun of(month: YearMonth, firstOpenDay: LocalDate?, settings: RemoteSettings = RemoteSettings()): MonthGoals {
             val first = firstOpenDay?.takeIf { YearMonth.from(it) == month }
             val eligible = when {
                 firstOpenDay == null -> month.lengthOfMonth()
@@ -33,13 +34,13 @@ data class MonthGoals(
                 first == null -> month.lengthOfMonth()
                 else -> month.lengthOfMonth() - first.dayOfMonth + 1
             }
-            val possible = GameConfig.DAILY_MISSIONS_COUNT * eligible
+            val possible = settings.dailyMissionsCount * eligible
             return MonthGoals(
                 month = month, eligibleDays = eligible, possible = possible,
                 milestone25 = ceilPercent(possible, 25), milestone50 = ceilPercent(possible, 50),
-                stickerGoal = ceilPercent(possible, (GameConfig.STICKER_THRESHOLD * 100).toInt()),
-                shinyGoal = possible,
-                warmUp = eligible < GameConfig.MIN_ELIGIBLE_DAYS_FOR_STICKER
+                stickerGoal = ceilPercent(possible, Math.round(settings.stickerThreshold * 100).toInt()),
+                shinyGoal = ceilPercent(possible, Math.round(settings.shinyStickerThreshold * 100).toInt()),
+                warmUp = eligible < settings.minEligibleDaysForSticker
             )
         }
     }
@@ -122,8 +123,8 @@ object MissionRules {
      * Sorteia a missão 2 do dia a partir do pool configurável, de forma repetível pela data e sem
      * repetir a missão do dia anterior.
      */
-    fun pickSecond(day: LocalDate, previousId: String?): MissionKind {
-        val pool = GameConfig.MISSION_2_POOL.mapNotNull { MissionKind.fromId(it) }
+    fun pickSecond(day: LocalDate, previousId: String?, poolIds: List<String> = GameConfig.MISSION_2_POOL): MissionKind {
+        val pool = poolIds.mapNotNull { MissionKind.fromId(it) }.ifEmpty { GameConfig.MISSION_2_POOL.mapNotNull { MissionKind.fromId(it) } }
         val candidates = pool.filter { it.id != previousId }.ifEmpty { pool }
         return candidates[Random(day.toEpochDay()).nextInt(candidates.size)]
     }

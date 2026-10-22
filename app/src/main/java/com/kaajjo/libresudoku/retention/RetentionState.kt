@@ -60,7 +60,15 @@ data class RetentionState(
     // Notificações opcionais (desligadas por padrão), com limite semanal
     val notificationsEnabled: Boolean = false,
     val notificationWeek: String? = null,
-    val notificationsThisWeek: Int = 0
+    val notificationsThisWeek: Int = 0,
+    // Registros de analytics já feitos (para não repetir)
+    val missedMonthsLogged: Set<String> = emptySet(),
+    val lastCalendarAlertDay: String? = null,
+    // Starter Pack (7.3)
+    val starterPackFirstViewDay: String? = null,
+    val starterPackViews: Int = 0,
+    val starterPackLastViewDay: String? = null,
+    val starterPackPurchased: Boolean = false
 )
 
 @Singleton

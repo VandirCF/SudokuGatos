@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="starter_card_title">Oferta de boas-vindas 🎁</string>
+    <string name="starter_card_text">Sem Anúncios, Sachês e um gato novo, em uma compra única.</string>
+    <string name="starter_title">Pacote de boas-vindas</string>
+    <string name="starter_intro">Uma compra única para começar com tudo:</string>
+    <string name="starter_item_noads">Sem Anúncios para sempre</string>
+    <string name="starter_item_sachets">%1$d Sachês</string>
+    <string name="starter_item_golden">%1$d Sachês Dourados</string>
+    <string name="starter_item_theme">Gato novo: %1$s</string>
+    <string name="starter_price">%1$s (compra única)</string>
+    <string name="starter_buy">Quero o pacote</string>
+    <string name="starter_later">Agora não</string>
+    <string name="starter_note">Sem assinatura nem renovação. Patinhas e figurinhas continuam sendo conquistadas jogando, iguais para todos.</string>
+    <string name="starter_msg_active">Pacote de boas-vindas ativado! Obrigado por apoiar 🐾</string>
+    <string name="settings_analytics_title">Estatísticas anônimas</string>
+    <string name="settings_analytics_text">Ajuda a melhorar o jogo. Não envia dados pessoais.</string>
+</resources>

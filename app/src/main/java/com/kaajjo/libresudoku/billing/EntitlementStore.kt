@@ -28,7 +28,9 @@ data class AccessRecord(
     /** Fim já tratado no formato token e tipo, para não reverter nem avisar duas vezes. */
     val handledTerminal: String? = null,
     val handledCycleRefunds: Set<String> = emptySet(),
-    val pendingMessage: EntitlementMessage? = null
+    val pendingMessage: EntitlementMessage? = null,
+    /** Token do Starter Pack comprado (nulo se não tem). */
+    val starterToken: String? = null
 )
 
 @Singleton
@@ -46,6 +48,7 @@ class EntitlementStore @Inject constructor(@ApplicationContext context: Context)
     private val handled = stringPreferencesKey("handled_terminal")
     private val handledRefunds = stringPreferencesKey("handled_cycle_refunds")
     private val message = stringPreferencesKey("pending_message")
+    private val starter = stringPreferencesKey("starter_token")
     private val comparisonCounter = intPreferencesKey("comparison_counter")
 
     suspend fun load(): AccessRecord {
@@ -61,7 +64,8 @@ class EntitlementStore @Inject constructor(@ApplicationContext context: Context)
                 ?: PremiumState.NEVER_SUBSCRIBED,
             handledTerminal = p[handled],
             handledCycleRefunds = p[handledRefunds].orEmpty().split(",").filter { it.isNotEmpty() }.toSet(),
-            pendingMessage = decode(p[message])
+            pendingMessage = decode(p[message]),
+            starterToken = p[starter]
         )
     }
 
@@ -77,6 +81,7 @@ class EntitlementStore @Inject constructor(@ApplicationContext context: Context)
             if (record.handledTerminal != null) p[handled] = record.handledTerminal else p.remove(handled)
             p[handledRefunds] = record.handledCycleRefunds.joinToString(",")
             if (record.pendingMessage != null) p[message] = encode(record.pendingMessage) else p.remove(message)
+            if (record.starterToken != null) p[starter] = record.starterToken else p.remove(starter)
         }
     }
 

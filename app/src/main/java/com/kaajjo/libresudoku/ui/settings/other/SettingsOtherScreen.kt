@@ -53,6 +53,7 @@ fun SettingsOtherScreen(
     val saveLastSelectedDifficultyType by viewModel.saveLastSelectedDifficultyType
         .collectAsStateWithLifecycle(initialValue = PreferencesConstants.DEFAULT_SAVE_LAST_SELECTED_DIFF_TYPE)
     val keepScreenOn by viewModel.keepScreenOn.collectAsStateWithLifecycle(initialValue = PreferencesConstants.DEFAULT_KEEP_SCREEN_ON)
+    val analyticsEnabled by viewModel.analyticsEnabled.collectAsStateWithLifecycle()
 
     SettingsScaffoldLazyColumn(
         titleText = stringResource(R.string.pref_other),
@@ -72,6 +73,16 @@ fun SettingsOtherScreen(
                     onClick = {
                         viewModel.updateSaveLastSelectedDifficultyType(!saveLastSelectedDifficultyType)
                     },
+                    painter = rememberVectorPainter(Icons.Outlined.Bookmark)
+                )
+            }
+
+            item {
+                PreferenceRowSwitch(
+                    title = stringResource(R.string.settings_analytics_title),
+                    subtitle = stringResource(R.string.settings_analytics_text),
+                    checked = analyticsEnabled,
+                    onClick = { viewModel.updateAnalyticsEnabled(!analyticsEnabled) },
                     painter = rememberVectorPainter(Icons.Outlined.Bookmark)
                 )
             }

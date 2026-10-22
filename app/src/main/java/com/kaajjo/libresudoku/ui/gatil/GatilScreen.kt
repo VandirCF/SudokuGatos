@@ -233,7 +233,10 @@ fun GatilScreen(
                     detailId = null
                     navigator.navigate(PlansScreenDestination())
                 },
-                onPreview = { previewId = theme.id },
+                onPreview = {
+                    previewId = theme.id
+                    viewModel.previewed(theme.id)
+                },
                 onUse = {
                     viewModel.select(theme.id)
                     detailId = null

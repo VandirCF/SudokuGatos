@@ -1,6 +1,10 @@
 package com.kaajjo.libresudoku.retention
 
+import com.kaajjo.libresudoku.analytics.Analytics
+import com.kaajjo.libresudoku.analytics.AnalyticsEvent
 import com.kaajjo.libresudoku.config.GameConfig
+import com.kaajjo.libresudoku.config.GameSettings
+import kotlinx.coroutines.flow.map
 import com.kaajjo.libresudoku.core.time.TimeGuard
 import com.kaajjo.libresudoku.data.database.model.AlbumReward
 import com.kaajjo.libresudoku.data.database.model.StickerAward
@@ -64,7 +68,8 @@ class StickerManager @Inject constructor(
     private val storage: StorageManager,
     private val economy: EconomyManager,
     private val store: RetentionStore,
-    private val timeGuard: TimeGuard
+    private val timeGuard: TimeGuard,
+    private val settings: GameSettings = GameSettings()
 ) {
     /** Registra uma revelação ainda não vista. A brilhante substitui a normal pendente. */
     suspend fun markUnseen(stickerId: String, shiny: Boolean) {
@@ -104,10 +109,11 @@ class StickerManager @Inject constructor(
                 economy.earn(Currency.SACHET, sachets, EconomySource.ALBUM_REWARD, idempotencyKey = "album_reward:$id")
             }
             granted += id
+            Analytics.track(AnalyticsEvent.ALBUM_REWARD_UNLOCKED, "reward" to id)
         }
         val size = StickerCatalog.collection1.stickers.size
-        claim(GameConfig.ALBUM_REWARD_SIX, total >= 6, GameConfig.ALBUM_6_STICKERS_REWARD_SACHETS)
-        claim(GameConfig.ALBUM_REWARD_TWELVE, total >= size, GameConfig.ALBUM_12_STICKERS_REWARD_SACHETS)
+        claim(GameConfig.ALBUM_REWARD_SIX, total >= 6, settings.value.album6StickersRewardSachets)
+        claim(GameConfig.ALBUM_REWARD_TWELVE, total >= size, settings.value.album12StickersRewardSachets)
         claim(GameConfig.ALBUM_REWARD_TWELVE_SHINY, shiny >= size, 0)
         if (granted.isNotEmpty()) store.update { it.copy(unseenAlbumRewards = it.unseenAlbumRewards + granted) }
         return granted
@@ -119,24 +125,33 @@ class StickerManager @Inject constructor(
 
     /** Estado completo do Álbum, atualizado quando figurinhas mudam ou o mês vira. */
     fun albumFlow(collection: StickerCollection = StickerCatalog.collection1): Flow<AlbumState> =
-        combine(storage.stickersFlow(), storage.albumRewardsFlow(), timeGuard.todayFlow()) { awards, claimedRewards, today ->
+        albumsFlow().map { albums -> albums.firstOrNull { it.collection.id == collection.id } ?: albums.first() }
+
+    /** Todas as coleções (a embutida e as cadastradas por configuração), na ordem do Álbum. */
+    fun albumsFlow(): Flow<List<AlbumState>> =
+        combine(
+            storage.stickersFlow(), storage.albumRewardsFlow(), timeGuard.todayFlow(), settings.current
+        ) { awards, claimedRewards, today, _ ->
             val byId: Map<String, StickerAward> = awards.associateBy { it.stickerId }
             val current = YearMonth.from(today)
-            val slots = collection.stickers.map { sticker ->
-                val award = byId[sticker.id]
-                when {
-                    award != null && award.shiny -> StickerSlot.Shiny(sticker, award.grantedAt)
-                    award != null -> StickerSlot.Normal(sticker, award.grantedAt)
-                    sticker.yearMonth == current -> StickerSlot.Current(sticker)
-                    sticker.yearMonth.isBefore(current) -> StickerSlot.Empty(sticker)
-                    else -> StickerSlot.Future(sticker)
+            val rewards = rewardsOf(claimedRewards.map { it.rewardId }.toSet())
+            StickerCatalog.collections.map { collection ->
+                val slots = collection.stickers.map { sticker ->
+                    val award = byId[sticker.id]
+                    when {
+                        award != null && award.shiny -> StickerSlot.Shiny(sticker, award.grantedAt)
+                        award != null -> StickerSlot.Normal(sticker, award.grantedAt)
+                        sticker.yearMonth == current -> StickerSlot.Current(sticker)
+                        sticker.yearMonth.isBefore(current) -> StickerSlot.Empty(sticker)
+                        else -> StickerSlot.Future(sticker)
+                    }
                 }
+                AlbumState(
+                    collection, slots, if (collection.id == StickerCatalog.collection1.id) rewards else AlbumRewardsState(false, false, false),
+                    owned = slots.count { it is StickerSlot.Normal || it is StickerSlot.Shiny },
+                    shiny = slots.count { it is StickerSlot.Shiny }
+                )
             }
-            AlbumState(
-                collection, slots, rewardsOf(claimedRewards.map { it.rewardId }.toSet()),
-                owned = slots.count { it is StickerSlot.Normal || it is StickerSlot.Shiny },
-                shiny = slots.count { it is StickerSlot.Shiny }
-            )
         }
 
     private suspend fun rewardsState(): AlbumRewardsState = rewardsOf(storage.albumRewards().map { it.rewardId }.toSet())

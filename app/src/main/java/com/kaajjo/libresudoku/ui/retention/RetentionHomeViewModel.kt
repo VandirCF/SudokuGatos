@@ -2,6 +2,8 @@ package com.kaajjo.libresudoku.ui.retention
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.kaajjo.libresudoku.analytics.Analytics
+import com.kaajjo.libresudoku.analytics.AnalyticsEvent
 import com.kaajjo.libresudoku.core.qqwing.GameDifficulty
 import com.kaajjo.libresudoku.core.time.TimeGuard
 import com.kaajjo.libresudoku.data.storage.StorageManager
@@ -34,7 +36,10 @@ data class DailyCardState(
     val difficulty: GameDifficulty,
     val completed: Boolean,
     val streak: Int,
-    val protections: Int
+    val protections: Int,
+    val missionReward: Int,
+    val protectionSachets: Int,
+    val protectionGolden: Int
 )
 
 data class MonthCardState(
@@ -63,7 +68,8 @@ class RetentionHomeViewModel @Inject constructor(
     private val paws: PawSealManager,
     private val store: RetentionStore,
     storage: StorageManager,
-    private val timeGuard: TimeGuard
+    private val timeGuard: TimeGuard,
+    private val settings: com.kaajjo.libresudoku.config.GameSettings
 ) : ViewModel() {
     private val _preparing = MutableStateFlow(false)
     val preparing: StateFlow<Boolean> = _preparing.asStateFlow()
@@ -79,7 +85,7 @@ class RetentionHomeViewModel @Inject constructor(
     ) { state, today, pawCount, awards ->
         val month = YearMonth.from(today)
         val first = state.firstOpenDays[month.toString()]?.let(LocalDate::parse)
-        val goals = MonthGoals.of(month, first)
+        val goals = MonthGoals.of(month, first, settings.value)
         val sticker = StickerCatalog.forMonth(month)
         val award = sticker?.let { s -> awards.firstOrNull { it.stickerId == s.id } }
         val todayState = if (state.missionsDay == today.toString()) state else state.copy(
@@ -92,7 +98,10 @@ class RetentionHomeViewModel @Inject constructor(
                 difficulty = daily.difficultyFor(today),
                 completed = state.dailyCompletedDay == today.toString(),
                 streak = daily.visibleStreak(state),
-                protections = state.protections
+                protections = state.protections,
+                missionReward = settings.value.missionSachetReward,
+                protectionSachets = settings.value.streakProtectionCostSachets,
+                protectionGolden = settings.value.streakProtectionCostGolden
             ),
             month = MonthCardState(
                 month = month, sticker = sticker, nextSticker = StickerCatalog.forMonth(month.plusMonths(1)),
@@ -117,6 +126,7 @@ class RetentionHomeViewModel @Inject constructor(
         if (_preparing.value) return
         _preparing.value = true
         _failed.value = false
+        Analytics.track(AnalyticsEvent.DAILY_CHALLENGE_STARTED)
         viewModelScope.launch {
             runCatching { daily.ensureTodayBoard() }
                 .onSuccess { onReady(it) }

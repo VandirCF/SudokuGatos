@@ -14,8 +14,18 @@ import javax.inject.Inject
 class SettingsOtherViewModel @Inject constructor(
     private val settings: AppSettingsManager,
     private val tipCardsDataStore: TipCardsDataStore,
-    private val appDatabase: AppDatabase
+    private val appDatabase: AppDatabase,
+    private val analyticsSettings: com.kaajjo.libresudoku.analytics.AnalyticsSettings
 ) : ViewModel() {
+    /** Estatísticas anônimas (padrão ligado): o jogador pode desligar a qualquer momento. */
+    private val _analyticsEnabled = kotlinx.coroutines.flow.MutableStateFlow(analyticsSettings.enabled)
+    val analyticsEnabled: kotlinx.coroutines.flow.StateFlow<Boolean> = _analyticsEnabled
+
+    fun updateAnalyticsEnabled(enabled: Boolean) {
+        analyticsSettings.enabled = enabled
+        _analyticsEnabled.value = enabled
+    }
+
     val saveLastSelectedDifficultyType = settings.saveSelectedGameDifficultyType
     fun updateSaveLastSelectedDifficultyType(enabled: Boolean) =
         viewModelScope.launch(Dispatchers.IO) {

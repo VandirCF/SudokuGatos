@@ -412,6 +412,7 @@ class GameViewModel @Inject constructor(
                     )
                 }
                 checkMistakesAll()
+                if (saved == null) gameEvents.emit(GameEvent.Started(entity.uid, entity.difficulty, entity.type))
                 undoRedoManager = UndoRedoManager(GameState(state.gameBoard, state.notes))
                 recordsJob?.cancel()
                 recordsJob = viewModelScope.launch {
@@ -654,7 +655,7 @@ class GameViewModel @Inject constructor(
     }
 
     private fun lifeRewardEarned() {
-        if (state.outOfLivesDialog && livesManager.canRecover(state.lifeRecoveries)) applyLifeRecovery()
+        if (state.outOfLivesDialog && livesManager.canRecover(state.lifeRecoveries)) applyLifeRecovery("ad")
     }
 
     private fun doubleRewardEarned() {
@@ -770,7 +771,7 @@ class GameViewModel @Inject constructor(
         if (!state.outOfLivesDialog || !livesManager.canRecover(state.lifeRecoveries)) return
         viewModelScope.launch {
             when (livesManager.recoverWithSachets()) {
-                is SpendResult.Success -> applyLifeRecovery()
+                is SpendResult.Success -> applyLifeRecovery("sachets")
                 is SpendResult.Insufficient -> produceSideEffect(GameUiSideEffect.NotEnoughSachets)
                 SpendResult.Invalid -> Unit
             }
@@ -788,14 +789,15 @@ class GameViewModel @Inject constructor(
         if (!state.outOfLivesDialog || !livesManager.canRecover(state.lifeRecoveries)) return
         viewModelScope.launch {
             when (livesManager.recoverWithGoldenSachets()) {
-                is SpendResult.Success -> applyLifeRecovery()
+                is SpendResult.Success -> applyLifeRecovery("golden_sachets")
                 is SpendResult.Insufficient -> produceSideEffect(GameUiSideEffect.NotEnoughSachets)
                 SpendResult.Invalid -> Unit
             }
         }
     }
 
-    private fun applyLifeRecovery() {
+    private fun applyLifeRecovery(origin: String) {
+        gameEvents.emit(GameEvent.LifeRecovered(navArgs.gameUid, origin))
         _uiState.update {
             val recoveries = it.lifeRecoveries + 1
             it.copy(
