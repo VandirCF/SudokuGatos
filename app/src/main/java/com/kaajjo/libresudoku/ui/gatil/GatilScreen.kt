@@ -69,12 +69,14 @@ import com.kaajjo.libresudoku.ads.LocalAdManager
 import com.kaajjo.libresudoku.ads.RewardedPlacement
 import com.kaajjo.libresudoku.ads.watchRewarded
 import com.kaajjo.libresudoku.billing.GoldenPack
+import com.kaajjo.libresudoku.billing.PremiumState
 import com.kaajjo.libresudoku.billing.GoldenPacks
 import com.kaajjo.libresudoku.billing.ProductInfo
 import com.kaajjo.libresudoku.billing.PurchaseMessage
 import com.kaajjo.libresudoku.billing.PurchaseMessageType
 import com.kaajjo.libresudoku.config.GameConfig
 import com.kaajjo.libresudoku.destinations.AlbumScreenDestination
+import com.kaajjo.libresudoku.destinations.PlansScreenDestination
 import com.kaajjo.libresudoku.economy.Currency
 import com.kaajjo.libresudoku.ui.components.AnimatedNavigation
 import com.kaajjo.libresudoku.ui.game.components.SachetAmount
@@ -105,6 +107,9 @@ fun GatilScreen(
     val activity = context.findActivity()
     val active by viewModel.activeTheme.collectAsStateWithLifecycle(initialValue = ThemeCatalog.default)
     val owned by viewModel.ownedIds.collectAsStateWithLifecycle(initialValue = emptySet())
+    val provisional by viewModel.provisionalIds.collectAsStateWithLifecycle(initialValue = emptySet())
+    val premiumState by viewModel.premiumState.collectAsStateWithLifecycle()
+    val onTrial = premiumState == PremiumState.TRIAL
     val sachets by viewModel.sachets.collectAsStateWithLifecycle(initialValue = 0)
     val golden by viewModel.goldenSachets.collectAsStateWithLifecycle(initialValue = 0)
     val products by viewModel.products.collectAsStateWithLifecycle()
@@ -199,10 +204,14 @@ fun GatilScreen(
                     theme = theme,
                     selected = theme.id == active.id,
                     owned = theme.id in owned,
+                    onTrial = onTrial && theme.id in provisional,
                     dark = dark,
                     adoptedProgress = viewModel.adoptedProgress(owned),
                     onClick = { detailId = theme.id }
                 )
+            }
+            item(key = "premium", span = { GridItemSpan(maxLineSpan) }) {
+                PremiumShortcut { navigator.navigate(PlansScreenDestination()) }
             }
             // Atalho do Álbum: separado das compras e sem preço.
             item(key = "album", span = { GridItemSpan(maxLineSpan) }) {
@@ -217,8 +226,13 @@ fun GatilScreen(
                 theme = theme,
                 active = theme.id == active.id,
                 owned = theme.id in owned,
+                onTrial = onTrial && theme.id in provisional,
                 dark = dark,
                 adoptedProgress = viewModel.adoptedProgress(owned),
+                onSeePlans = {
+                    detailId = null
+                    navigator.navigate(PlansScreenDestination())
+                },
                 onPreview = { previewId = theme.id },
                 onUse = {
                     viewModel.select(theme.id)
@@ -321,6 +335,28 @@ private fun PacksRow(products: Map<String, ProductInfo>, onBuy: (GoldenPack) -> 
 }
 
 @Composable
+private fun PremiumShortcut(onClick: () -> Unit) {
+    Card(
+        onClick = onClick,
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                text = stringResource(R.string.gatil_premium_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = stringResource(R.string.gatil_premium_subtitle),
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+    }
+}
+
+@Composable
 private fun AlbumShortcut(onClick: () -> Unit) {
     Card(
         onClick = onClick,
@@ -354,11 +390,13 @@ private fun stateText(
     theme: ThemeDefinition,
     selected: Boolean,
     owned: Boolean,
+    onTrial: Boolean,
     adoptedProgress: Pair<Int, Int>
 ): String = when {
     selected -> stringResource(R.string.themes_in_use)
+    onTrial -> stringResource(R.string.premium_trial_badge_short)
     owned -> stringResource(R.string.themes_unlocked)
-    theme.unlock == ThemeUnlock.PREMIUM -> stringResource(R.string.themes_premium)
+    theme.unlock == ThemeUnlock.PREMIUM -> stringResource(R.string.premium_exclusive)
     theme.unlock == ThemeUnlock.COLLECTION ->
         stringResource(R.string.themes_adopted_progress, adoptedProgress.first, adoptedProgress.second)
     else -> priceText(theme)
@@ -369,6 +407,7 @@ private fun ThemeCard(
     theme: ThemeDefinition,
     selected: Boolean,
     owned: Boolean,
+    onTrial: Boolean,
     dark: Boolean,
     adoptedProgress: Pair<Int, Int>,
     onClick: () -> Unit
@@ -437,7 +476,7 @@ private fun ThemeCard(
                 }
             }
             Text(
-                text = stateText(theme, selected, owned, adoptedProgress),
+                text = stateText(theme, selected, owned, onTrial, adoptedProgress),
                 color = palette.textSecondary,
                 style = MaterialTheme.typography.labelMedium,
                 textAlign = TextAlign.Center
@@ -453,8 +492,10 @@ private fun ThemeDetailDialog(
     theme: ThemeDefinition,
     active: Boolean,
     owned: Boolean,
+    onTrial: Boolean,
     dark: Boolean,
     adoptedProgress: Pair<Int, Int>,
+    onSeePlans: () -> Unit,
     onPreview: () -> Unit,
     onUse: () -> Unit,
     onBuy: () -> Unit,
@@ -481,7 +522,8 @@ private fun ThemeDetailDialog(
                 ) {
                     CatIllustration(
                         look = if (mystery) silhouetteLook() else theme.cat,
-                        modifier = Modifier.height(96.dp)
+                        modifier = Modifier.height(96.dp),
+                        animated = true
                     )
                 }
                 Text(
@@ -501,6 +543,14 @@ private fun ThemeDetailDialog(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+                if (onTrial) {
+                    Text(
+                        text = stringResource(R.string.premium_trial_info),
+                        style = MaterialTheme.typography.bodySmall,
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
                 when {
                     active -> Text(stringResource(R.string.themes_in_use), fontWeight = FontWeight.Bold)
                     owned -> Button(onClick = onUse, modifier = Modifier.fillMaxWidth()) {
@@ -512,11 +562,16 @@ private fun ThemeDetailDialog(
                     theme.unlock == ThemeUnlock.GOLDEN_SACHETS -> Button(onClick = onBuy, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.theme_action_buy_golden, theme.price ?: 0))
                     }
-                    theme.unlock == ThemeUnlock.PREMIUM -> Text(
-                        text = stringResource(R.string.theme_premium_info),
-                        textAlign = TextAlign.Center,
-                        fontWeight = FontWeight.Medium
-                    )
+                    theme.unlock == ThemeUnlock.PREMIUM -> {
+                        Text(
+                            text = stringResource(R.string.theme_premium_info),
+                            textAlign = TextAlign.Center,
+                            fontWeight = FontWeight.Medium
+                        )
+                        Button(onClick = onSeePlans, modifier = Modifier.fillMaxWidth()) {
+                            Text(stringResource(R.string.premium_see_plans))
+                        }
+                    }
                     theme.unlock == ThemeUnlock.COLLECTION -> {
                         Text(
                             text = stringResource(R.string.theme_collection_info),

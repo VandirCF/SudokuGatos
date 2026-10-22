@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -96,6 +97,9 @@ import com.kaajjo.libresudoku.ui.game.components.OutOfHintsDialog
 import com.kaajjo.libresudoku.ui.util.findActivity
 import kotlinx.coroutines.flow.MutableStateFlow
 import com.kaajjo.libresudoku.ui.game.components.GameResultDialog
+import com.kaajjo.libresudoku.ui.theme.cats.ThemeCatalog
+import com.kaajjo.libresudoku.ui.theme.cats.PeekingEyes
+import com.kaajjo.libresudoku.ui.theme.LocalCatTheme
 import com.kaajjo.libresudoku.ui.game.components.LivesRow
 import com.kaajjo.libresudoku.ui.game.components.OutOfLivesDialog
 import com.kaajjo.libresudoku.ui.onboarding.FirstGameDialog
@@ -373,6 +377,10 @@ private fun GameScreenContent(
                             modifier = Modifier.size(48.dp).shadow(12.dp)
                         )
                     }
+                }
+                val catTheme = LocalCatTheme.current
+                if (catTheme.id == ThemeCatalog.PRETINHO) {
+                    PeekingEyes(catTheme.cat.eyes, Modifier.align(Alignment.TopCenter).offset(y = (-11).dp))
                 }
                 Board(
                     modifier = Modifier.blur(boardBlur).scale(boardScale, boardScale),

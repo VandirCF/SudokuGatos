@@ -9,6 +9,7 @@ import com.kaajjo.libresudoku.core.qqwing.GameType
 import com.kaajjo.libresudoku.core.qqwing.advanced_hint.AdvancedHintData
 import com.kaajjo.libresudoku.config.GameConfig
 import com.kaajjo.libresudoku.data.database.model.Record
+import com.kaajjo.libresudoku.economy.PremiumComparison
 import com.kaajjo.libresudoku.economy.RewardBreakdown
 
 /**
@@ -166,5 +167,7 @@ data class GameResult(
     val livesLeft: Int,
     val reward: RewardBreakdown,
     val personalBestText: String,
-    val newRecord: Boolean
+    val newRecord: Boolean,
+    /** Comparativo "No Premium você receberia..." (só sem Premium e 1 a cada N partidas). */
+    val premiumComparison: PremiumComparison? = null
 )

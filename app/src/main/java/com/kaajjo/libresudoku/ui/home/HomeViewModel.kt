@@ -14,6 +14,7 @@ import com.kaajjo.libresudoku.data.database.model.SudokuBoard
 import com.kaajjo.libresudoku.data.datastore.AppSettingsManager
 import com.kaajjo.libresudoku.domain.game.GameEventBus
 import com.kaajjo.libresudoku.domain.repository.BoardRepository
+import com.kaajjo.libresudoku.billing.EntitlementManager
 import com.kaajjo.libresudoku.economy.Currency
 import com.kaajjo.libresudoku.economy.EconomyManager
 import com.kaajjo.libresudoku.domain.repository.SavedGameRepository
@@ -33,8 +34,11 @@ class HomeViewModel
     private val boardRepository: BoardRepository,
     private val savedGameRepository: SavedGameRepository,
     economyManager: EconomyManager,
+    entitlement: EntitlementManager,
     private val gameEvents: GameEventBus
 ) : ViewModel() {
+
+    val premiumActive = entitlement.isPremiumActive
 
     val sachets = economyManager.balanceFlow(Currency.SACHET)
     val goldenSachets = economyManager.balanceFlow(Currency.GOLDEN)

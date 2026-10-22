@@ -3,6 +3,7 @@ package com.kaajjo.libresudoku.ui.gatil
 import android.app.Activity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.kaajjo.libresudoku.billing.EntitlementManager
 import com.kaajjo.libresudoku.billing.GoldenPack
 import com.kaajjo.libresudoku.billing.PurchaseManager
 import com.kaajjo.libresudoku.economy.Currency
@@ -29,10 +30,13 @@ class GatilViewModel @Inject constructor(
     private val themeStore: ThemeStore,
     private val purchaseManager: PurchaseManager,
     private val rewardManager: RewardManager,
+    entitlement: EntitlementManager,
     economy: EconomyManager
 ) : ViewModel() {
     val activeTheme = themeManager.activeTheme
     val ownedIds = themeManager.ownedIds
+    val provisionalIds = themeManager.provisionalIds
+    val premiumState = entitlement.premiumState
     val sachets = economy.balanceFlow(Currency.SACHET)
     val goldenSachets = economy.balanceFlow(Currency.GOLDEN)
     val products = purchaseManager.products

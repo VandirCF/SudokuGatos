@@ -11,7 +11,7 @@ Fonte da verdade: `Novo_Modelo_Sudoku para gatos.md` (plano mestre v3).
 - [x] **Ajuste — idiomas (pt-BR/es/en) e atalho de temas** — concluído, aguardando aprovação (branch `ajuste-idiomas-e-atalho-tema`; ver "Relatório do ajuste")
 - [x] **Fase 3 — Anúncios por evento (AdMob)** — concluída, aguardando aprovação (ver "Relatório da Fase 3"; refeita sobre o ajuste de idiomas)
 - [x] Fase 4 — Loja Gatil e Sachês Dourados
-- [ ] Fase 5 — Sem Anúncios, Premium, épicos e Pretinho
+- [x] Fase 5 — Sem Anúncios, Premium, épicos e Pretinho
 - [ ] Fase 6 — Retenção: Desafio Diário, missões, patinhas, figurinhas, Álbum
 - [ ] Fase 7 — Analytics, Remote Config, Starter Pack
 
@@ -161,6 +161,49 @@ Estimativa (a validar): Fase 1 ≈ 1–2 sem · Fase 2 ≈ 1–2 sem · Fase 3 �
 2. **Confirmar o `applicationId`** (ver acima).
 3. **Nome definitivo da loja** (hoje "Sudoku para Gatos").
 4. **Arte final das figurinhas** (ilustrador/ferramenta) — antes da Fase 6.
+
+## 9.6 Relatório da Fase 5 — Sem Anúncios, Premium e temas Épicos/Lendário
+
+**Entregue (branch `fase-5-premium`):**
+- **Camada de acesso** (`billing/`): `AccessBillingProvider` com `PlayAccessProvider` (Play Billing: `no_ads` não consumível e assinatura `premium` com base plans `premium-monthly` e `premium-yearly`, ofertas por tag `trial` e `noads-discount`) e `SimulatedAccessProvider` (modo de teste, padrão em debug; simula teste grátis, cobrança, renovação, cancelamento, carência, conta em espera, expiração e reembolsos). `RoutingAccessProvider` segue o mesmo seletor "simulado/Play real" da Fase 4.
+- **`EntitlementManager`** (única fonte de verdade): `ownsNoAds`, `isPremiumActive`, `PremiumState` (tabela B4: NEVER_SUBSCRIBED, TRIAL, ACTIVE, GRACE_PERIOD, ON_HOLD, CANCELED_ACTIVE, EXPIRED, TRIAL_ENDED_UNPAID, REFUNDED), `adsRemoved = ownsNoAds || isPremiumActive`, mais `premiumProvisional`, plano e mensagem pendente. O estado é salvo (`EntitlementStore`), então o app abre offline com os anúncios certos.
+- **`AccessManager`** (orquestra a loja): consulta ao abrir o app, ao voltar do segundo plano (`onStart`), após cada compra e em "Restaurar compras"; confirma (acknowledge) compras e assinaturas; concede épicos e bônus de Sachês Dourados por ciclo (idempotente por `premium_cycle:<token>:<n>`); promove a permanentes quando a 1ª cobrança confirmada completa **30 dias** sem reembolso (`PREMIUM_PROMOTION_DELAY_DAYS`, provisório); aplica expiração (B5) e reversão (B6).
+- **Reversão (B6):** remove os épicos e o Pretinho dependente, debita os Sachês Dourados de bônus e a parcela de +25% (sempre até o saldo, nunca negativo, idempotente), troca o tema em uso pelo último tema possuído (ou Gato Laranja). Reembolso de ciclo posterior reverte só os ganhos daquele ciclo. Conta em espera suspende benefícios sem reverter nada. Sem Anúncios reembolsado: só os interstitials voltam. **Patinhas, figurinhas e recompensas do Álbum nunca são tocadas.**
+- **Temas provisórios:** `ThemeManager` agora distingue permanentes e provisórios; o Pretinho é derivado dos temas 1 a 8 e é provisório se algum deles for.
+- **Tela de planos** (`ui/premium/PlansScreen`): anual pré-selecionado, "Melhor opção", preço por mês, selo de 7 dias grátis (só anual e só para quem nunca assinou), data da 1ª cobrança após o teste, renovação automática, link para gerenciar/cancelar, Restaurar compras, botão de fechar sempre visível, sem contagem regressiva falsa, texto de transparência B7.1, informação e desconto para quem tem Sem Anúncios, e Sem Anúncios como compra única. **Não cita figurinhas como benefício.** Acessos: menu Mais, Gatil (cartão e botão "Ver planos" nos épicos).
+- **Mensagens B7.2 a B7.5** (uma única vez, botão principal "Entendi", convite secundário): durante o teste (texto na tela do Premium e no detalhe do tema), fim do teste sem assinatura, reembolso (lista só o que voltou) e expiração (sem citar anúncios para quem tem Sem Anúncios). Selo "No teste grátis" nos épicos e coroa 👑 na Home.
+- **Comparativo no fim da partida** (sem Premium, 1 a cada 3 partidas, `PREMIUM_COMPARISON_FREQUENCY`): "No Premium você receberia X 🐟 nesta partida (+25%) e ..." (variante com Sem Anúncios cita os gatos épicos). +25% só com Premium ativo; Sem Anúncios não dá +25% nem épicos.
+- **Épicos e Pretinho:** gato animado (brilho dos olhos e faíscas no Bengal, Azul Russo e Pretinho) no detalhe, na tela de resultado e na cerimônia; efeito de vitória exclusivo (chuva de faíscas na cor do tema); Pretinho com patinhas de vida âmbar brilhantes e olhos espiando sobre a moldura do tabuleiro. **Cerimônia de revelação** do Pretinho com a conquista "Mestre do Gatil" (aviso extra quando depende de gatos provisórios).
+- **Debug:** seção "Premium e Sem Anúncios (simulado)" com todos os cenários, mais o deslocamento de data que já existia ("+30 dias") para promover ganhos.
+- Textos em pt-BR, es e en (`strings_premium.xml`, termos do glossário).
+
+**Figurinhas nesta fase:** paridade total (Free, Sem Anúncios e Premium com as mesmas missões, patinhas, metas e figurinhas); reversão e expiração ignoram `monthly_challenge` e `album_reward`; as mensagens B7.3 e B7.4 citam as figurinhas entre os itens mantidos; a tela de planos não as lista como benefício; teste automatizado: figurinha ganha durante o teste grátis permanece após o teste terminar sem cobrança.
+
+**Testes:** 318 testes, 0 falhas (26 novos em `AccessManagerTest`). Verificado no emulador: planos, teste grátis, "No teste grátis", fim do teste sem cobrança (reversão), reembolso com a mensagem B7.4, cerimônia do Pretinho, Pretinho na Home e na partida.
+
+**Preços propostos (BRL; você configura no Play Console, não configurei nada):**
+
+| Produto | Preço | Justificativa |
+|---|---|---|
+| `no_ads` (única) | R$ 14,99 | cerca de 1,5 mês do Premium mensal; quem só quer parar os anúncios paga uma vez |
+| `premium-monthly` | R$ 9,99/mês | referência, na faixa de apps casuais com assinatura |
+| `premium-yearly` | R$ 69,99/ano (R$ 5,83/mês) | equivale a ~7 meses do mensal (≈ 42% de desconto), dentro da faixa 35–50% do plano |
+| Oferta de apoiador (1ª assinatura, quem tem Sem Anúncios) | 20% (`NO_ADS_OWNER_PREMIUM_DISCOUNT`): R$ 7,99 (mensal) / R$ 55,99 (anual) | evita a sensação de pagar duas vezes |
+| Bônus de Sachês Dourados por ciclo | 50 (mensal) / 700 (anual) | provisório, ver `GameConfig` |
+
+**Como criar na Play Console:** produto in-app não consumível `no_ads`; assinatura `premium` com base plans `premium-monthly` (mensal, renovação automática) e `premium-yearly` (anual); oferta de introdução de 7 dias grátis no anual para novos clientes com a tag `trial`; oferta de desenvolvedor para quem tem `no_ads` com a tag `noads-discount`; ativar período de carência e conta em espera; (recomendado) notificações em tempo real do desenvolvedor para um servidor.
+
+**Calendário de conteúdo Premium (B3.4, proposta):** um novo gato épico por trimestre (ex.: 1º tri/2027 Maine Coon, 2º tri Sphynx de gala, 3º tri Persa, 4º tri Siamês Sagrado); temas sazonais (Halloween em outubro, Natal em dezembro, Carnaval em fevereiro, Festa Junina em junho), liberados enquanto o Premium estiver ativo e permanentes depois do 1º mês pago; um desafio exclusivo por mês (sem vantagem em patinhas e figurinhas, que são iguais para todos). Novos temas entram pelo catálogo (`ThemeCatalog`), sem refatoração.
+
+**Limitações e decisões:**
+- Sem servidor, o Play Billing no aparelho não informa o base plan, o ciclo cobrado nem reembolsos: o plano e o teste grátis são lembrados no momento da compra e o resto é inferido pelo tempo desde a compra. Conta em espera não aparece nas compras do aparelho (o app a trata como assinatura encerrada). A detecção exata (reembolso de ciclo, conta em espera, Voided Purchases) exige a Google Play Developer API em um servidor — fora do escopo atual.
+- Na dúvida sobre rastrear um item comprado com Sachês de origem Premium, o item é mantido (favorece o jogador). Hoje não há item comprado com esses Sachês que dependa do bônus, mas a regra fica registrada.
+- Troca mensal → anual: o app orienta pelo botão "Gerenciar assinatura" da Google Play. A troca dentro do app (substituição com proration `WITH_TIME_PRORATION` na subida e `DEFERRED` na descida) ficou para quando houver validação no servidor.
+- Estatísticas avançadas (visualização Premium) entram com a tela de estatísticas da Fase 6; o selo/coroa por ora é a 👑 na Home.
+- O `PlayAccessProvider` real não foi exercitado em aparelho com a loja.
+- Analytics da reversão (B6.4) entram na Fase 7.
+
+**Próximo passo:** aprovar a Fase 5 e abrir a Fase 6 (retenção: Desafio Diário, missões, patinhas, figurinhas, Álbum, conquistas e estatísticas).
 
 ## 9.5 Relatório da Fase 4 — Gatil, Sachês Dourados e pré-visualização
 

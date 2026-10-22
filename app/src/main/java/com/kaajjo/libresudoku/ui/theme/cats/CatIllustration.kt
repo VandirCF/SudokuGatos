@@ -1,6 +1,11 @@
 package com.kaajjo.libresudoku.ui.theme.cats
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -12,20 +17,49 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import kotlin.math.PI
+import kotlin.math.sin
 
 private val Ink = Color(0xFF3B2A20)
 private val NoseColor = Color(0xFFE58FA0)
 
-/** Gato desenhado em Compose; placeholder de boa qualidade até a arte final. */
+/**
+ * Gato desenhado em Compose; placeholder de boa qualidade até a arte final. Com [animated], os temas
+ * épicos e o Pretinho ganham brilho pulsante nos olhos e faíscas (Bengal dourado, Azul Russo
+ * cintilante, Pretinho com olhos âmbar); os demais ficam estáticos.
+ */
 @Composable
-fun CatIllustration(look: CatLook, modifier: Modifier = Modifier) {
+fun CatIllustration(look: CatLook, modifier: Modifier = Modifier, animated: Boolean = false) {
+    val special = animated && (look.pattern == CatPattern.ROSETTES || look.pattern == CatPattern.GLOW)
+    val phase = if (special) {
+        val transition = rememberInfiniteTransition(label = "cat_phase")
+        transition.animateFloat(
+            initialValue = 0f, targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(2600, easing = LinearEasing)),
+            label = "cat_phase_value"
+        ).value
+    } else 0f
     Canvas(modifier = modifier.aspectRatio(1.2f)) {
         val k = size.width / 120f
-        drawCat(look, k)
+        drawCat(look, k, if (special) phase else -1f)
     }
 }
 
-private fun DrawScope.drawCat(look: CatLook, k: Float) {
+/** Faísca de quatro pontas usada nos efeitos dos temas especiais. */
+internal fun DrawScope.drawSparkle(center: Offset, radius: Float, color: Color) {
+    val path = Path().apply {
+        moveTo(center.x, center.y - radius)
+        quadraticTo(center.x, center.y, center.x + radius, center.y)
+        quadraticTo(center.x, center.y, center.x, center.y + radius)
+        quadraticTo(center.x, center.y, center.x - radius, center.y)
+        quadraticTo(center.x, center.y, center.x, center.y - radius)
+        close()
+    }
+    drawPath(path, color)
+}
+
+/** [phase] em 0..1 liga os efeitos animados; valor negativo = sem animação. */
+private fun DrawScope.drawCat(look: CatLook, k: Float, phase: Float = -1f) {
     fun o(x: Float, y: Float) = Offset(x * k, y * k)
     val cx = 60f
     val cy = 62f
@@ -97,12 +131,13 @@ private fun DrawScope.drawCat(look: CatLook, k: Float) {
         val ex = cx + sx * 10 * s
         val ey = cy - 1 * s
         if (look.pattern == CatPattern.GLOW) {
+            val pulse = if (phase >= 0f) 1f + 0.35f * sin(phase * 2f * PI.toFloat()) else 1f
             drawCircle(
                 Brush.radialGradient(
-                    listOf(look.eyes.copy(alpha = 0.55f), Color.Transparent),
-                    center = o(ex, ey), radius = 9 * s * k
+                    listOf(look.eyes.copy(alpha = if (phase >= 0f) 0.5f + 0.3f * pulse else 0.55f), Color.Transparent),
+                    center = o(ex, ey), radius = 9 * s * k * pulse
                 ),
-                radius = 9 * s * k, center = o(ex, ey)
+                radius = 9 * s * k * pulse, center = o(ex, ey)
             )
         }
         oval(ex, ey, 4.2f * s, 4.8f * s, look.eyes)
@@ -126,6 +161,25 @@ private fun DrawScope.drawCat(look: CatLook, k: Float) {
                 o(cx + sx * 13 * s, cy + (5 + dy) * s), o(cx + sx * 23 * s, cy + (4 + dy * 2.6f) * s),
                 0.8f * s * k, StrokeCap.Round
             )
+        }
+    }
+
+    if (phase >= 0f) {
+        // faíscas que piscam ao redor do gato; o Bengal ainda ganha um brilho que cruza o rosto
+        if (look.pattern == CatPattern.ROSETTES) {
+            val sweep = (phase * 1.6f) - 0.3f
+            val x = (cx - 24 * s + 48 * s * sweep) * k
+            drawLine(
+                Color.White.copy(alpha = 0.28f), Offset(x, (cy - 20 * s) * k), Offset(x - 14 * s * k, (cy + 20 * s) * k),
+                7f * s * k, StrokeCap.Round
+            )
+        }
+        val spots = listOf(-34f to -30f, 36f to -22f, -38f to 14f, 34f to 20f, 0f to -42f)
+        spots.forEachIndexed { i, (dx, dy) ->
+            val t = (phase + i * 0.2f) % 1f
+            val strength = sin(t * PI.toFloat()).coerceIn(0f, 1f)
+            drawSparkle(o(cx + dx * s * 0.62f, cy + dy * s * 0.62f), (2f + 4.5f * strength) * s * k * 0.7f,
+                look.eyes.copy(alpha = 0.15f + 0.85f * strength))
         }
     }
 }

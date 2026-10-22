@@ -712,7 +712,13 @@ class GameViewModel @Inject constructor(
         queueSave(recordCompletion = !giveUp)
         if (result != null) {
             // A recompensa e concedida na conclusao (idempotente), para nunca se perder se o app fechar.
-            viewModelScope.launch { rewardManager.grant(navArgs.gameUid, result.reward) }
+            viewModelScope.launch {
+                rewardManager.grant(navArgs.gameUid, result.reward)
+                val comparison = rewardManager.premiumComparison(result.reward)
+                if (comparison != null) {
+                    _uiState.update { it.copy(result = it.result?.copy(premiumComparison = comparison)) }
+                }
+            }
             gameEvents.emit(
                 GameEvent.Completed(
                     boardUid = navArgs.gameUid, difficulty = state.gameDifficulty, type = state.gameType,

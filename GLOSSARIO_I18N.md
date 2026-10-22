@@ -15,6 +15,9 @@ Tom: fofo e acolhedor nos 3 idiomas, sem tradução literal robótica. Datas, me
 | Figurinha / Figurinha Brilhante | Cromo / Cromo Brillante | Sticker / Shiny Sticker |
 | Álbum | Álbum | Album |
 | Gatil (loja de temas) | Gatería | Cattery |
+| Sem Anúncios / Premium | Sin anuncios / Premium | No Ads / Premium |
+| Teste grátis | Prueba gratis | Free trial |
+| Mestre do Gatil | Maestro de la Gatería | Cattery Master |
 | Gateiro (nível básico) | Gatero | Cat Lover |
 | Especial / Épico / Lendário | Especial / Épico / Legendario | Special / Epic / Legendary |
 | Desafio Diário | Desafío Diario | Daily Challenge |

@@ -160,6 +160,45 @@ class EconomyManager @Inject constructor(
         }
     }
 
+
+    /**
+     * Promove a permanentes os ganhos provisórios ligados a [token] (B4): o 1º ciclo pago foi
+     * confirmado e não reembolsado. O lançamento é reassinado com `provisional = false`.
+     */
+    suspend fun promoteProvisional(token: String): Int = database.withTransaction {
+        var promoted = 0
+        Currency.entries.forEach { currency ->
+            dao.entries(currency.id)
+                .filter { it.isValid() && it.provisional && it.relatedPurchaseToken == token }
+                .forEach {
+                    dao.update(
+                        EconomyEntry.create(
+                            it.currency, it.amount, it.source, false, it.relatedPurchaseToken,
+                            it.grantedAt, it.idempotencyKey
+                        ).copy(id = it.id)
+                    )
+                    promoted++
+                }
+        }
+        promoted
+    }
+
+    /**
+     * Debita (até o saldo) os ganhos de [currency] que casam com [matches]: usado na reversão do
+     * Premium (B6). Nunca fica negativo, é idempotente pela [idempotencyKey] e retorna o debitado.
+     */
+    suspend fun revokeMatching(currency: Currency, idempotencyKey: String, matches: (EconomyEntry) -> Boolean): Int =
+        database.withTransaction {
+            val total = dao.entries(currency.id)
+                .filter { it.isValid() && it.amount > 0 && matches(it) }
+                .sumOf { it.amount }
+            revokeUpTo(currency, total, idempotencyKey)
+        }
+
+    /** Soma dos ganhos que casam com [matches] (para listar o que uma reversão removeria). */
+    suspend fun sumMatching(currency: Currency, matches: (EconomyEntry) -> Boolean): Int =
+        dao.entries(currency.id).filter { it.isValid() && it.amount > 0 && matches(it) }.sumOf { it.amount }
+
     /** Somente para o menu de debug. */
     suspend fun resetAll() = dao.clear()
 

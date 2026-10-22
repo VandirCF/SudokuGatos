@@ -34,6 +34,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kaajjo.libresudoku.core.qqwing.GameDifficulty
 import com.kaajjo.libresudoku.core.qqwing.GameType
+import com.kaajjo.libresudoku.billing.PremiumPlan
 import com.kaajjo.libresudoku.billing.SimulatedBillingProvider
 import com.kaajjo.libresudoku.economy.Currency
 import com.kaajjo.libresudoku.economy.RewardBreakdown
@@ -144,6 +145,43 @@ fun DebugScreen(
                         OutlinedButton(onClick = { viewModel.recoverPurchases() }) { Text("Recuperar") }
                         OutlinedButton(onClick = { viewModel.toggleRealBilling() }) { Text("Play real") }
                         OutlinedButton(onClick = { viewModel.resetBilling() }) { Text("Zerar") }
+                    }
+                    if (log.isNotEmpty()) Text(log, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+
+            item {
+                val log by viewModel.log.collectAsStateWithLifecycle()
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Premium e Sem An\u00fancios (simulado)", style = MaterialTheme.typography.titleMedium)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { viewModel.accessSubscribe(PremiumPlan.YEARLY) }) { Text("Anual") }
+                        OutlinedButton(onClick = { viewModel.accessSubscribe(PremiumPlan.MONTHLY) }) { Text("Mensal") }
+                        OutlinedButton(onClick = { viewModel.accessBuyNoAds() }) { Text("Sem An\u00fanc.") }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { viewModel.accessScenario("trial_paid") }) { Text("Teste pago") }
+                        OutlinedButton(onClick = { viewModel.accessScenario("trial_unpaid") }) { Text("Teste s/ cobran\u00e7a") }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { viewModel.accessScenario("renew") }) { Text("Renovar") }
+                        OutlinedButton(onClick = { viewModel.accessScenario("cancel") }) { Text("Cancelar") }
+                        OutlinedButton(onClick = { viewModel.accessScenario("expire") }) { Text("Expirar") }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { viewModel.accessScenario("grace") }) { Text("Car\u00eancia") }
+                        OutlinedButton(onClick = { viewModel.accessScenario("hold") }) { Text("Em espera") }
+                        OutlinedButton(onClick = { viewModel.accessScenario("recover") }) { Text("Regularizar") }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { viewModel.accessScenario("refund1") }) { Text("Reemb. 1\u00ba") }
+                        OutlinedButton(onClick = { viewModel.accessScenario("refund2") }) { Text("Reemb. ciclo 2") }
+                        OutlinedButton(onClick = { viewModel.accessScenario("refund_noads") }) { Text("Reemb. S/An.") }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { viewModel.accessRefresh() }) { Text("Reconsultar") }
+                        OutlinedButton(onClick = { viewModel.showAccessState() }) { Text("Estado") }
+                        OutlinedButton(onClick = { viewModel.accessReset() }) { Text("Zerar") }
                     }
                     if (log.isNotEmpty()) Text(log, style = MaterialTheme.typography.bodySmall)
                 }

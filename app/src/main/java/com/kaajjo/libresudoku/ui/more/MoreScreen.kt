@@ -11,6 +11,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.rounded.SettingsBackupRestore
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -29,6 +30,7 @@ import com.kaajjo.libresudoku.destinations.FoldersScreenDestination
 import com.kaajjo.libresudoku.destinations.LearnScreenDestination
 import com.kaajjo.libresudoku.destinations.SettingsCategoriesScreenDestination
 import com.kaajjo.libresudoku.destinations.GatilScreenDestination
+import com.kaajjo.libresudoku.destinations.PlansScreenDestination
 import com.kaajjo.libresudoku.ui.components.AnimatedNavigation
 import com.kaajjo.libresudoku.ui.components.PreferenceRow
 import com.ramcosta.composedestinations.annotation.Destination
@@ -70,6 +72,11 @@ fun MoreScreen(
                 title = stringResource(R.string.themes_title),
                 painter = painterResource(R.drawable.ic_cat_silhouette),
                 onClick = { navigator.navigate(GatilScreenDestination()) }
+            )
+            PreferenceRow(
+                title = stringResource(R.string.premium_title),
+                painter = rememberVectorPainter(Icons.Rounded.Star),
+                onClick = { navigator.navigate(PlansScreenDestination()) }
             )
             PreferenceRow(
                 title = stringResource(R.string.settings_title),

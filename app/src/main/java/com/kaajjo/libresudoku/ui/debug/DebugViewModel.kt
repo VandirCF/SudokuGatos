@@ -8,7 +8,11 @@ import com.kaajjo.libresudoku.ads.AdManager
 import com.kaajjo.libresudoku.ads.InterstitialEvent
 import com.kaajjo.libresudoku.ads.RewardedPlacement
 import com.kaajjo.libresudoku.ads.watchRewarded
+import com.kaajjo.libresudoku.billing.AccessManager
 import com.kaajjo.libresudoku.billing.EntitlementManager
+import com.kaajjo.libresudoku.billing.EntitlementStore
+import com.kaajjo.libresudoku.billing.PremiumPlan
+import com.kaajjo.libresudoku.billing.RoutingAccessProvider
 import com.kaajjo.libresudoku.billing.GoldenPacks
 import com.kaajjo.libresudoku.billing.PurchaseManager
 import com.kaajjo.libresudoku.billing.RoutingBillingProvider
@@ -40,7 +44,10 @@ class DebugViewModel @Inject constructor(
     private val adGuard: AdGuard,
     private val entitlement: EntitlementManager,
     private val billing: RoutingBillingProvider,
-    private val purchases: PurchaseManager
+    private val purchases: PurchaseManager,
+    private val access: AccessManager,
+    private val accessProvider: RoutingAccessProvider,
+    private val entitlementStore: EntitlementStore
 ) : ViewModel() {
     val ownedIds = themeManager.ownedIds
     val activeTheme = themeManager.activeTheme
@@ -189,6 +196,57 @@ class DebugViewModel @Inject constructor(
     fun resetBilling() {
         billing.simulated.reset()
         _log.value = "loja simulada zerada"
+    }
+
+    // ---- Premium e Sem Anúncios simulados (somente debug)
+    private val sim get() = accessProvider.simulated
+
+    fun accessSubscribe(plan: PremiumPlan) {
+        sim.subscribe(plan)
+        _log.value = "assinatura simulada: $plan"
+    }
+
+    fun accessBuyNoAds() {
+        sim.launchNoAdsSimulated()
+        _log.value = "Sem An\u00fancios simulado"
+    }
+
+    fun accessScenario(name: String) {
+        when (name) {
+            "trial_paid" -> sim.endTrialPaid()
+            "trial_unpaid" -> sim.endTrialUnpaid()
+            "renew" -> sim.renew()
+            "cancel" -> sim.cancelRenewal()
+            "grace" -> sim.enterGrace()
+            "hold" -> sim.enterHold()
+            "recover" -> sim.recover()
+            "expire" -> sim.expire()
+            "refund1" -> sim.refundCycle(1)
+            "refund2" -> sim.refundCycle(2)
+            "refund_noads" -> sim.refundNoAds()
+        }
+        _log.value = "cen\u00e1rio: $name"
+    }
+
+    fun accessRefresh() = viewModelScope.launch {
+        access.refresh()
+        _log.value = accessSummary()
+    }
+
+    fun accessReset() = viewModelScope.launch {
+        sim.reset()
+        entitlementStore.reset()
+        themeManager.revokeProvisional()
+        access.refresh()
+        _log.value = "acesso zerado"
+    }
+
+    fun accessSummary(): String =
+        "estado=${entitlement.premiumState.value} semAnuncios=${entitlement.ownsNoAds.value} " +
+            "anunciosRemovidos=${entitlement.adsRemoved.value} provisorio=${entitlement.premiumProvisional.value}"
+
+    fun showAccessState() {
+        _log.value = accessSummary()
     }
 
     fun showRetentionSummary() = viewModelScope.launch {

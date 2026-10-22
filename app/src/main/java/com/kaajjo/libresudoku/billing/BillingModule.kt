@@ -1,5 +1,6 @@
 package com.kaajjo.libresudoku.billing
 
+import com.kaajjo.libresudoku.economy.ComparisonCounter
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -12,4 +13,12 @@ abstract class BillingModule {
     @Binds
     @Singleton
     abstract fun bindBillingProvider(impl: RoutingBillingProvider): BillingProvider
+
+    @Binds
+    @Singleton
+    abstract fun bindComparisonCounter(impl: EntitlementStore): ComparisonCounter
+
+    @Binds
+    @Singleton
+    abstract fun bindAccessProvider(impl: RoutingAccessProvider): AccessBillingProvider
 }

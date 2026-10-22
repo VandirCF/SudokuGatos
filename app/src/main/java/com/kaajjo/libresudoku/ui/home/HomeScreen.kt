@@ -70,6 +70,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import com.kaajjo.libresudoku.R
 import com.kaajjo.libresudoku.core.qqwing.GameDifficulty
 import com.kaajjo.libresudoku.core.qqwing.GameType
@@ -102,6 +104,8 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), navigator: Destinatio
     var lastGamesBottomSheet by rememberSaveable { mutableStateOf(false) }
 
     val lastGame by viewModel.lastSavedGame.collectAsStateWithLifecycle()
+    val premiumActive by viewModel.premiumActive.collectAsStateWithLifecycle()
+    val premiumDescription = stringResource(R.string.premium_home_crown_description)
     val lastGames by viewModel.lastGames.collectAsStateWithLifecycle(initialValue = emptyMap())
     val saveSelectedGameDifficultyType by
             viewModel.saveSelectedGameDifficultyType.collectAsStateWithLifecycle(false)
@@ -185,6 +189,13 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), navigator: Destinatio
                         horizontalArrangement = Arrangement.End,
                         verticalAlignment = Alignment.CenterVertically
                 ) {
+                    if (premiumActive) {
+                        Text(
+                            text = "👑",
+                            modifier = Modifier.semantics { contentDescription = premiumDescription }
+                        )
+                        Spacer(Modifier.width(16.dp))
+                    }
                     SachetAmount(amount = sachets)
                     Spacer(Modifier.width(16.dp))
                     SachetAmount(amount = goldenSachets, golden = true)

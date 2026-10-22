@@ -1,5 +1,6 @@
 package com.kaajjo.libresudoku.economy
 
+import com.kaajjo.libresudoku.billing.EntitlementManager
 import com.kaajjo.libresudoku.config.GameConfig
 import com.kaajjo.libresudoku.core.qqwing.GameDifficulty
 import javax.inject.Inject
@@ -27,8 +28,38 @@ data class RewardBreakdown(
     val perfectGame: Boolean get() = livesBonus >= GameConfig.BONUS_PERFECT_GAME
 }
 
+/** Dados do comparativo discreto do fim da partida (sem Premium). */
+data class PremiumComparison(val sachetsWithPremium: Int, val hasNoAds: Boolean)
+
+/** Conta partidas para mostrar o comparativo do Premium a cada N (B8/5.5). */
+interface ComparisonCounter {
+    suspend fun shouldShowComparison(frequency: Int): Boolean
+}
+
 @Singleton
-class RewardManager @Inject constructor(private val economy: EconomyManager) {
+class RewardManager @Inject constructor(
+    private val economy: EconomyManager,
+    private val entitlement: EntitlementManager,
+    private val comparisonCounter: ComparisonCounter
+) {
+    /** Sem direitos de compra (testes e usos sem Premium). */
+    constructor(economy: EconomyManager) : this(
+        economy, EntitlementManager(),
+        object : ComparisonCounter {
+            override suspend fun shouldShowComparison(frequency: Int) = false
+        }
+    )
+
+    /**
+     * Quanto o Premium renderia nesta partida (+25%), se o jogador não tem Premium e é a vez do
+     * comparativo (1 a cada `PREMIUM_COMPARISON_FREQUENCY` partidas). Nulo caso contrário.
+     */
+    suspend fun premiumComparison(breakdown: RewardBreakdown): PremiumComparison? {
+        if (entitlement.isPremiumActive.value || breakdown.subtotal <= 0) return null
+        if (!comparisonCounter.shouldShowComparison(GameConfig.PREMIUM_COMPARISON_FREQUENCY)) return null
+        val withPremium = (breakdown.subtotal * GameConfig.PREMIUM_SACHET_BONUS).roundToInt() + breakdown.subtotal
+        return PremiumComparison(withPremium, entitlement.ownsNoAds.value)
+    }
 
     /** Partidas personalizadas/importadas não rendem Sachês (evita farm por importação). */
     fun baseFor(difficulty: GameDifficulty): Int = when (difficulty) {
@@ -48,7 +79,7 @@ class RewardManager @Inject constructor(private val economy: EconomyManager) {
     fun calculate(
         difficulty: GameDifficulty,
         livesLeft: Int,
-        premiumActive: Boolean = false,
+        premiumActive: Boolean = entitlement.isPremiumActive.value,
         doubled: Boolean = false
     ): RewardBreakdown {
         val base = baseFor(difficulty)
@@ -60,7 +91,11 @@ class RewardManager @Inject constructor(private val economy: EconomyManager) {
     }
 
     /** Concede a recompensa uma única vez por partida (idempotente). Retorna true se concedeu agora. */
-    suspend fun grant(gameUid: Long, breakdown: RewardBreakdown, premiumProvisional: Boolean = false): Boolean {
+    suspend fun grant(
+        gameUid: Long,
+        breakdown: RewardBreakdown,
+        premiumProvisional: Boolean = entitlement.premiumProvisional.value
+    ): Boolean {
         var granted = false
         if (breakdown.commonPart > 0) {
             granted = economy.earn(
@@ -71,7 +106,8 @@ class RewardManager @Inject constructor(private val economy: EconomyManager) {
         if (breakdown.premiumPart > 0) {
             economy.earn(
                 Currency.SACHET, breakdown.premiumPart, EconomySource.PREMIUM_BONUS,
-                provisional = premiumProvisional, idempotencyKey = "game_reward_premium:$gameUid"
+                provisional = premiumProvisional, relatedPurchaseToken = entitlement.premiumToken.value,
+                idempotencyKey = "game_reward_premium:$gameUid"
             )
         }
         return granted
@@ -81,7 +117,11 @@ class RewardManager @Inject constructor(private val economy: EconomyManager) {
      * Rewarded de "dobrar": concede a diferença (multiplicador - 1) sobre a recompensa já recebida,
      * uma única vez por partida. A parcela Premium segue registrada à parte.
      */
-    suspend fun grantDouble(gameUid: Long, breakdown: RewardBreakdown, premiumProvisional: Boolean = false): Boolean {
+    suspend fun grantDouble(
+        gameUid: Long,
+        breakdown: RewardBreakdown,
+        premiumProvisional: Boolean = entitlement.premiumProvisional.value
+    ): Boolean {
         val factor = GameConfig.REWARDED_MULTIPLIER - 1
         var granted = false
         if (breakdown.commonPart > 0) {
@@ -93,7 +133,8 @@ class RewardManager @Inject constructor(private val economy: EconomyManager) {
         if (breakdown.premiumPart > 0) {
             economy.earn(
                 Currency.SACHET, breakdown.premiumPart * factor, EconomySource.PREMIUM_BONUS,
-                provisional = premiumProvisional, idempotencyKey = "game_reward_double_premium:$gameUid"
+                provisional = premiumProvisional, relatedPurchaseToken = entitlement.premiumToken.value,
+                idempotencyKey = "game_reward_double_premium:$gameUid"
             )
         }
         return granted

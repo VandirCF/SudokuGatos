@@ -65,6 +65,8 @@ object GameConfig {
     const val NO_ADS_OWNER_PREMIUM_DISCOUNT = 0.20 // PROVISÓRIO
     const val PREMIUM_MONTHLY_GOLDEN_BONUS = 50 // PROVISÓRIO
     const val PREMIUM_YEARLY_GOLDEN_BONUS = 700 // PROVISÓRIO
+    /** Dias após a primeira cobrança confirmada (e não reembolsada) em que os ganhos Premium viram permanentes. */
+    const val PREMIUM_PROMOTION_DELAY_DAYS = 30 // PROVISÓRIO
 
     // Missões, patinhas e figurinhas (Fase 6; valores PROVISÓRIOS)
     const val DAILY_MISSIONS_COUNT = 2

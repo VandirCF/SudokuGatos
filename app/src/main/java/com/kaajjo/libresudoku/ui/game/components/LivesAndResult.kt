@@ -25,6 +25,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import com.kaajjo.libresudoku.ui.theme.cats.ThemeVictoryEffect
+import com.kaajjo.libresudoku.ui.theme.cats.ThemeCatalog
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -49,17 +54,33 @@ private val GoldenColor = Color(0xFFFFB300)
 @Composable
 fun LivesRow(livesLeft: Int, maxLives: Int, modifier: Modifier = Modifier) {
     val description = stringResource(R.string.lives_content_description, livesLeft, maxLives)
+    val catTheme = LocalCatTheme.current
+    // ícone de vida exclusivo do Pretinho: patinha âmbar com brilho
+    val legendary = catTheme.id == ThemeCatalog.PRETINHO
     Row(
         modifier = modifier.semantics { contentDescription = description },
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         repeat(maxLives) { index ->
+            val alive = index < livesLeft
             Icon(
                 painter = painterResource(R.drawable.ic_paw),
                 contentDescription = null,
-                tint = if (index < livesLeft) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
-                modifier = Modifier.size(24.dp)
+                tint = when {
+                    !alive -> MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)
+                    legendary -> catTheme.cat.eyes
+                    else -> MaterialTheme.colorScheme.primary
+                },
+                modifier = Modifier
+                    .size(24.dp)
+                    .then(
+                        if (legendary && alive) Modifier.drawBehind {
+                            drawCircle(
+                                Brush.radialGradient(listOf(catTheme.cat.eyes.copy(alpha = 0.45f), Color.Transparent)),
+                                radius = size.minDimension * 0.9f
+                            )
+                        } else Modifier
+                    )
             )
         }
     }
@@ -190,6 +211,8 @@ fun GameResultDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Box {
+            ThemeVictoryEffect(LocalCatTheme.current, Modifier.matchParentSize())
             Column(
                 modifier = Modifier
                     .verticalScroll(rememberScrollState())
@@ -197,7 +220,7 @@ fun GameResultDialog(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                CatIllustration(LocalCatTheme.current.cat, Modifier.size(width = 168.dp, height = 140.dp))
+                CatIllustration(LocalCatTheme.current.cat, Modifier.size(width = 168.dp, height = 140.dp), animated = true)
                 Text(
                     text = stringResource(R.string.result_title),
                     style = MaterialTheme.typography.headlineMedium,
@@ -245,7 +268,7 @@ fun GameResultDialog(
                                 RewardRow(stringResource(label, bonusPercent), reward.subtotal - reward.base, plus = true)
                             }
                             if (reward.premiumPart > 0) {
-                                RewardRow("Premium", reward.premiumPart, plus = true)
+                                RewardRow(stringResource(R.string.result_reward_premium), reward.premiumPart, plus = true)
                             }
                             Spacer(Modifier.height(4.dp))
                             Row(
@@ -267,6 +290,19 @@ fun GameResultDialog(
                         text = stringResource(R.string.result_no_reward),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                result.premiumComparison?.let { comparison ->
+                    Text(
+                        text = stringResource(
+                            if (comparison.hasNoAds) R.string.premium_comparison_noads
+                            else R.string.premium_comparison_free,
+                            comparison.sachetsWithPremium
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
                     )
                 }
 
@@ -316,6 +352,7 @@ fun GameResultDialog(
                         modifier = Modifier.weight(1f)
                     ) { Text(stringResource(R.string.result_menu)) }
                 }
+            }
             }
         }
     }

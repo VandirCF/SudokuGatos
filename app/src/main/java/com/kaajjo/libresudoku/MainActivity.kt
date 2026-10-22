@@ -32,7 +32,11 @@ import com.kaajjo.libresudoku.ads.AdManager
 import com.kaajjo.libresudoku.ads.LocalAdGuard
 import com.kaajjo.libresudoku.ads.LocalAdManager
 import com.kaajjo.libresudoku.core.PreferencesConstants
+import com.kaajjo.libresudoku.billing.AccessManager
 import com.kaajjo.libresudoku.billing.PurchaseManager
+import com.kaajjo.libresudoku.destinations.GameScreenDestination
+import com.kaajjo.libresudoku.destinations.PlansScreenDestination
+import com.kaajjo.libresudoku.ui.premium.AccessOverlays
 import com.kaajjo.libresudoku.economy.HintsManager
 import com.kaajjo.libresudoku.ui.theme.cats.ThemeStore
 import androidx.lifecycle.lifecycleScope
@@ -83,6 +87,15 @@ class MainActivity : AppCompatActivity() {
     @Inject
     lateinit var themeStore: ThemeStore
 
+    @Inject
+    lateinit var accessManager: AccessManager
+
+    override fun onStart() {
+        super.onStart()
+        // ao voltar do segundo plano: reconfere compras e assinatura (reembolso, expiração, renovação)
+        lifecycleScope.launch { accessManager.refresh() }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -93,6 +106,7 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch { hintsManager.grantInitialStockOnce() }
         lifecycleScope.launch { themeStore.reconcile() }
         purchaseManager.start()
+        accessManager.start()
         // Consentimento (UMP) primeiro; o SDK de anúncios só inicia se for permitido.
         adManager.start(this)
 
@@ -175,6 +189,10 @@ class MainActivity : AppCompatActivity() {
                             navController = navController,
                             startRoute = NavGraphs.root.startRoute,
                             modifier = Modifier.padding(paddingValues)
+                        )
+                        AccessOverlays(
+                            enabled = navBackStackEntry?.destination?.route?.startsWith(GameScreenDestination.route) != true,
+                            onSeePlans = { navController.navigate(PlansScreenDestination()) }
                         )
                     }
                 }

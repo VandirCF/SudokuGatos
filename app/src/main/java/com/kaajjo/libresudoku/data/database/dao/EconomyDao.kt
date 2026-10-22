@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Update
 import com.kaajjo.libresudoku.data.database.model.EconomyEntry
 import kotlinx.coroutines.flow.Flow
 
@@ -12,6 +13,9 @@ interface EconomyDao {
     /** Retorna -1 quando a chave de idempotência já existe (ganho já concedido). */
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(entry: EconomyEntry): Long
+
+    @Update
+    suspend fun update(entry: EconomyEntry)
 
     @Query("SELECT * FROM economy_entry WHERE currency = :currency ORDER BY id")
     suspend fun entries(currency: String): List<EconomyEntry>
