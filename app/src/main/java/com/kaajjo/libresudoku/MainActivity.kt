@@ -18,7 +18,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
@@ -29,6 +28,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navOptions
 import com.kaajjo.libresudoku.core.PreferencesConstants
+import com.kaajjo.libresudoku.ui.theme.cats.ThemeCatalog
+import com.kaajjo.libresudoku.ui.theme.cats.ThemeManager
 import com.kaajjo.libresudoku.core.utils.GlobalExceptionHandler
 import com.kaajjo.libresudoku.data.datastore.AppSettingsManager
 import com.kaajjo.libresudoku.data.datastore.ThemeSettingsManager
@@ -43,7 +44,6 @@ import com.kaajjo.libresudoku.ui.theme.BoardColors
 import com.kaajjo.libresudoku.ui.theme.LibreSudokuTheme
 import com.kaajjo.libresudoku.ui.theme.SudokuBoardColorsImpl
 import com.kaajjo.libresudoku.ui.util.findActivity
-import com.materialkolor.PaletteStyle
 import com.ramcosta.composedestinations.DestinationsNavHost
 import com.ramcosta.composedestinations.annotation.DeepLink
 import com.ramcosta.composedestinations.annotation.Destination
@@ -69,23 +69,20 @@ class MainActivity : AppCompatActivity() {
         setContent {
             val mainViewModel: MainActivityViewModel = hiltViewModel()
 
-            val dynamicColors by mainViewModel.dc.collectAsStateWithLifecycle(PreferencesConstants.DEFAULT_DYNAMIC_COLORS)
             val darkTheme by mainViewModel.darkTheme.collectAsStateWithLifecycle(PreferencesConstants.DEFAULT_DARK_THEME)
             val amoledBlack by mainViewModel.amoledBlack.collectAsStateWithLifecycle(PreferencesConstants.DEFAULT_AMOLED_BLACK)
             val firstLaunch by mainViewModel.firstLaunch.collectAsStateWithLifecycle(false)
-            val colorSeed by mainViewModel.colorSeed.collectAsStateWithLifecycle(initialValue = Color(PreferencesConstants.DEFAULT_THEME_SEED_COLOR))
-            val paletteStyle by mainViewModel.paletteStyle.collectAsStateWithLifecycle(initialValue = PaletteStyle.TonalSpot)
+            val catTheme by mainViewModel.activeTheme.collectAsStateWithLifecycle(ThemeCatalog.default)
+            val isDark = when (darkTheme) {
+                1 -> false
+                2 -> true
+                else -> isSystemInDarkTheme()
+            }
 
             LibreSudokuTheme(
-                darkTheme = when (darkTheme) {
-                    1 -> false
-                    2 -> true
-                    else -> isSystemInDarkTheme()
-                },
-                dynamicColor = dynamicColors,
+                darkTheme = isDark,
                 amoled = amoledBlack,
-                colorSeed = colorSeed,
-                paletteStyle = paletteStyle
+                theme = catTheme
             ) {
                 val navController = rememberNavController()
                 val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -117,15 +114,7 @@ class MainActivity : AppCompatActivity() {
 
                 val boardColors =
                     if (monetSudokuBoard) {
-                        SudokuBoardColorsImpl(
-                            foregroundColor = BoardColors.foregroundColor,
-                            notesColor = BoardColors.notesColor,
-                            altForegroundColor = BoardColors.altForegroundColor,
-                            errorColor = BoardColors.errorColor,
-                            highlightColor = BoardColors.highlightColor,
-                            thickLineColor = BoardColors.thickLineColor,
-                            thinLineColor = BoardColors.thinLineColor
-                        )
+                        catTheme.palette(isDark).toBoardColors(catTheme.palette(isDark).error)
                     } else {
                         SudokuBoardColorsImpl(
                             foregroundColor = MaterialTheme.colorScheme.onSurface,
@@ -164,15 +153,14 @@ class MainActivity : AppCompatActivity() {
 class MainActivityViewModel
 @Inject constructor(
     themeSettingsManager: ThemeSettingsManager,
-    appSettingsManager: AppSettingsManager
+    appSettingsManager: AppSettingsManager,
+    themeManager: ThemeManager
 ) : ViewModel() {
-    val dc = themeSettingsManager.dynamicColors
+    val activeTheme = themeManager.activeTheme
     val darkTheme = themeSettingsManager.darkTheme
     val amoledBlack = themeSettingsManager.amoledBlack
     val firstLaunch = appSettingsManager.firstLaunch
     val monetSudokuBoard = themeSettingsManager.monetSudokuBoard
-    val colorSeed = themeSettingsManager.themeColorSeed
-    val paletteStyle = themeSettingsManager.themePaletteStyle
 }
 
 @Destination(

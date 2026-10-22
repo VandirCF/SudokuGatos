@@ -29,7 +29,7 @@ class PreferencesConstants {
         const val DEFAULT_AMOLED_BLACK = false
         const val DEFAULT_MONET_SUDOKU_BOARD = true
         const val DEFAULT_BOARD_CROSS_HIGHLIGHT = false
-        const val DEFAULT_THEME_SEED_COLOR = -8875876 /* 0xFF78909C, brushed steel */
+        const val DEFAULT_THEME_SEED_COLOR = -8875876 /* legado: substituído pelos temas de gato */
         const val DEFAULT_PALETTE_STYLE = 0
     }
 }

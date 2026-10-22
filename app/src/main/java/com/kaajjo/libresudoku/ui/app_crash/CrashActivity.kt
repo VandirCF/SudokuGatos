@@ -54,7 +54,7 @@ import com.kaajjo.libresudoku.core.utils.GlobalExceptionHandler.Companion.getExc
 import com.kaajjo.libresudoku.ui.components.ScrollbarLazyColumn
 import com.kaajjo.libresudoku.ui.theme.LibreSudokuTheme
 import com.kaajjo.libresudoku.ui.theme.icons.ExteraGram
-import com.materialkolor.PaletteStyle
+import com.kaajjo.libresudoku.ui.theme.cats.ThemeCatalog
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -66,13 +66,11 @@ class CrashActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val viewModel: CrashViewModel = hiltViewModel()
-            val dynamicColors by viewModel.dc.collectAsStateWithLifecycle(isSystemInDarkTheme())
             val darkTheme by viewModel.darkTheme.collectAsStateWithLifecycle(PreferencesConstants.DEFAULT_DARK_THEME)
             val amoledBlack by viewModel.amoledBlack.collectAsStateWithLifecycle(
                 PreferencesConstants.DEFAULT_AMOLED_BLACK
             )
-            val colorSeed by viewModel.colorSeed.collectAsStateWithLifecycle(initialValue = Color.Red)
-            val paletteStyle by viewModel.paletteStyle.collectAsStateWithLifecycle(initialValue = PaletteStyle.TonalSpot)
+            val catTheme by viewModel.activeTheme.collectAsStateWithLifecycle(ThemeCatalog.default)
 
             LibreSudokuTheme(
                 darkTheme = when (darkTheme) {
@@ -80,10 +78,8 @@ class CrashActivity : ComponentActivity() {
                     2 -> true
                     else -> isSystemInDarkTheme()
                 },
-                dynamicColor = dynamicColors,
                 amoled = amoledBlack,
-                colorSeed = colorSeed,
-                paletteStyle = paletteStyle
+                theme = catTheme
             ) {
                 val clipboardManager = LocalClipboardManager.current
                 val uriHandler = LocalUriHandler.current

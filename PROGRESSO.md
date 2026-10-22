@@ -5,8 +5,8 @@ Fonte da verdade: `Novo_Modelo_Sudoku para gatos.md` (plano mestre v3).
 
 ## Checklist de fases
 
-- [x] **Fase 0 — Diagnóstico** (relatório abaixo; aguardando aprovação)
-- [ ] Fase 1 — Sistema de temas e migração do "Robôs" (+ dados das 12 figurinhas, `TimeGuard`)
+- [x] **Fase 0 — Diagnóstico** (aprovada em 22/10/2026)
+- [x] **Fase 1 — Sistema de temas e migração do "Robôs"** (+ dados das 12 figurinhas, `TimeGuard`) — concluída, aguardando aprovação (ver "Relatório da Fase 1")
 - [ ] Fase 2 — Núcleo: vidas, Sachês, fim de partida
 - [ ] Fase 3 — Anúncios por evento (AdMob)
 - [ ] Fase 4 — Loja Gatil e Sachês Dourados
@@ -143,16 +143,48 @@ Estimativa (a validar): Fase 1 ≈ 1–2 sem · Fase 2 ≈ 1–2 sem · Fase 3 �
 ---
 
 ## 8. Decisões tomadas
-- Plano publicado no GitHub na branch `fase-0-diagnostico`.
-- Nenhum código alterado na Fase 0.
+- Plano publicado no GitHub; Fase 0 sem alteração de código.
+- **Figurinhas antes do lançamento:** vale a regra "Antes da sua chegada" (meses anteriores ao lançamento aparecem no Álbum assim, não como espaço perdido). Implementação na Fase 6.
+- **Tema Robô removido por completo** (código `BrushedMetal.kt`, `robot_logo`, ícones, textos, cor-semente de aço).
+- **Nome do app:** "Sudoku para Gatos" (provisório; `app_name` em `strings.xml`).
+- **Arte das figurinhas:** placeholders vetoriais por enquanto; arte final depois (ver `FIGURINHAS_BRIEFING.md`).
+- **`applicationId` = `com.vandircavalheiro.sudokugatos`.** O pedido veio escrito `ccom.vandircavalheiro…`, tratado como erro de digitação de `com.` (**confirmar**; trocar depois do primeiro upload ao Play Console não é possível).
+- **`namespace`/pacote do código mantido** (`com.kaajjo.libresudoku`): é invisível ao jogador e à Play Store (só o `applicationId` conta). Renomear tocaria ~200 arquivos, geraria ruído no histórico e dificultaria trazer correções futuras do projeto original (GPL). Pode ser feito depois, isoladamente, com baixo risco. O `applicationId` antigo não aparece mais em manifest, build, recursos ou arquivos de configuração (o `app/release/output-metadata.json`, artefato de build que o citava, foi removido do Git). Não há Firebase/AdMob ainda.
+- **Appearance:** removidos Material You, cores-semente e estilo de paleta, substituídos pelo seletor de temas de gato. Os campos antigos continuam no `ThemeSettingsManager`/backup apenas por compatibilidade (inativos). Modo escuro e "preto puro" continuam.
+- Menu de debug: tela dentro do app, visível só quando `BuildConfig.DEBUG` (o código ainda é compilado no release; separar em `src/debug` fica como melhoria).
+- Campos de tema do guia (ícones de vida/Sachê, sons, efeito de vitória) ficam para as fases que os usam (2 e 5), para não criar código morto.
+- `.claude/settings.json` criado com permissões de leitura (`update_plan`, `wrap_up`, `context7 query-docs`).
 
-## 9. Perguntas abertas (preciso da sua resposta para a Fase 1)
-1. **Regra de figurinhas antes do lançamento** ("Antes da sua chegada") — confirma?
-2. **`theme_price_gateiro_sachets`**: 850 (calibrado) ou manter 1.200?
-3. **Tema Robô:** manter como tema de debug ou remover? (o guia manda perguntar antes de remover)
-4. **Novo `applicationId`** (ex.: `br.com.<seunome>.sudokugatos`) — qual usar?
-5. **Nome do app** na loja: "Sudoku Gatos"?
-6. **Arte final das figurinhas:** ilustrador, ferramenta de IA ou só placeholders por enquanto?
+## 9. Pendências de decisão
+1. **Preço do tema Gateiro** — decisão depende de pesquisa de mercado. Hoje é `GameConfig.THEME_PRICE_GATEIRO_SACHETS = 850` (**valor provisório de desenvolvimento**, calibrado pela simulação da seção 3); Especial = 250 ✨ também provisório. Sem esse número não fecho a economia final (Fase 2).
+2. **Confirmar o `applicationId`** (ver acima).
+3. **Nome definitivo da loja** (hoje "Sudoku para Gatos").
+4. **Arte final das figurinhas** (ilustrador/ferramenta) — antes da Fase 6.
+
+## 9.1 Relatório da Fase 1
+
+**Branch:** `fase-1-sistema-de-temas`
+
+**Feito**
+- `ThemeDefinition`/`ThemePalette`/`CatLook`, `ThemeCatalog` com os **9 temas** (Laranja e Cinza completos; os outros 7 com paletas claro/escuro e gato próprio, bloqueados) e `ThemeManager` (tema ativo, possuídos, fallback, Pretinho derivado da posse dos temas 1–8).
+- Tema aplicado em todo o app via `LibreSudokuTheme` (Material + cores do tabuleiro). Troca sem reiniciar; persiste.
+- Home sem textura metálica: gato do tema, título, frase, seletores em cartão, botão Jogar grande.
+- Seletor de temas em Aparência (bloqueados com cadeado). Ícone do app e logo: gato.
+- `StickerDefinition`/`StickerCollection`/`StickerCatalog` com as **12 figurinhas** (Nov/26–Out/27), textos em EN e pt (`strings_cats.xml`), **24 placeholders** vetoriais (`drawable/sticker_c1_*`), `FIGURINHAS_BRIEFING.md`.
+- `TimeGuard`: única fonte de data (âncora monotônica, mês/dia atual, meia-noite, detecção de relógio adulterado, deslocamento de debug, `anchorTo` para hora de rede futura).
+- `GameConfig` mínimo (preços provisórios, tema padrão, constantes de figurinhas). Menu de debug (temas, 24 figurinhas, data).
+- Testes: contraste ≥ 4,5:1 dos números/textos em todos os temas e modos, Pretinho, fallback, coleção Nov/26–Out/27, assets existentes, `TimeGuard`. Todos passam.
+
+**Como testar:** instalar o debug; Mais → Configurações → Debug (desbloquear temas, ver 24 figurinhas, avançar data) e Aparência (trocar tema).
+
+**Verificado no emulador:** Home laranja/cinza, troca de tema imediata, persistência após reabrir, figurinhas carregando por nome, debug.
+**Não verificado:** telas de jogo e demais telas em todos os 9 temas e no modo escuro (só por contraste automatizado); `release` (R8).
+
+**Riscos/observações**
+- O restante do app ainda tem textos do projeto original (README, `fastlane/metadata`) citando LibreSudoku; limpar antes da publicação.
+- Aviso: Coleção 2 precisa estar cadastrada antes de **Nov/2027**.
+
+**Próximo passo sugerido:** aprovar a Fase 1 e abrir a Fase 2 (núcleo: vidas, Sachês, tela de resultado).
 
 ## 10. Riscos conhecidos
 - **Licença GPL-3.0:** o app derivado deve permanecer GPL-3.0 com código-fonte disponível; combinar com SDKs proprietários (AdMob, Billing, Firebase) é uma zona cinzenta e exige revisão jurídica antes da publicação. Manter o repositório público e os avisos de licença/autoria do upstream.

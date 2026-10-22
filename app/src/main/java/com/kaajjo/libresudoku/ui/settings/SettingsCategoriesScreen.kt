@@ -36,6 +36,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.kaajjo.libresudoku.R
+import androidx.compose.material.icons.outlined.BugReport
+import com.kaajjo.libresudoku.BuildConfig
+import com.kaajjo.libresudoku.destinations.DebugScreenDestination
 import com.kaajjo.libresudoku.destinations.SettingsAdvancedHintScreenDestination
 import com.kaajjo.libresudoku.destinations.SettingsAppearanceScreenDestination
 import com.kaajjo.libresudoku.destinations.SettingsAssistanceScreenDestination
@@ -121,6 +124,16 @@ fun SettingsCategoriesScreen(
                     },
                     painter = rememberVectorPainter(Icons.Outlined.Language)
                 )
+            }
+            if (BuildConfig.DEBUG) {
+                item {
+                    PreferenceRow(
+                        title = "Debug",
+                        subtitle = "Temas, figurinhas e data (apenas desenvolvimento)",
+                        onClick = { navigator.navigate(DebugScreenDestination()) },
+                        painter = rememberVectorPainter(Icons.Outlined.BugReport)
+                    )
+                }
             }
             item {
                 PreferenceRow(

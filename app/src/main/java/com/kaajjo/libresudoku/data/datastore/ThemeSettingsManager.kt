@@ -50,7 +50,7 @@ class ThemeSettingsManager @Inject constructor(@ApplicationContext context: Cont
     }
 
     val dynamicColors = dataStore.data.map { preferences ->
-        // off by default so the brushed steel theme is used
+        // legado: as cores agora vêm dos temas de gato (ThemeManager)
         preferences[dynamicColorsKey] ?: PreferencesConstants.DEFAULT_DYNAMIC_COLORS
     }
 

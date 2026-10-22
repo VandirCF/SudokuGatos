@@ -5,7 +5,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,6 +24,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -48,6 +49,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -66,14 +68,12 @@ import com.kaajjo.libresudoku.core.utils.toFormattedString
 import com.kaajjo.libresudoku.data.database.model.SavedGame
 import com.kaajjo.libresudoku.destinations.GameScreenDestination
 import com.kaajjo.libresudoku.ui.components.AnimatedNavigation
-import com.kaajjo.libresudoku.ui.components.MetalPanel
-import com.kaajjo.libresudoku.ui.components.brushedMetal
-import com.kaajjo.libresudoku.ui.components.metalScrews
-import com.kaajjo.libresudoku.ui.components.rememberMetalPalette
 import com.kaajjo.libresudoku.ui.components.ScrollbarLazyColumn
 import com.kaajjo.libresudoku.ui.components.generation.GenerationDialog
 import com.kaajjo.libresudoku.ui.components.generation.GenerationState
 import com.kaajjo.libresudoku.ui.components.board.BoardPreview
+import com.kaajjo.libresudoku.ui.theme.LocalCatTheme
+import com.kaajjo.libresudoku.ui.theme.cats.CatIllustration
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootNavGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
@@ -119,26 +119,30 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), navigator: Destinatio
         onCancel = viewModel.generation::cancel
     )
 
-    val metal = rememberMetalPalette()
+    val catTheme = LocalCatTheme.current
     Scaffold(
-            modifier = Modifier.brushedMetal(metal),
-            containerColor = Color.Transparent,
-            contentColor = metal.content
+            modifier = Modifier.background(
+                    Brush.verticalGradient(
+                            listOf(
+                                    MaterialTheme.colorScheme.background,
+                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                            )
+                    )
+            ),
+            containerColor = Color.Transparent
     ) { paddingValues ->
         Column(
                 modifier = Modifier
                         .padding(paddingValues)
                         .fillMaxSize()
-                        .metalScrews(metal)
                         .padding(horizontal = 28.dp, vertical = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceAround
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Image(
-                        painter = painterResource(R.drawable.robot_logo),
-                        contentDescription = null,
-                        modifier = Modifier.size(width = 132.dp, height = 96.dp)
+                CatIllustration(
+                        look = catTheme.cat,
+                        modifier = Modifier.size(width = 144.dp, height = 120.dp)
                 )
                 Spacer(Modifier.height(16.dp))
                 Text(
@@ -151,12 +155,21 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), navigator: Destinatio
                         text = stringResource(R.string.home_welcome),
                         style = MaterialTheme.typography.bodyLarge,
                         textAlign = TextAlign.Center,
-                        color = metal.content.copy(alpha = 0.75f)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
-            MetalPanel(modifier = Modifier.fillMaxWidth()) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(24.dp),
+                    colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer
+                    )
+            ) {
+                Column(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                ) {
                     PickerLabel(stringResource(R.string.home_label_difficulty))
                     HorizontalPicker(
                             text = stringResource(viewModel.selectedDifficulty.resName),
