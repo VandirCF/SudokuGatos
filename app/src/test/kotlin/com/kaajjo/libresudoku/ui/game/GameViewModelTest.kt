@@ -718,6 +718,44 @@ class GameViewModelTest {
         }
     }
 
+    @Test
+    fun `recovering a life with golden sachets spends them and resumes the game`() = runGameTest {
+        coEvery { economy.spend(Currency.GOLDEN, any(), any()) } returns SpendResult.Success(0)
+        val viewModel = loadedGame()
+        viewModel.sendEvent(GameUiEvent.CellTapped(0, 0))
+        listOf(3, 4, 6).forEach { viewModel.sendEvent(GameUiEvent.NumberTapped(it)) }
+        runCurrent()
+        assertTrue(viewModel.uiState.value.outOfLivesDialog)
+
+        viewModel.sendEvent(GameUiEvent.RecoverLifeWithGolden)
+        runCurrent()
+
+        val state = viewModel.uiState.value
+        assertFalse(state.outOfLivesDialog)
+        assertEquals(1, state.lifeRecoveries)
+        assertEquals(1, state.livesLeft)
+        coVerify(exactly = 1) { economy.spend(Currency.GOLDEN, GameConfig.LIFE_COST_GOLDEN_SACHETS, any()) }
+        coVerify(exactly = 0) { economy.spend(Currency.SACHET, any(), any()) }
+    }
+
+    @Test
+    fun `not enough golden sachets keeps the dialog and tells the player`() = runGameTest {
+        coEvery { economy.spend(Currency.GOLDEN, any(), any()) } returns SpendResult.Insufficient(0, 5)
+        val viewModel = loadedGame()
+        val effects = mutableListOf<GameUiSideEffect>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.effect.toList(effects) }
+        viewModel.sendEvent(GameUiEvent.CellTapped(0, 0))
+        listOf(3, 4, 6).forEach { viewModel.sendEvent(GameUiEvent.NumberTapped(it)) }
+        runCurrent()
+
+        viewModel.sendEvent(GameUiEvent.RecoverLifeWithGolden)
+        runCurrent()
+
+        assertTrue(viewModel.uiState.value.outOfLivesDialog)
+        assertEquals(0, viewModel.uiState.value.lifeRecoveries)
+        assertTrue(GameUiSideEffect.NotEnoughSachets in effects)
+    }
+
     private fun runGameTest(test: suspend TestScope.() -> Unit) = runTest(dispatcher) {
         try {
             test()

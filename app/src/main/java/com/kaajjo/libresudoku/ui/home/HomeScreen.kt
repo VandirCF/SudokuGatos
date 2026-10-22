@@ -81,7 +81,7 @@ import com.kaajjo.libresudoku.ui.components.ScrollbarLazyColumn
 import com.kaajjo.libresudoku.ui.components.generation.GenerationDialog
 import com.kaajjo.libresudoku.ui.components.generation.GenerationState
 import com.kaajjo.libresudoku.ui.components.board.BoardPreview
-import com.kaajjo.libresudoku.destinations.ThemesScreenDestination
+import com.kaajjo.libresudoku.destinations.GatilScreenDestination
 import com.kaajjo.libresudoku.ui.components.LanguageFlagsRow
 import com.kaajjo.libresudoku.ui.game.components.SachetAmount
 import com.kaajjo.libresudoku.ui.theme.LocalCatTheme
@@ -177,7 +177,7 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), navigator: Destinatio
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.Top
                 ) {
-                    ThemeShortcutButton(onClick = { navigator.navigate(ThemesScreenDestination()) })
+                    ThemeShortcutButton(onClick = { navigator.navigate(GatilScreenDestination()) })
                     LanguageFlagsRow()
                 }
                 Row(

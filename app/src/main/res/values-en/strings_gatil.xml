@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Gatil, compras, prévia de temas e Álbum -->
+    <string name="gatil_title">Cattery</string>
+    <string name="gatil_watch_ad_sachets">Watch an ad: +%1$d Pouches</string>
+    <string name="gatil_packs_title">Golden Pouches</string>
+    <string name="gatil_pack_small">Small</string>
+    <string name="gatil_pack_medium">Medium</string>
+    <string name="gatil_pack_large">Large</string>
+    <string name="gatil_pack_best_value">Best value</string>
+    <string name="gatil_price_unavailable">Unavailable</string>
+    <string name="gatil_themes_title">Themes</string>
+    <string name="gatil_album_title">My Stickers</string>
+    <string name="gatil_album_subtitle">See the stickers you have earned</string>
+    <string name="themes_adopted_progress">%1$d/%2$d cats adopted</string>
+    <string name="theme_action_preview">Preview</string>
+    <string name="theme_action_use">Use this theme</string>
+    <string name="theme_action_buy_sachets">Adopt for %1$d Pouches</string>
+    <string name="theme_action_buy_golden">Adopt for %1$d Golden Pouches</string>
+    <string name="theme_premium_info">Available with Premium</string>
+    <string name="theme_collection_info">Adopt all 8 cats to unlock Pretinho</string>
+    <string name="theme_close">Close</string>
+    <string name="theme_confirm_title">Confirm adoption</string>
+    <string name="theme_confirm_text">Spend %1$s to adopt %2$s?</string>
+    <string name="theme_confirm_yes">Confirm</string>
+    <string name="theme_adopted">You adopted %1$s!</string>
+    <string name="insufficient_title">Not enough balance</string>
+    <string name="insufficient_sachets_text">You need %1$d more Pouches. Play more or watch an ad to earn them.</string>
+    <string name="insufficient_golden_text">You need %1$d more Golden Pouches. You can buy a pack.</string>
+    <string name="insufficient_play_more">Play more</string>
+    <string name="insufficient_see_packs">See packs</string>
+    <string name="purchase_completed">Purchase complete! +%1$d Golden Pouches.</string>
+    <string name="purchase_pending">Payment pending. Once it is approved, your Golden Pouches arrive automatically.</string>
+    <string name="purchase_canceled">Purchase canceled.</string>
+    <string name="purchase_failed">The purchase could not be completed. Please try again.</string>
+    <string name="purchase_refunded">Your refund was processed. The Golden Pouches from that pack went back to the Cattery.</string>
+    <string name="purchase_store_unavailable">The store is not available right now.</string>
+    <string name="preview_title">Preview</string>
+    <string name="preview_notice">This is just a preview: nothing was unlocked.</string>
+    <string name="album_title">Album</string>
+    <string name="album_collection_title">Cattery Year 1</string>
+    <string name="album_empty_hint">Earn stickers by completing the monthly missions (coming soon).</string>
+    <string name="album_slot_empty">Sticker not earned yet</string>
+    <string name="album_shiny">Shiny</string>
+    <string name="out_of_lives_recover_golden">Recover 1 life (%1$d Golden Pouches)</string>
+    <string name="out_of_lives_golden_balance">You have %1$d Golden Pouches</string>
+</resources>

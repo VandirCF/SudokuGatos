@@ -10,7 +10,7 @@ Fonte da verdade: `Novo_Modelo_Sudoku para gatos.md` (plano mestre v3).
 - [x] **Fase 2 — Núcleo: vidas, Sachês, fim de partida** — concluída, aguardando aprovação (ver "Relatório da Fase 2")
 - [x] **Ajuste — idiomas (pt-BR/es/en) e atalho de temas** — concluído, aguardando aprovação (branch `ajuste-idiomas-e-atalho-tema`; ver "Relatório do ajuste")
 - [x] **Fase 3 — Anúncios por evento (AdMob)** — concluída, aguardando aprovação (ver "Relatório da Fase 3"; refeita sobre o ajuste de idiomas)
-- [ ] Fase 4 — Loja Gatil e Sachês Dourados
+- [x] Fase 4 — Loja Gatil e Sachês Dourados
 - [ ] Fase 5 — Sem Anúncios, Premium, épicos e Pretinho
 - [ ] Fase 6 — Retenção: Desafio Diário, missões, patinhas, figurinhas, Álbum
 - [ ] Fase 7 — Analytics, Remote Config, Starter Pack
@@ -161,6 +161,33 @@ Estimativa (a validar): Fase 1 ≈ 1–2 sem · Fase 2 ≈ 1–2 sem · Fase 3 �
 2. **Confirmar o `applicationId`** (ver acima).
 3. **Nome definitivo da loja** (hoje "Sudoku para Gatos").
 4. **Arte final das figurinhas** (ilustrador/ferramenta) — antes da Fase 6.
+
+## 9.5 Relatório da Fase 4 — Gatil, Sachês Dourados e pré-visualização
+
+**Entregue (branch `fase-4-gatil`):**
+- **Compras de Sachês Dourados** (consumíveis): pacotes `golden_small/medium/large` = 250 / 700 / 1600 (provisório, em `GameConfig`), preços sugeridos **R$ 4,99 / 12,99 / 27,99** (configure no Play Console; o app mostra o preço da loja quando disponível e usa esses valores como reserva). O pacote médio vem destacado ("Melhor custo-benefício").
+- **Camada de cobrança:** `BillingProvider` com `PlayBillingProvider` (Play Billing 7.1.1) e `SimulatedBillingProvider` (modo de teste, padrão em debug), escolhidos por `RoutingBillingProvider`. `PurchaseManager` credita uma única vez (chave idempotente por token), consome só depois de creditar, recupera compras pagas não consumidas ao abrir o app, trata pendente/cancelada/erro/estornada e mostra mensagens amigáveis.
+- **Estorno:** retira no máximo o saldo existente (nunca fica negativo) e é idempotente.
+- **Gatil** (`ui/gatil/`): saldos no topo, pacotes, grade de temas com selo de nível, estados (Em uso / Desbloqueado / preço em Sachês / preço em Sachês Dourados / Premium / Complete a coleção), diálogo de detalhes, confirmação antes de gastar, diálogo de saldo insuficiente (jogar mais ou anúncio recompensado de +30 Sachês), silhueta do Pretinho com "X/8 gatos adotados" e atalho para o Álbum (sem preço).
+- **Pré-visualização:** tela cheia com o tema aplicado a um tabuleiro de exemplo; não grava nada e não desbloqueia.
+- **Regras:** Gateiro só com Sachês; Especial só com Dourados; Épicos e Pretinho não são comprados. Compra de tema é idempotente e `reconcile()` libera tema pago e não liberado.
+- **Vida com Sachês Dourados** no diálogo de fim de vidas (5 Dourados).
+- **Álbum mínimo** (12 slots da coleção 1; completo na Fase 6).
+- **Visual:** contorno fino nos gatos; Branco, Siamês, Frajola e Tricolor completos.
+- **Debug:** seção "Compras (loja simulada)" (sucesso, pendente, cancelar, erro, aprovar, reembolsar, falha de consumo, recuperar, alternar Play real).
+- Textos em pt-BR, es e en (`strings_gatil.xml`). A tela antiga `ui/themes` foi substituída pelo Gatil.
+
+**Figurinhas nesta fase:** nenhum produto concede patinhas ou figurinhas; o atalho do Álbum não tem preço; a pré-visualização não altera dados; nenhuma tela de compra cita figurinhas como benefício pago (cobertos por testes).
+
+**Testes:** 292 testes, 0 falhas (novos: `ThemeStoreTest`, `PurchaseManagerTest`, gasto idempotente, estorno, vida com Dourados). Verificado no emulador: compra simulada (+250), confirmação, saldo insuficiente, pré-visualização, adoção do Frajola com Dourados.
+
+**Como testar:** Mais → Debug para escolher o resultado da compra; Home → Tema para abrir o Gatil.
+
+**Para a loja real (você faz):** criar no Play Console os produtos consumíveis `golden_small`, `golden_medium`, `golden_large` com os preços acima e testadores de licença. O `PlayBillingProvider` real ainda não foi exercitado em aparelho com a loja.
+
+**Limitações:** estorno só é detectado sem servidor quando o app recebe a atualização (sem a API de compras anuladas); Álbum é mínimo até a Fase 6; preços de temas e pacotes seguem provisórios.
+
+**Próximo passo:** aprovar a Fase 4 e abrir a Fase 5 (Sem Anúncios, Premium, temas Épicos e Pretinho).
 
 ## 9.4 Relatório da Fase 3
 

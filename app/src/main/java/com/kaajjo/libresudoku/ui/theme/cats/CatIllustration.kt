@@ -38,6 +38,16 @@ private fun DrawScope.drawCat(look: CatLook, k: Float) {
     fun oval(x: Float, y: Float, rx: Float, ry: Float, color: Color) =
         drawOval(color, o(x - rx, y - ry), Size(2 * rx * k, 2 * ry * k))
 
+    // contorno por baixo das formas: só a borda externa aparece e gatos claros ficam legíveis
+    val outline = look.furShade.copy(alpha = 0.6f)
+    for (sx in listOf(-1f, 1f)) {
+        drawPath(
+            tri(o(cx + sx * 22 * s, cy - 6 * s), o(cx + sx * 20 * s, cy - 32 * s), o(cx + sx * 5 * s, cy - 17 * s)),
+            outline, style = Stroke(2.4f * k)
+        )
+    }
+    drawOval(outline, o(cx - 24 * s, cy - 20 * s), Size(48 * s * k, 40 * s * k), style = Stroke(2.4f * k))
+
     // orelhas
     for (sx in listOf(-1f, 1f)) {
         val earColor = if (look.pattern == CatPattern.POINTS) look.patternColor else look.fur
@@ -52,7 +62,6 @@ private fun DrawScope.drawCat(look: CatLook, k: Float) {
     }
     // cabeça
     oval(cx, cy, 24 * s, 20 * s, look.fur)
-
     // padrões
     when (look.pattern) {
         CatPattern.STRIPES -> {

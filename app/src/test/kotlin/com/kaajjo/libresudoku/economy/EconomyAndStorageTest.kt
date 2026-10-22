@@ -182,4 +182,27 @@ class EconomyAndStorageTest {
         assertEquals(0, storage.stickers().size)
         assertEquals(0, storage.albumRewards().size)
     }
+
+    @Test
+    fun anIdempotentSpendChargesOnlyOnce() = runBlocking {
+        economy.earn(Currency.SACHET, 1_000, EconomySource.GAMEPLAY)
+        val first = economy.spend(Currency.SACHET, 300, EconomySource.SPEND_THEME, idempotencyKey = "theme_purchase:x")
+        val second = economy.spend(Currency.SACHET, 300, EconomySource.SPEND_THEME, idempotencyKey = "theme_purchase:x")
+        assertTrue(first is SpendResult.Success)
+        assertTrue(second is SpendResult.Success)
+        assertEquals(700, economy.balance(Currency.SACHET))
+        assertTrue(economy.hasEntry("theme_purchase:x"))
+    }
+
+    @Test
+    fun revokeUpToNeverCreatesDebtAndIsIdempotent() = runBlocking {
+        economy.earn(Currency.GOLDEN, 100, EconomySource.GOLDEN_PURCHASE)
+        assertEquals(100, economy.revokeUpTo(Currency.GOLDEN, 250, "golden_refund:a"))
+        assertEquals(0, economy.balance(Currency.GOLDEN))
+        // sem saldo e repetido: nada acontece e nada fica negativo
+        economy.earn(Currency.GOLDEN, 40, EconomySource.GOLDEN_PURCHASE)
+        assertEquals(0, economy.revokeUpTo(Currency.GOLDEN, 250, "golden_refund:a"))
+        assertEquals(40, economy.balance(Currency.GOLDEN))
+        assertEquals(0, economy.revokeUpTo(Currency.GOLDEN, 0, "golden_refund:b"))
+    }
 }

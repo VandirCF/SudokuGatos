@@ -32,7 +32,9 @@ import com.kaajjo.libresudoku.ads.AdManager
 import com.kaajjo.libresudoku.ads.LocalAdGuard
 import com.kaajjo.libresudoku.ads.LocalAdManager
 import com.kaajjo.libresudoku.core.PreferencesConstants
+import com.kaajjo.libresudoku.billing.PurchaseManager
 import com.kaajjo.libresudoku.economy.HintsManager
+import com.kaajjo.libresudoku.ui.theme.cats.ThemeStore
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import com.kaajjo.libresudoku.ui.theme.cats.ThemeCatalog
@@ -75,6 +77,12 @@ class MainActivity : AppCompatActivity() {
     @Inject
     lateinit var hintsManager: HintsManager
 
+    @Inject
+    lateinit var purchaseManager: PurchaseManager
+
+    @Inject
+    lateinit var themeStore: ThemeStore
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -83,6 +91,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         lifecycleScope.launch { hintsManager.grantInitialStockOnce() }
+        lifecycleScope.launch { themeStore.reconcile() }
+        purchaseManager.start()
         // Consentimento (UMP) primeiro; o SDK de anúncios só inicia se for permitido.
         adManager.start(this)
 

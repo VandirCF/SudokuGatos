@@ -34,6 +34,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kaajjo.libresudoku.core.qqwing.GameDifficulty
 import com.kaajjo.libresudoku.core.qqwing.GameType
+import com.kaajjo.libresudoku.billing.SimulatedBillingProvider
 import com.kaajjo.libresudoku.economy.Currency
 import com.kaajjo.libresudoku.economy.RewardBreakdown
 import com.kaajjo.libresudoku.ui.game.components.GameResultDialog
@@ -117,6 +118,32 @@ fun DebugScreen(
                         OutlinedButton(onClick = { viewModel.adsSnapshot() }) { Text("Estado") }
                         OutlinedButton(onClick = { viewModel.resetAdCounters() }) { Text("Zerar") }
                         OutlinedButton(onClick = { viewModel.resetConsent(context) }) { Text("UMP") }
+                    }
+                    if (log.isNotEmpty()) Text(log, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+
+            item {
+                val activity = LocalContext.current.findActivity()
+                val log by viewModel.log.collectAsStateWithLifecycle()
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Compras (loja simulada)", style = MaterialTheme.typography.titleMedium)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { viewModel.setBillingOutcome(SimulatedBillingProvider.Outcome.SUCCESS) }) { Text("Sucesso") }
+                        OutlinedButton(onClick = { viewModel.setBillingOutcome(SimulatedBillingProvider.Outcome.PENDING) }) { Text("Pendente") }
+                        OutlinedButton(onClick = { viewModel.setBillingOutcome(SimulatedBillingProvider.Outcome.CANCELED) }) { Text("Cancelar") }
+                        OutlinedButton(onClick = { viewModel.setBillingOutcome(SimulatedBillingProvider.Outcome.ERROR) }) { Text("Erro") }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { viewModel.buySmallPack(activity) }) { Text("Comprar pequeno") }
+                        OutlinedButton(onClick = { viewModel.completePendingPurchase() }) { Text("Aprovar") }
+                        OutlinedButton(onClick = { viewModel.refundLastPurchase() }) { Text("Reembolsar") }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { viewModel.toggleConsumeFailure() }) { Text("Falha consumo") }
+                        OutlinedButton(onClick = { viewModel.recoverPurchases() }) { Text("Recuperar") }
+                        OutlinedButton(onClick = { viewModel.toggleRealBilling() }) { Text("Play real") }
+                        OutlinedButton(onClick = { viewModel.resetBilling() }) { Text("Zerar") }
                     }
                     if (log.isNotEmpty()) Text(log, style = MaterialTheme.typography.bodySmall)
                 }

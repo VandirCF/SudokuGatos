@@ -17,6 +17,10 @@ class LivesManager @Inject constructor(private val economy: EconomyManager) {
 
     fun canRecover(recoveries: Int): Boolean = recoveries < GameConfig.MAX_LIFE_RECOVERIES_PER_GAME
 
+    /** Gasta Sachês Dourados para recuperar 1 vida (Fase 4). */
+    suspend fun recoverWithGoldenSachets(): SpendResult =
+        economy.spend(Currency.GOLDEN, GameConfig.LIFE_COST_GOLDEN_SACHETS, EconomySource.SPEND_LIFE)
+
     /** Gasta Sachês para recuperar 1 vida. O chamador incrementa as recuperações da partida. */
     suspend fun recoverWithSachets(): SpendResult =
         economy.spend(Currency.SACHET, GameConfig.LIFE_COST_SACHETS, EconomySource.SPEND_LIFE)

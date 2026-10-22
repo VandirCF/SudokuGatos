@@ -99,6 +99,7 @@ data class GameUiState(
     val advancedHintsUsed: Int = 0,
     val outOfLivesDialog: Boolean = false,
     val sachetBalance: Int = 0,
+    val goldenBalance: Int = 0,
     val result: GameResult? = null,
     val hintStock: Int = 0,
     val hintDialog: Boolean = false,

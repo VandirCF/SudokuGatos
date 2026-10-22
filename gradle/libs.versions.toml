@@ -24,6 +24,7 @@ hilt-work = "1.2.0"
 hilt-common = "1.2.0"
 materialKolor = "2.0.0"
 playServicesAds = "23.6.0"
+billing = "7.1.1"
 junit = "4.13.2"
 junitVersion = "1.2.1"
 espressoCore = "3.6.1"
@@ -95,6 +96,7 @@ serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serializ
 aboutLibraries = { group = "com.mikepenz", name = "aboutlibraries-compose", version.ref = "aboutLibraries" }
 materialKolor = { group = "com.materialkolor", name = "material-kolor", version.ref = "materialKolor" }
 play-services-ads = { group = "com.google.android.gms", name = "play-services-ads", version.ref = "playServicesAds" }
+billing-ktx = { group = "com.android.billingclient", name = "billing-ktx", version.ref = "billing" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }

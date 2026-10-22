@@ -138,6 +138,11 @@ class GameViewModel @Inject constructor(
             hintsManager.stock.collect { stock -> _uiState.update { it.copy(hintStock = stock) } }
         }
         viewModelScope.launch {
+            economyManager.balanceFlow(Currency.GOLDEN).collect { balance ->
+                _uiState.update { it.copy(goldenBalance = balance) }
+            }
+        }
+        viewModelScope.launch {
             economyManager.balanceFlow(Currency.SACHET).collect { balance ->
                 _uiState.update { it.copy(sachetBalance = balance) }
             }
@@ -213,6 +218,7 @@ class GameViewModel @Inject constructor(
             GameUiEvent.ClearNotes -> clearNotes()
             GameUiEvent.ExportBoard -> exportBoard()
             GameUiEvent.RecoverLifeWithSachets -> recoverLifeWithSachets()
+            GameUiEvent.RecoverLifeWithGolden -> recoverLifeWithGolden()
             GameUiEvent.RestartAfterOutOfLives -> restartAfterOutOfLives()
             GameUiEvent.GiveUpAfterOutOfLives -> giveUpAfterOutOfLives()
             GameUiEvent.DismissResult -> _uiState.update { it.copy(result = null) }
@@ -677,7 +683,7 @@ class GameViewModel @Inject constructor(
                 isLoading = false, settings = it.settings, gameType = it.gameType, gameDifficulty = it.gameDifficulty,
                 gameBoard = board, solvedBoard = it.solvedBoard, cages = it.cages,
                 remainingUsesList = countRemainingUses(board), timeText = duration.toFormattedString(),
-                allRecords = it.allRecords, renderNotes = it.renderNotes, sachetBalance = it.sachetBalance,
+                allRecords = it.allRecords, renderNotes = it.renderNotes, sachetBalance = it.sachetBalance, goldenBalance = it.goldenBalance,
                 hintStock = it.hintStock
             )
         }
@@ -769,6 +775,17 @@ class GameViewModel @Inject constructor(
             gameEvents.requestNewGame(state.gameDifficulty, state.gameType)
         }
         leaveScreen(GameUiSideEffect.NavigateBack)
+    }
+
+    private fun recoverLifeWithGolden() {
+        if (!state.outOfLivesDialog || !livesManager.canRecover(state.lifeRecoveries)) return
+        viewModelScope.launch {
+            when (livesManager.recoverWithGoldenSachets()) {
+                is SpendResult.Success -> applyLifeRecovery()
+                is SpendResult.Insufficient -> produceSideEffect(GameUiSideEffect.NotEnoughSachets)
+                SpendResult.Invalid -> Unit
+            }
+        }
     }
 
     private fun applyLifeRecovery() {

@@ -132,5 +132,6 @@ dependencies {
     ksp(libs.hilt.work)
     implementation(libs.materialKolor)
     implementation(libs.play.services.ads)
+    implementation(libs.billing.ktx)
 
 }

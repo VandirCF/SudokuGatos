@@ -48,6 +48,14 @@ object GameConfig {
     const val REWARDED_MAX_PER_DAY = 10 // PROVISÓRIO
     const val PREMIUM_COMPARISON_FREQUENCY = 3
 
+    // Pacotes de Sachês Dourados (consumíveis do Google Play; os preços vêm do Play e são definidos por você)
+    const val GOLDEN_PACK_SMALL_ID = "golden_small"
+    const val GOLDEN_PACK_MEDIUM_ID = "golden_medium"
+    const val GOLDEN_PACK_LARGE_ID = "golden_large"
+    const val GOLDEN_PACK_SMALL_AMOUNT = 250 // PROVISÓRIO
+    const val GOLDEN_PACK_MEDIUM_AMOUNT = 700 // PROVISÓRIO
+    const val GOLDEN_PACK_LARGE_AMOUNT = 1600 // PROVISÓRIO
+
     // Produtos (Fases 4 e 5)
     const val PRODUCT_NO_ADS = "no_ads"
     const val PRODUCT_PREMIUM = "premium"

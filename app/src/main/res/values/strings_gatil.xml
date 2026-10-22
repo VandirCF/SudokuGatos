@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Gatil, compras, prévia de temas e Álbum -->
+    <string name="gatil_title">Gatil</string>
+    <string name="gatil_watch_ad_sachets">Assistir anúncio: +%1$d Sachês</string>
+    <string name="gatil_packs_title">Sachês Dourados</string>
+    <string name="gatil_pack_small">Pequeno</string>
+    <string name="gatil_pack_medium">Médio</string>
+    <string name="gatil_pack_large">Grande</string>
+    <string name="gatil_pack_best_value">Melhor custo-benefício</string>
+    <string name="gatil_price_unavailable">Indisponível</string>
+    <string name="gatil_themes_title">Temas</string>
+    <string name="gatil_album_title">Minhas Figurinhas</string>
+    <string name="gatil_album_subtitle">Veja as figurinhas que você já conquistou</string>
+    <string name="themes_adopted_progress">%1$d/%2$d gatos adotados</string>
+    <string name="theme_action_preview">Pré-visualizar</string>
+    <string name="theme_action_use">Usar este tema</string>
+    <string name="theme_action_buy_sachets">Adotar por %1$d Sachês</string>
+    <string name="theme_action_buy_golden">Adotar por %1$d Sachês Dourados</string>
+    <string name="theme_premium_info">Disponível com o Premium</string>
+    <string name="theme_collection_info">Adote os 8 gatos para liberar o Pretinho</string>
+    <string name="theme_close">Fechar</string>
+    <string name="theme_confirm_title">Confirmar adoção</string>
+    <string name="theme_confirm_text">Gastar %1$s para adotar %2$s?</string>
+    <string name="theme_confirm_yes">Confirmar</string>
+    <string name="theme_adopted">Você adotou %1$s!</string>
+    <string name="insufficient_title">Saldo insuficiente</string>
+    <string name="insufficient_sachets_text">Faltam %1$d Sachês. Jogue mais ou assista a um anúncio para ganhar.</string>
+    <string name="insufficient_golden_text">Faltam %1$d Sachês Dourados. Você pode comprar um pacote.</string>
+    <string name="insufficient_play_more">Jogar mais</string>
+    <string name="insufficient_see_packs">Ver pacotes</string>
+    <string name="purchase_completed">Compra concluída! +%1$d Sachês Dourados.</string>
+    <string name="purchase_pending">Pagamento pendente. Assim que for aprovado, seus Sachês Dourados chegam automaticamente.</string>
+    <string name="purchase_canceled">Compra cancelada.</string>
+    <string name="purchase_failed">Não foi possível concluir a compra. Tente novamente.</string>
+    <string name="purchase_refunded">Seu reembolso foi processado. Os Sachês Dourados desse pacote voltaram para o Gatil.</string>
+    <string name="purchase_store_unavailable">A loja não está disponível agora.</string>
+    <string name="preview_title">Pré-visualização</string>
+    <string name="preview_notice">Isto é só uma prévia: nada foi desbloqueado.</string>
+    <string name="album_title">Álbum</string>
+    <string name="album_collection_title">Ano 1 do Gatil</string>
+    <string name="album_empty_hint">Ganhe figurinhas completando as missões do mês (em breve).</string>
+    <string name="album_slot_empty">Figurinha ainda não conquistada</string>
+    <string name="album_shiny">Brilhante</string>
+    <string name="out_of_lives_recover_golden">Recuperar 1 vida (%1$d Sachês Dourados)</string>
+    <string name="out_of_lives_golden_balance">Você tem %1$d Sachês Dourados</string>
+</resources>

@@ -177,6 +177,11 @@ sealed interface GameUiEvent {
     data object RecoverLifeWithSachets : GameUiEvent
 
     /**
+     * Spends Golden Sachês to recover one life while the out-of-lives dialog is visible
+     */
+    data object RecoverLifeWithGolden : GameUiEvent
+
+    /**
      * Restarts the game from the out-of-lives dialog
      */
     data object RestartAfterOutOfLives : GameUiEvent

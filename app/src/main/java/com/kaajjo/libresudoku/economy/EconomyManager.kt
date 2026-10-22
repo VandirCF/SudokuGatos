@@ -42,6 +42,7 @@ enum class EconomySource(val id: String) {
     SPEND_HINT("spend_hint"),
     SPEND_THEME("spend_theme"),
     SPEND_STREAK_PROTECTION("spend_streak_protection"),
+    REFUND_REVERSAL("refund_reversal"),
     SPEND_DEBUG("spend_debug")
 }
 
@@ -95,21 +96,67 @@ class EconomyManager @Inject constructor(
         }
     }
 
-    suspend fun spend(currency: Currency, amount: Int, source: EconomySource): SpendResult {
+    /** Verdadeiro se já existe um lançamento com esta chave de idempotência. */
+    suspend fun hasEntry(idempotencyKey: String): Boolean = dao.countByKey(idempotencyKey) > 0
+
+    /**
+     * Gasta [amount]. Com [idempotencyKey], repetir o mesmo gasto não cobra de novo (o resultado é
+     * Success): é o que torna a compra de um tema segura mesmo se o app fechar no meio.
+     */
+    suspend fun spend(
+        currency: Currency,
+        amount: Int,
+        source: EconomySource,
+        idempotencyKey: String? = null
+    ): SpendResult {
         if (amount <= 0) return SpendResult.Invalid
         return database.withTransaction {
             val balance = balanceOf(dao.entries(currency.id))
-            if (balance < amount) {
+            if (idempotencyKey != null && dao.countByKey(idempotencyKey) > 0) {
+                SpendResult.Success(balance)
+            } else if (balance < amount) {
                 SpendResult.Insufficient(balance = balance, missing = amount - balance)
             } else {
                 dao.insert(
                     EconomyEntry.create(
                         currency = currency.id, amount = -amount, source = source.id, provisional = false,
-                        relatedPurchaseToken = null, grantedAt = timeGuard.nowMillis(), idempotencyKey = null
+                        relatedPurchaseToken = null, grantedAt = timeGuard.nowMillis(), idempotencyKey = idempotencyKey
                     )
                 )
                 SpendResult.Success(balance - amount)
             }
+        }
+    }
+
+    /**
+     * Desfaz um ganho (ex.: compra reembolsada) debitando no máximo o saldo disponível: nunca deixa
+     * saldo negativo nem cria dívida (B6.3). Idempotente pela chave. Retorna o quanto foi debitado.
+     */
+    suspend fun revokeUpTo(currency: Currency, amount: Int, idempotencyKey: String): Int {
+        if (amount <= 0) return 0
+        return database.withTransaction {
+            if (dao.countByKey(idempotencyKey) > 0) return@withTransaction 0
+            val balance = balanceOf(dao.entries(currency.id))
+            val debit = minOf(balance, amount)
+            if (debit > 0) {
+                dao.insert(
+                    EconomyEntry.create(
+                        currency = currency.id, amount = -debit, source = EconomySource.REFUND_REVERSAL.id,
+                        provisional = false, relatedPurchaseToken = null, grantedAt = timeGuard.nowMillis(),
+                        idempotencyKey = idempotencyKey
+                    )
+                )
+            } else {
+                // registra a tentativa para não repetir quando o saldo mudar
+                dao.insert(
+                    EconomyEntry.create(
+                        currency = currency.id, amount = 0, source = EconomySource.REFUND_REVERSAL.id,
+                        provisional = false, relatedPurchaseToken = null, grantedAt = timeGuard.nowMillis(),
+                        idempotencyKey = idempotencyKey
+                    )
+                )
+            }
+            debit
         }
     }
 

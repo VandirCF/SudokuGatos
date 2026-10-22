@@ -135,6 +135,16 @@ fun OutOfLivesDialog(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    OutlinedButton(
+                        onClick = { onEvent(GameUiEvent.RecoverLifeWithGolden) },
+                        enabled = uiState.goldenBalance >= GameConfig.LIFE_COST_GOLDEN_SACHETS,
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text(stringResource(R.string.out_of_lives_recover_golden, GameConfig.LIFE_COST_GOLDEN_SACHETS)) }
+                    Text(
+                        text = stringResource(R.string.out_of_lives_golden_balance, uiState.goldenBalance),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                     if (rewardedAvailable) {
                         OutlinedButton(
                             onClick = { onWatchAd(RewardedPlacement.RECOVER_LIFE, GameUiEvent.LifeRewardEarned) },

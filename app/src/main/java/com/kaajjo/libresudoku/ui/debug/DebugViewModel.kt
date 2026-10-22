@@ -9,6 +9,10 @@ import com.kaajjo.libresudoku.ads.InterstitialEvent
 import com.kaajjo.libresudoku.ads.RewardedPlacement
 import com.kaajjo.libresudoku.ads.watchRewarded
 import com.kaajjo.libresudoku.billing.EntitlementManager
+import com.kaajjo.libresudoku.billing.GoldenPacks
+import com.kaajjo.libresudoku.billing.PurchaseManager
+import com.kaajjo.libresudoku.billing.RoutingBillingProvider
+import com.kaajjo.libresudoku.billing.SimulatedBillingProvider
 import com.kaajjo.libresudoku.config.GameConfig
 import androidx.lifecycle.viewModelScope
 import com.kaajjo.libresudoku.core.time.TimeGuard
@@ -34,7 +38,9 @@ class DebugViewModel @Inject constructor(
     val timeGuard: TimeGuard,
     private val adManager: AdManager,
     private val adGuard: AdGuard,
-    private val entitlement: EntitlementManager
+    private val entitlement: EntitlementManager,
+    private val billing: RoutingBillingProvider,
+    private val purchases: PurchaseManager
 ) : ViewModel() {
     val ownedIds = themeManager.ownedIds
     val activeTheme = themeManager.activeTheme
@@ -144,6 +150,45 @@ class DebugViewModel @Inject constructor(
     fun resetConsent(context: Context) {
         adManager.debugResetConsent(context)
         _log.value = "consentimento UMP apagado; reabra o app"
+    }
+
+    // ---- Compras simuladas (somente debug)
+    fun setBillingOutcome(outcome: SimulatedBillingProvider.Outcome) {
+        billing.simulated.nextOutcome = outcome
+        _log.value = "proxima compra: $outcome"
+    }
+
+    fun buySmallPack(activity: Activity?) {
+        if (activity != null) purchases.buy(activity, GoldenPacks.all.first())
+    }
+
+    fun completePendingPurchase() {
+        billing.simulated.completePending()
+        _log.value = "pendentes aprovadas"
+    }
+
+    fun refundLastPurchase() {
+        _log.value = if (billing.simulated.refundLast()) "reembolso simulado" else "nenhuma compra para reembolsar"
+    }
+
+    fun toggleConsumeFailure() {
+        billing.simulated.failConsume = !billing.simulated.failConsume
+        _log.value = "falha ao consumir: ${billing.simulated.failConsume}"
+    }
+
+    fun recoverPurchases() = viewModelScope.launch {
+        purchases.recoverPurchases()
+        _log.value = "recuperacao executada"
+    }
+
+    fun toggleRealBilling() {
+        billing.useSimulated = !billing.useSimulated
+        _log.value = "loja: ${if (billing.useSimulated) "simulada" else "Google Play real"}"
+    }
+
+    fun resetBilling() {
+        billing.simulated.reset()
+        _log.value = "loja simulada zerada"
     }
 
     fun showRetentionSummary() = viewModelScope.launch {
