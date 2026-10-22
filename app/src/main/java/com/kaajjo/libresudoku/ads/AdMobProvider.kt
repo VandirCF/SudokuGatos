@@ -11,11 +11,14 @@ import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import com.google.android.gms.ads.rewarded.RewardedAd
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
-import com.kaajjo.libresudoku.config.GameConfig
+import com.kaajjo.libresudoku.BuildConfig
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Implementação com o Google Mobile Ads SDK. Usa apenas IDs de teste (GameConfig). */
+/**
+ * Implementação com o Google Mobile Ads SDK. Os IDs vêm do `BuildConfig`: no debug são sempre os de teste;
+ * no release são os reais informados no build (ver build.gradle.kts e CHECKLIST_PUBLICACAO.md).
+ */
 @Singleton
 class AdMobProvider @Inject constructor() : AdProvider {
     private var interstitial: InterstitialAd? = null
@@ -29,7 +32,7 @@ class AdMobProvider @Inject constructor() : AdProvider {
 
     override fun loadInterstitial(context: Context, onLoaded: () -> Unit, onFailed: (String) -> Unit) {
         InterstitialAd.load(
-            context, GameConfig.ADMOB_TEST_INTERSTITIAL_ID, AdRequest.Builder().build(),
+            context, BuildConfig.ADMOB_INTERSTITIAL_ID, AdRequest.Builder().build(),
             object : InterstitialAdLoadCallback() {
                 override fun onAdLoaded(ad: InterstitialAd) {
                     interstitial = ad
@@ -62,7 +65,7 @@ class AdMobProvider @Inject constructor() : AdProvider {
 
     override fun loadRewarded(context: Context, onLoaded: () -> Unit, onFailed: (String) -> Unit) {
         RewardedAd.load(
-            context, GameConfig.ADMOB_TEST_REWARDED_ID, AdRequest.Builder().build(),
+            context, BuildConfig.ADMOB_REWARDED_ID, AdRequest.Builder().build(),
             object : RewardedAdLoadCallback() {
                 override fun onAdLoaded(ad: RewardedAd) {
                     rewarded = ad

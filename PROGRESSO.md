@@ -1,21 +1,21 @@
 # PROGRESSO — Sudoku Gatos
 
 Fonte da verdade: `Novo_Modelo_Sudoku para gatos.md` (plano mestre v3).
-Última atualização: 2026-10-22.
+Última atualização: 2026-10-23 (plano concluído; preparação para publicação em `CHECKLIST_PUBLICACAO.md`).
 
 ## Checklist de fases
 
 - [x] **Fase 0 — Diagnóstico** (aprovada em 22/10/2026)
-- [x] **Fase 1 — Sistema de temas e migração do "Robôs"** (+ dados das 12 figurinhas, `TimeGuard`) — concluída, aguardando aprovação (ver "Relatório da Fase 1")
-- [x] **Fase 2 — Núcleo: vidas, Sachês, fim de partida** — concluída, aguardando aprovação (ver "Relatório da Fase 2")
-- [x] **Ajuste — idiomas (pt-BR/es/en) e atalho de temas** — concluído, aguardando aprovação (branch `ajuste-idiomas-e-atalho-tema`; ver "Relatório do ajuste")
-- [x] **Fase 3 — Anúncios por evento (AdMob)** — concluída, aguardando aprovação (ver "Relatório da Fase 3"; refeita sobre o ajuste de idiomas)
-- [x] Fase 4 — Loja Gatil e Sachês Dourados
-- [x] Fase 5 — Sem Anúncios, Premium, épicos e Pretinho
-- [x] Fase 6 — Retenção: Desafio Diário, missões, patinhas, figurinhas, Álbum
-- [x] Fase 7 — Analytics, Remote Config, Starter Pack
+- [x] **Fase 1 — Sistema de temas e migração do "Robôs"** (+ dados das 12 figurinhas, `TimeGuard`) — **aprovada** (ver "Relatório da Fase 1")
+- [x] **Fase 2 — Núcleo: vidas, Sachês, fim de partida** — **aprovada** (ver "Relatório da Fase 2")
+- [x] **Ajuste — idiomas (pt-BR/es/en) e atalho de temas** — **aprovado** (branch `ajuste-idiomas-e-atalho-tema`; ver "Relatório do ajuste")
+- [x] **Fase 3 — Anúncios por evento (AdMob)** — **aprovada** (ver "Relatório da Fase 3"; refeita sobre o ajuste de idiomas)
+- [x] **Fase 4 — Loja Gatil e Sachês Dourados** — **aprovada**
+- [x] **Fase 5 — Sem Anúncios, Premium, épicos e Pretinho** — **aprovada**
+- [x] **Fase 6 — Retenção: Desafio Diário, missões, patinhas, figurinhas, Álbum** — **aprovada**
+- [x] **Fase 7 — Analytics, Remote Config, Starter Pack** — **aprovada** (plano concluído)
 
-Branches: `robot-sudoku-tema` (tema de teste), `fase-0-diagnostico` (este relatório). Uma branch por fase a partir daqui.
+Branches (em cadeia, cada uma a partir da anterior): `robot-sudoku-tema` → `fase-0-diagnostico` → `fase-1-sistema-de-temas` → `fase-2-nucleo` → `ajuste-idiomas-e-atalho-tema` → `fase-3-anuncios` → `fase-4-gatil` → `fase-5-premium` → `fase-6-retencao` → `fase-7-analytics` → `preparacao-publicacao` → `arte-figurinhas`. Nada foi mesclado na `main` ainda.
 
 ---
 
