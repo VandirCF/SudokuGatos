@@ -32,7 +32,7 @@ val keystoreProps = Properties().apply {
 }
 
 android {
-    namespace = "com.kaajjo.libresudoku"
+    namespace = "com.vandircavalheiro.sudokugatos"
     compileSdk = 35
 
     defaultConfig {

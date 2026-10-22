@@ -32,7 +32,7 @@ Branches (em cadeia, cada uma a partir da anterior): `robot-sudoku-tema` → `fa
 | Idiomas | ~30 locales; novas strings precisam de EN + pt-BR no mínimo |
 | Anúncios / Billing / Analytics / Backend | **Nenhum** |
 | Permissões | `INTERNET` foi **removida** no upstream (commit d7b2324) |
-| applicationId | `com.kaajjo.libresudoku` (do upstream), versionCode 22 |
+| applicationId | `com.vandircavalheiro.sudokugatos` (do upstream), versionCode 22 |
 
 ### Onde está o tema "Robôs" (a migrar na Fase 1)
 - `ui/components/BrushedMetal.kt` (paleta, textura, parafusos, `MetalPanel`)
@@ -59,7 +59,7 @@ Branches (em cadeia, cada uma a partir da anterior): `robot-sudoku-tema` → `fa
 
 ## 2. Arquitetura alvo (adaptada)
 
-Pacotes novos sob `com.kaajjo.libresudoku` (a mudança de `applicationId` pode ser separada do `namespace`):
+Pacotes novos sob `com.vandircavalheiro.sudokugatos` (a mudança de `applicationId` pode ser separada do `namespace`):
 
 ```
 domain/game/      GameEvents (eventos emitidos pelo GameViewModel)
@@ -150,7 +150,7 @@ Estimativa (a validar): Fase 1 ≈ 1–2 sem · Fase 2 ≈ 1–2 sem · Fase 3 �
 - **Nome do app:** "Sudoku para Gatos" (provisório; `app_name` em `strings.xml`).
 - **Arte das figurinhas:** placeholders vetoriais por enquanto; arte final depois (ver `FIGURINHAS_BRIEFING.md`).
 - **`applicationId` = `com.vandircavalheiro.sudokugatos`.** O pedido veio escrito `ccom.vandircavalheiro…`, tratado como erro de digitação de `com.` (**confirmar**; trocar depois do primeiro upload ao Play Console não é possível).
-- **`namespace`/pacote do código mantido** (`com.kaajjo.libresudoku`): é invisível ao jogador e à Play Store (só o `applicationId` conta). Renomear tocaria ~200 arquivos, geraria ruído no histórico e dificultaria trazer correções futuras do projeto original (GPL). Pode ser feito depois, isoladamente, com baixo risco. O `applicationId` antigo não aparece mais em manifest, build, recursos ou arquivos de configuração (o `app/release/output-metadata.json`, artefato de build que o citava, foi removido do Git). Não há Firebase/AdMob ainda.
+- **`namespace`/pacote do código mantido** (`com.vandircavalheiro.sudokugatos`): é invisível ao jogador e à Play Store (só o `applicationId` conta). Renomear tocaria ~200 arquivos, geraria ruído no histórico e dificultaria trazer correções futuras do projeto original (GPL). Pode ser feito depois, isoladamente, com baixo risco. O `applicationId` antigo não aparece mais em manifest, build, recursos ou arquivos de configuração (o `app/release/output-metadata.json`, artefato de build que o citava, foi removido do Git). Não há Firebase/AdMob ainda.
 - **Appearance:** removidos Material You, cores-semente e estilo de paleta, substituídos pelo seletor de temas de gato. Os campos antigos continuam no `ThemeSettingsManager`/backup apenas por compatibilidade (inativos). Modo escuro e "preto puro" continuam.
 - Menu de debug: tela dentro do app, visível só quando `BuildConfig.DEBUG` (o código ainda é compilado no release; separar em `src/debug` fica como melhoria).
 - Campos de tema do guia (ícones de vida/Sachê, sons, efeito de vitória) ficam para as fases que os usam (2 e 5), para não criar código morto.
