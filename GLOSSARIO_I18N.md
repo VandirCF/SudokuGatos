@@ -21,6 +21,7 @@ Tom: fofo e acolhedor nos 3 idiomas, sem tradução literal robótica. Datas, me
 | Sem Anúncios | Sin Anuncios | No Ads |
 | Partida Perfeita | Partida Perfecta | Perfect Game |
 | Tema | Tema | Theme |
+| Dica | Sugerencia | Hint |
 | Pretinho (nome próprio) | Pretinho | Pretinho |
 
 Decisões: nos selos dos temas o nível básico usa o termo do glossário ("Gateiro / Gatero / Cat Lover") e os demais usam só o adjetivo ("Especial", "Épico", "Lendário"). "Cromo" segue o espanhol da Espanha. O nome do app no ícone do celular segue o idioma do **sistema**, não o do app (limitação do Android).

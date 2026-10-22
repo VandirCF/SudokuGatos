@@ -20,7 +20,9 @@ import com.kaajjo.libresudoku.economy.RewardManager
 import com.kaajjo.libresudoku.economy.SpendResult
 import com.kaajjo.libresudoku.fakeTimeGuard
 import com.kaajjo.libresudoku.domain.repository.BoardRepository
+import io.mockk.coEvery
 import io.mockk.every
+import com.kaajjo.libresudoku.economy.HintsManager
 import io.mockk.mockk
 import com.kaajjo.libresudoku.domain.repository.RecordRepository
 import com.kaajjo.libresudoku.domain.repository.SavedGameRepository
@@ -87,6 +89,7 @@ class GameViewModelHintTest {
         val recordRepository = FakeRecordRepository()
         val economy = mockk<EconomyManager>(relaxed = true)
         every { economy.balanceFlow(any()) } returns flowOf(0)
+        coEvery { economy.spend(Currency.HINT, any(), any()) } returns SpendResult.Success(0)
         viewModel = GameViewModel(
             savedGameRepository = FakeSavedGameRepository(),
             appSettingsManager = appSettingsManager,
@@ -101,6 +104,7 @@ class GameViewModelHintTest {
             livesManager = LivesManager(economy),
             rewardManager = RewardManager(economy),
             economyManager = economy,
+            hintsManager = HintsManager(economy),
             gameEvents = GameEventBus(),
             timeGuard = fakeTimeGuard()
         )
@@ -134,6 +138,7 @@ class GameViewModelHintTest {
         // the correct value 5 at (0, 0) now violates the row rule because of the user's digit
         viewModel.sendEvent(GameUiEvent.CellTapped(0, 0))
         viewModel.sendEvent(GameUiEvent.ToolbarClicked(ToolBarItem.Hint))
+        waitUntil { viewModel.uiState.value.hintsUsed > 0 }
 
         val state = viewModel.uiState.value
         val hintedCell = state.gameBoard[0][0]
@@ -149,6 +154,7 @@ class GameViewModelHintTest {
     fun hintOnEmptyCell_setsSolutionValueWithoutMistake() {
         viewModel.sendEvent(GameUiEvent.CellTapped(0, 1))
         viewModel.sendEvent(GameUiEvent.ToolbarClicked(ToolBarItem.Hint))
+        waitUntil { viewModel.uiState.value.hintsUsed > 0 }
 
         val state = viewModel.uiState.value
         assertEquals(3, state.gameBoard[0][1].value)

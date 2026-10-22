@@ -1,6 +1,15 @@
 package com.kaajjo.libresudoku.ui.debug
 
+import android.app.Activity
+import android.content.Context
 import androidx.lifecycle.ViewModel
+import com.kaajjo.libresudoku.ads.AdGuard
+import com.kaajjo.libresudoku.ads.AdManager
+import com.kaajjo.libresudoku.ads.InterstitialEvent
+import com.kaajjo.libresudoku.ads.RewardedPlacement
+import com.kaajjo.libresudoku.ads.watchRewarded
+import com.kaajjo.libresudoku.billing.EntitlementManager
+import com.kaajjo.libresudoku.config.GameConfig
 import androidx.lifecycle.viewModelScope
 import com.kaajjo.libresudoku.core.time.TimeGuard
 import com.kaajjo.libresudoku.data.storage.StickerGrant
@@ -22,7 +31,10 @@ class DebugViewModel @Inject constructor(
     private val themeManager: ThemeManager,
     private val economy: EconomyManager,
     private val storage: StorageManager,
-    val timeGuard: TimeGuard
+    val timeGuard: TimeGuard,
+    private val adManager: AdManager,
+    private val adGuard: AdGuard,
+    private val entitlement: EntitlementManager
 ) : ViewModel() {
     val ownedIds = themeManager.ownedIds
     val activeTheme = themeManager.activeTheme
@@ -76,6 +88,62 @@ class DebugViewModel @Inject constructor(
     fun resetRetention() = viewModelScope.launch {
         storage.resetAll()
         _log.value = "patinhas e figurinhas zeradas"
+    }
+
+    // ---- Anúncios (somente debug)
+    fun adsSnapshot() = viewModelScope.launch { _log.value = adManager.debugSnapshot() }
+
+    fun tryInterstitial(activity: Activity?) = viewModelScope.launch {
+        val reason = adManager.evaluateInterstitial(InterstitialEvent.RESULT_MENU)
+        _log.value = "interstitial agora: ${reason ?: "ELEGIVEL"}"
+        if (reason == null && activity != null) {
+            adManager.showInterstitialIfEligible(activity, InterstitialEvent.RESULT_MENU) {}
+        }
+    }
+
+    fun forceInterstitial(activity: Activity?) {
+        if (activity != null) adManager.debugForceInterstitial(activity) { _log.value = "interstitial fechado" }
+    }
+
+    fun testRewarded(activity: Activity?) {
+        if (activity == null) return
+        adManager.watchRewarded(activity, RewardedPlacement.STORE_SACHETS) { _log.value = "recompensa entregue" }
+    }
+
+    fun toggleAdFailure() {
+        adManager.debugSimulateFailure = !adManager.debugSimulateFailure
+        _log.value = "falha simulada: ${adManager.debugSimulateFailure}"
+    }
+
+    fun resetAdCounters() = viewModelScope.launch {
+        adManager.debugResetCounters()
+        _log.value = "contadores de anuncios zerados"
+    }
+
+    private var ceremonyOpen = false
+
+    fun toggleCeremony() {
+        ceremonyOpen = !ceremonyOpen
+        if (ceremonyOpen) adGuard.enterProtectedScreen() else adGuard.exitProtectedScreen()
+        _log.value = "cerimonia/Album aberto: $ceremonyOpen"
+    }
+
+    fun markReveal() {
+        adGuard.markReveal()
+        _log.value = "revelacao registrada (interstitial bloqueado por ${GameConfig.AD_BLOCK_AFTER_EVENT_SECONDS}s)"
+    }
+
+    private var noAds = false
+
+    fun toggleNoAds() {
+        noAds = !noAds
+        entitlement.debugSetOwnsNoAds(noAds)
+        _log.value = "Sem Anuncios: $noAds"
+    }
+
+    fun resetConsent(context: Context) {
+        adManager.debugResetConsent(context)
+        _log.value = "consentimento UMP apagado; reabra o app"
     }
 
     fun showRetentionSummary() = viewModelScope.launch {

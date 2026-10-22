@@ -97,6 +97,32 @@ fun DebugScreen(
             }
 
             item {
+                val activity = LocalContext.current.findActivity()
+                val context = LocalContext.current
+                val log by viewModel.log.collectAsStateWithLifecycle()
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("An\u00fancios (AdMob, IDs de teste)", style = MaterialTheme.typography.titleMedium)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { viewModel.tryInterstitial(activity) }) { Text("Tentar") }
+                        OutlinedButton(onClick = { viewModel.forceInterstitial(activity) }) { Text("For\u00e7ar") }
+                        OutlinedButton(onClick = { viewModel.testRewarded(activity) }) { Text("Rewarded") }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { viewModel.toggleAdFailure() }) { Text("Falha") }
+                        OutlinedButton(onClick = { viewModel.toggleNoAds() }) { Text("Sem An\u00fancios") }
+                        OutlinedButton(onClick = { viewModel.toggleCeremony() }) { Text("Cerim\u00f4nia") }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { viewModel.markReveal() }) { Text("Revela\u00e7\u00e3o") }
+                        OutlinedButton(onClick = { viewModel.adsSnapshot() }) { Text("Estado") }
+                        OutlinedButton(onClick = { viewModel.resetAdCounters() }) { Text("Zerar") }
+                        OutlinedButton(onClick = { viewModel.resetConsent(context) }) { Text("UMP") }
+                    }
+                    if (log.isNotEmpty()) Text(log, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+
+            item {
                 val sachets by viewModel.sachets.collectAsStateWithLifecycle(initialValue = 0)
                 val golden by viewModel.goldenSachets.collectAsStateWithLifecycle(initialValue = 0)
                 val log by viewModel.log.collectAsStateWithLifecycle()

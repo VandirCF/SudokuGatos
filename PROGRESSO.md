@@ -9,7 +9,7 @@ Fonte da verdade: `Novo_Modelo_Sudoku para gatos.md` (plano mestre v3).
 - [x] **Fase 1 — Sistema de temas e migração do "Robôs"** (+ dados das 12 figurinhas, `TimeGuard`) — concluída, aguardando aprovação (ver "Relatório da Fase 1")
 - [x] **Fase 2 — Núcleo: vidas, Sachês, fim de partida** — concluída, aguardando aprovação (ver "Relatório da Fase 2")
 - [x] **Ajuste — idiomas (pt-BR/es/en) e atalho de temas** — concluído, aguardando aprovação (branch `ajuste-idiomas-e-atalho-tema`; ver "Relatório do ajuste")
-- [ ] Fase 3 — Anúncios por evento (AdMob) — **pausada**: trabalho em andamento no commit local `be86e10` (`fase-3-anuncios`), a ser refeito sobre este ajuste
+- [x] **Fase 3 — Anúncios por evento (AdMob)** — concluída, aguardando aprovação (ver "Relatório da Fase 3"; refeita sobre o ajuste de idiomas)
 - [ ] Fase 4 — Loja Gatil e Sachês Dourados
 - [ ] Fase 5 — Sem Anúncios, Premium, épicos e Pretinho
 - [ ] Fase 6 — Retenção: Desafio Diário, missões, patinhas, figurinhas, Álbum
@@ -161,6 +161,36 @@ Estimativa (a validar): Fase 1 ≈ 1–2 sem · Fase 2 ≈ 1–2 sem · Fase 3 �
 2. **Confirmar o `applicationId`** (ver acima).
 3. **Nome definitivo da loja** (hoje "Sudoku para Gatos").
 4. **Arte final das figurinhas** (ilustrador/ferramenta) — antes da Fase 6.
+
+## 9.4 Relatório da Fase 3
+
+**Branch:** `fase-3-anuncios` (sobre `ajuste-idiomas-e-atalho-tema`)
+
+**Feito**
+- **SDK e privacidade:** Google Mobile Ads (`play-services-ads` 23.6.0) com **IDs de teste** do AdMob em um único lugar (`manifestPlaceholders` e `GameConfig`); consentimento **UMP** (`ConsentManager`) antes de iniciar o SDK; item "Privacidade e anúncios" nas Configurações quando a região exige. A permissão de internet foi reativada.
+- **`EntitlementManager`** (stub da Fase 5): `adsRemoved = ownsNoAds || isPremiumActive`, hoje sempre falso; o menu de debug simula "Sem Anúncios".
+- **`AdManager`** com pré-carregamento de interstitial e rewarded, sem nunca travar a tela esperando anúncio. O interstitial só pode ser pedido por 3 eventos (`RESULT_NEW_GAME`, `RESULT_MENU`, `DAILY_CHALLENGE_EXIT`): não existe caminho para partida em andamento, pausa, abertura do app ou compra.
+- **Política (`InterstitialPolicy`, testada):** nada com Sem Anúncios/Premium; carência de 3 partidas para novos jogadores; gatilho a cada **2 partidas concluídas** (o tempo nunca é gatilho); cooldown de 180 s só como trava; limites por sessão (4) e por dia (10); bloqueio por 90 s depois de revelação, compra ou rewarded; bloqueio total em telas protegidas (cerimônias e Álbum, via `ProtectedFromAds`/`AdGuard`). Contadores persistidos em DataStore.
+- **Rewarded (sempre opcional, iniciado pelo jogador):** recuperar 1 vida, dobrar os Sachês da partida, ganhar 1 dica, Sachês na loja (API pronta; a tela é da Fase 4) e dobrar os Sachês de uma missão (API pronta; a tela é da Fase 6). A recompensa só é entregue quando o anúncio é concluído; qualquer falha mostra uma mensagem amigável e não afeta a partida. Limite diário de rewarded: 10.
+- **Dobrar nunca concede patinhas:** `RewardManager.grantMissionDouble` só mexe em Sachês e o teste confirma que as patinhas ficam intactas.
+- **Dicas passam a ter estoque** (sumidouro previsto em B1): cada dica da partida consome 1; estoque inicial único de 3; sem estoque abre um diálogo para comprar 1 por 50 Sachês ou ganhar 1 com anúncio. O botão de dica mostra o saldo.
+- **Textos** de anúncios, dicas e privacidade nos 3 idiomas (termo "sugerencia" no espanhol, "Dica/Sugerencia/Hint" no glossário).
+- **Debug:** tentar e forçar interstitial, rewarded de teste, simular falha, Sem Anúncios, cerimônia aberta, registrar revelação, estado dos contadores, zerar e apagar consentimento.
+- **Testes:** 270 passam (novos: política, `AdManager` com provedor falso, dicas, recompensas de anúncio, fluxos de dica/vida/dobrar no `GameViewModel`).
+
+**Como testar:** instalar o debug; Mais → Configurações → Debug → "Anúncios" (Forçar mostra o anúncio de teste do Google; Rewarded entrega a recompensa só ao concluir; depois do rewarded, "Tentar" retorna `RECENT_BLOCKING_EVENT`; "Cerimônia" + "Tentar" retorna `PROTECTED_SCREEN`).
+
+**Verificado no emulador:** inicialização com UMP (região sem exigência de consentimento), interstitial e rewarded de teste reais exibidos e fechados, bloqueio após rewarded, bloqueio em tela protegida, selo de dicas na partida.
+**Verificado só por testes automatizados:** carência, N partidas, cooldown, limites, rewarded sem conclusão, dobrar/recuperar vida/ganhar dica dentro da partida, "Sem Anúncios".
+**Não verificado:** formulário UMP em região do EEE (exige configurar a mensagem no AdMob), build `release` com R8, aparelho real.
+
+**Decisões e pendências**
+- Valores **provisórios** em `GameConfig`: estoque inicial de dicas (3), Sachês do rewarded da loja (30), limites de interstitial por sessão/dia e de rewarded por dia, bloqueio de 90 s e carência de 3 partidas.
+- **Mudança de comportamento:** as dicas antes eram ilimitadas e gratuitas (+30 s no tempo); agora consomem estoque. A dica avançada (explicações) continua gratuita.
+- Antes de publicar: criar o app e as unidades no AdMob e trocar os IDs de teste; configurar a mensagem UMP e o `app-ads.txt`; declarar anúncios e coleta de dados no formulário de Data Safety da Play Console; confirmar que o app não é voltado a crianças (política de Famílias).
+- A tela de resultado só dispara o interstitial em "Novo jogo" e "Menu"; fechar o resultado com o botão voltar não exibe anúncio.
+
+**Próximo passo sugerido:** aprovar a Fase 3 e abrir a Fase 4 (Gatil, Sachês Dourados e pré-visualização de temas; Google Play Billing em modo de teste).
 
 ## 9.3 Relatório do ajuste: idiomas e atalho de temas
 

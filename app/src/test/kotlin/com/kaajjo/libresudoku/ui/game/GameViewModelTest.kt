@@ -2,6 +2,7 @@ package com.kaajjo.libresudoku.ui.game
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.kaajjo.libresudoku.config.GameConfig
 import com.kaajjo.libresudoku.core.Note
 import com.kaajjo.libresudoku.core.qqwing.GameDifficulty
 import com.kaajjo.libresudoku.core.qqwing.GameType
@@ -14,6 +15,8 @@ import com.kaajjo.libresudoku.data.datastore.ThemeSettingsManager
 import com.kaajjo.libresudoku.domain.game.GameEventBus
 import com.kaajjo.libresudoku.economy.Currency
 import com.kaajjo.libresudoku.economy.EconomyManager
+import com.kaajjo.libresudoku.economy.EconomySource
+import com.kaajjo.libresudoku.economy.HintsManager
 import com.kaajjo.libresudoku.economy.LivesManager
 import com.kaajjo.libresudoku.economy.RewardManager
 import com.kaajjo.libresudoku.economy.SpendResult
@@ -75,6 +78,7 @@ class GameViewModelTest {
     fun setUp() {
         Dispatchers.setMain(dispatcher)
         every { economy.balanceFlow(any()) } returns flowOf(0)
+        coEvery { economy.spend(Currency.HINT, any(), any()) } returns SpendResult.Success(0)
         stubSettings(GameSettings(inputMethod = 0, remainingUse = false))
         coEvery { boardRepository.get(BOARD_ID) } returns board()
         every { recordRepository.getAll(any(), any()) } returns flowOf(emptyList())
@@ -624,6 +628,96 @@ class GameViewModelTest {
         assertEquals(3, viewModel.uiState.value.gameBoard[0][0].value)
     }
 
+    @Test
+    fun `hint without stock opens the dialog and pauses the game`() = runGameTest {
+        coEvery { economy.spend(Currency.HINT, any(), any()) } returns SpendResult.Insufficient(0, 1)
+        val viewModel = loadedGame()
+        viewModel.sendEvent(GameUiEvent.CellTapped(0, 0))
+        viewModel.sendEvent(GameUiEvent.ToolbarClicked(ToolBarItem.Hint))
+        runCurrent()
+
+        val state = viewModel.uiState.value
+        assertTrue(state.hintDialog)
+        assertFalse(state.gamePlaying)
+        assertEquals(0, state.gameBoard[0][0].value)
+        assertEquals(0, state.hintsUsed)
+    }
+
+    @Test
+    fun `buying a hint with sachets applies it to the selected cell`() = runGameTest {
+        coEvery { economy.spend(Currency.HINT, any(), any()) } returnsMany
+                listOf(SpendResult.Insufficient(0, 1), SpendResult.Success(0))
+        coEvery { economy.spend(Currency.SACHET, any(), any()) } returns SpendResult.Success(0)
+        val viewModel = loadedGame()
+        viewModel.sendEvent(GameUiEvent.CellTapped(0, 0))
+        viewModel.sendEvent(GameUiEvent.ToolbarClicked(ToolBarItem.Hint))
+        runCurrent()
+        assertTrue(viewModel.uiState.value.hintDialog)
+
+        viewModel.sendEvent(GameUiEvent.BuyHintWithSachets)
+        runCurrent()
+
+        val state = viewModel.uiState.value
+        assertFalse(state.hintDialog)
+        assertEquals(5, state.gameBoard[0][0].value)
+        assertEquals(1, state.hintsUsed)
+        coVerify(exactly = 1) { economy.spend(Currency.SACHET, GameConfig.HINT_COST_SACHETS, any()) }
+    }
+
+    @Test
+    fun `a rewarded ad grants one hint and uses it`() = runGameTest {
+        coEvery { economy.spend(Currency.HINT, any(), any()) } returnsMany
+                listOf(SpendResult.Insufficient(0, 1), SpendResult.Success(0))
+        val viewModel = loadedGame()
+        viewModel.sendEvent(GameUiEvent.CellTapped(0, 0))
+        viewModel.sendEvent(GameUiEvent.ToolbarClicked(ToolBarItem.Hint))
+        runCurrent()
+
+        viewModel.sendEvent(GameUiEvent.HintRewardEarned)
+        runCurrent()
+
+        assertFalse(viewModel.uiState.value.hintDialog)
+        assertEquals(5, viewModel.uiState.value.gameBoard[0][0].value)
+        coVerify(exactly = 1) { economy.earn(Currency.HINT, GameConfig.HINT_REWARD_AMOUNT, EconomySource.REWARD_AD, any(), any(), any()) }
+    }
+
+    @Test
+    fun `a rewarded ad recovers a life without spending sachets`() = runGameTest {
+        val viewModel = loadedGame()
+        viewModel.sendEvent(GameUiEvent.CellTapped(0, 0))
+        listOf(3, 4, 6).forEach { viewModel.sendEvent(GameUiEvent.NumberTapped(it)) }
+        runCurrent()
+        assertTrue(viewModel.uiState.value.outOfLivesDialog)
+
+        viewModel.sendEvent(GameUiEvent.LifeRewardEarned)
+        runCurrent()
+
+        val state = viewModel.uiState.value
+        assertFalse(state.outOfLivesDialog)
+        assertEquals(1, state.lifeRecoveries)
+        assertEquals(1, state.livesLeft)
+        coVerify(exactly = 0) { economy.spend(Currency.SACHET, any(), any()) }
+    }
+
+    @Test
+    fun `doubling the reward with a rewarded ad grants the difference once`() = runGameTest {
+        coEvery { boardRepository.get(BOARD_ID) } returns board(emptyCells = 1)
+        val viewModel = loadedGame()
+        viewModel.sendEvent(GameUiEvent.CellTapped(0, 0))
+        viewModel.sendEvent(GameUiEvent.NumberTapped(5))
+        runCurrent()
+        assertEquals(13, viewModel.uiState.value.result?.reward?.total)
+
+        viewModel.sendEvent(GameUiEvent.DoubleRewardEarned)
+        viewModel.sendEvent(GameUiEvent.DoubleRewardEarned)
+        runCurrent()
+
+        assertTrue(viewModel.uiState.value.rewardDoubled)
+        coVerify(exactly = 1) {
+            economy.earn(Currency.SACHET, 13, EconomySource.REWARD_AD, any(), any(), "game_reward_double:$BOARD_ID")
+        }
+    }
+
     private fun runGameTest(test: suspend TestScope.() -> Unit) = runTest(dispatcher) {
         try {
             test()
@@ -653,6 +747,7 @@ class GameViewModelTest {
         livesManager = LivesManager(economy),
         rewardManager = RewardManager(economy),
         economyManager = economy,
+        hintsManager = HintsManager(economy),
         gameEvents = GameEventBus(),
         timeGuard = fakeTimeGuard()
     ).also(viewModels::add)

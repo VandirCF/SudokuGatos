@@ -104,6 +104,14 @@ class AdManager(
         }
     }
 
+    /** Verdadeiro quando a região exige oferecer a revisão das escolhas de privacidade (UMP). */
+    fun privacyOptionsRequired(): Boolean = consent.privacyOptionsRequired()
+
+    fun showPrivacyOptions(activity: Activity) = consent.showPrivacyOptions(activity)
+
+    /** Somente debug: apaga o consentimento salvo para repetir o fluxo do formulário. */
+    fun debugResetConsent(context: Context) = consent.debugReset(context)
+
     // ---------------- Interstitial ----------------
 
     /** Motivo pelo qual NÃO exibir agora, ou null se elegível e já carregado. */

@@ -37,6 +37,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.kaajjo.libresudoku.R
 import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.material.icons.outlined.PrivacyTip
+import com.kaajjo.libresudoku.ads.LocalAdManager
+import com.kaajjo.libresudoku.ui.util.findActivity
 import com.kaajjo.libresudoku.BuildConfig
 import com.kaajjo.libresudoku.destinations.DebugScreenDestination
 import com.kaajjo.libresudoku.destinations.SettingsAdvancedHintScreenDestination
@@ -64,6 +67,9 @@ fun SettingsCategoriesScreen(
 ) {
     val context = LocalContext.current
     val currentLanguage by remember { mutableStateOf(getCurrentLocaleString(context)) }
+    val adManager = LocalAdManager.current
+    val privacyActivity = context.findActivity()
+    val privacyAvailable = adManager?.privacyOptionsRequired() == true
     SettingsScaffoldLazyColumn(
         titleText = stringResource(R.string.settings_title),
         navigator = navigator
@@ -124,6 +130,16 @@ fun SettingsCategoriesScreen(
                     },
                     painter = rememberVectorPainter(Icons.Outlined.Language)
                 )
+            }
+            if (privacyAvailable && adManager != null && privacyActivity != null) {
+                item {
+                    PreferenceRow(
+                        title = stringResource(R.string.privacy_options_title),
+                        subtitle = stringResource(R.string.privacy_options_summary),
+                        onClick = { adManager.showPrivacyOptions(privacyActivity) },
+                        painter = rememberVectorPainter(Icons.Outlined.PrivacyTip)
+                    )
+                }
             }
             if (BuildConfig.DEBUG) {
                 item {
