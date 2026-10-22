@@ -21,6 +21,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -31,6 +32,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kaajjo.libresudoku.core.qqwing.GameDifficulty
+import com.kaajjo.libresudoku.core.qqwing.GameType
+import com.kaajjo.libresudoku.economy.Currency
+import com.kaajjo.libresudoku.economy.RewardBreakdown
+import com.kaajjo.libresudoku.ui.game.components.GameResultDialog
+import com.kaajjo.libresudoku.ui.game.models.GameResult
 import com.kaajjo.libresudoku.stickers.StickerCatalog
 import com.kaajjo.libresudoku.stickers.StickerDefinition
 import com.kaajjo.libresudoku.ui.components.AnimatedNavigation
@@ -50,6 +57,21 @@ fun DebugScreen(
     val owned by viewModel.ownedIds.collectAsStateWithLifecycle(initialValue = emptySet())
     val active by viewModel.activeTheme.collectAsStateWithLifecycle(initialValue = ThemeCatalog.default)
     var tick by remember { mutableIntStateOf(0) }
+    var resultPreview by remember { mutableStateOf(false) }
+
+    if (resultPreview) {
+        GameResultDialog(
+            result = GameResult(
+                timeText = "05:32", difficulty = GameDifficulty.Moderate, type = GameType.Default9x9,
+                mistakes = 0, livesLeft = 3,
+                reward = RewardBreakdown(
+                    base = 20, livesLeft = 3, livesBonus = 0.25, subtotal = 25, premiumPart = 0, multiplier = 1
+                ),
+                personalBestText = "05:32", newRecord = true
+            ),
+            onEvent = { resultPreview = false }
+        )
+    }
 
     Scaffold(topBar = { TopAppBar(title = { Text("Debug") }) }) { padding ->
         LazyColumn(
@@ -57,6 +79,35 @@ fun DebugScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            item {
+                val sachets by viewModel.sachets.collectAsStateWithLifecycle(initialValue = 0)
+                val golden by viewModel.goldenSachets.collectAsStateWithLifecycle(initialValue = 0)
+                val log by viewModel.log.collectAsStateWithLifecycle()
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Economia", style = MaterialTheme.typography.titleMedium)
+                    Text("Sach\u00eas: $sachets    Dourados: $golden")
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { viewModel.addCurrency(Currency.SACHET, 100) }) { Text("+100") }
+                        OutlinedButton(onClick = { viewModel.addCurrency(Currency.GOLDEN, 100) }) { Text("+100 \u2728") }
+                        OutlinedButton(onClick = { viewModel.spendCurrency(Currency.SACHET, 50) }) { Text("-50") }
+                        OutlinedButton(onClick = { viewModel.resetEconomy() }) { Text("Zerar") }
+                    }
+                    OutlinedButton(onClick = { resultPreview = true }) { Text("Pr\u00e9via da tela de resultado") }
+                    Text("Patinhas e figurinhas", style = MaterialTheme.typography.titleMedium)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { viewModel.awardPaw("daily_challenge") }) { Text("Patinha 1") }
+                        OutlinedButton(onClick = { viewModel.awardPaw("mission_2") }) { Text("Patinha 2") }
+                        OutlinedButton(onClick = { viewModel.showRetentionSummary() }) { Text("Resumo") }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { viewModel.awardSticker(false) }) { Text("Figurinha") }
+                        OutlinedButton(onClick = { viewModel.awardSticker(true) }) { Text("Brilhante") }
+                        OutlinedButton(onClick = { viewModel.resetRetention() }) { Text("Zerar") }
+                    }
+                    if (log.isNotEmpty()) Text(log, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+
             item { Text("Data (TimeGuard)", style = MaterialTheme.typography.titleMedium) }
             item {
                 val guard = viewModel.timeGuard

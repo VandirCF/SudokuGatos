@@ -38,8 +38,7 @@ fun AfterGameStats(
     type: GameType,
     hintsUsed: Int,
     mistakesMade: Int,
-    mistakesLimit: Boolean,
-    mistakesLimitCount: Int,
+    outOfLives: Boolean,
     giveUp: Boolean,
     notesTaken: Int,
     records: List<Record>,
@@ -49,7 +48,7 @@ fun AfterGameStats(
     Column(modifier) {
         Text(
             text = if (giveUp) {
-                if (mistakesLimit && mistakesLimitCount >= PreferencesConstants.MISTAKES_LIMIT) {
+                if (outOfLives) {
                     stringResource(R.string.saved_game_mistakes_limit)
                 } else {
                     stringResource(R.string.saved_game_give_up)

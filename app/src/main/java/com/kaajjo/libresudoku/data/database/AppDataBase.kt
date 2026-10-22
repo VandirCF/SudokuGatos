@@ -15,23 +15,33 @@ import com.kaajjo.libresudoku.data.database.converters.RatingMetadataConverter
 import com.kaajjo.libresudoku.data.database.converters.ZonedDateTimeConverter
 import com.kaajjo.libresudoku.data.database.dao.BoardDao
 import com.kaajjo.libresudoku.data.database.dao.DatabaseDao
+import com.kaajjo.libresudoku.data.database.dao.EconomyDao
+import com.kaajjo.libresudoku.data.database.dao.RetentionDao
 import com.kaajjo.libresudoku.data.database.dao.FolderDao
 import com.kaajjo.libresudoku.data.database.dao.RecordDao
 import com.kaajjo.libresudoku.data.database.dao.SavedGameDao
+import com.kaajjo.libresudoku.data.database.model.AlbumReward
+import com.kaajjo.libresudoku.data.database.model.EconomyEntry
 import com.kaajjo.libresudoku.data.database.model.Folder
+import com.kaajjo.libresudoku.data.database.model.PawSeal
 import com.kaajjo.libresudoku.data.database.model.Record
 import com.kaajjo.libresudoku.data.database.model.SavedGame
+import com.kaajjo.libresudoku.data.database.model.StickerAward
 import com.kaajjo.libresudoku.data.database.model.SudokuBoard
 
 @Database(
-    entities = [Record::class, SudokuBoard::class, SavedGame::class, Folder::class],
-    version = 7,
+    entities = [
+        Record::class, SudokuBoard::class, SavedGame::class, Folder::class,
+        EconomyEntry::class, PawSeal::class, StickerAward::class, AlbumReward::class
+    ],
+    version = 8,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
         AutoMigration(from = 3, to = 4),
         AutoMigration(from = 4, to = 5),
-        AutoMigration(from = 5, to = 6)
+        AutoMigration(from = 5, to = 6),
+        AutoMigration(from = 7, to = 8)
     ]
 )
 @TypeConverters(
@@ -49,6 +59,10 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun folderDao(): FolderDao
 
     abstract  fun databaseDao(): DatabaseDao
+
+    abstract fun economyDao(): EconomyDao
+
+    abstract fun retentionDao(): RetentionDao
 
     companion object {
         private var INSTANCE: AppDatabase? = null

@@ -7,7 +7,7 @@ Fonte da verdade: `Novo_Modelo_Sudoku para gatos.md` (plano mestre v3).
 
 - [x] **Fase 0 — Diagnóstico** (aprovada em 22/10/2026)
 - [x] **Fase 1 — Sistema de temas e migração do "Robôs"** (+ dados das 12 figurinhas, `TimeGuard`) — concluída, aguardando aprovação (ver "Relatório da Fase 1")
-- [ ] Fase 2 — Núcleo: vidas, Sachês, fim de partida
+- [x] **Fase 2 — Núcleo: vidas, Sachês, fim de partida** — concluída, aguardando aprovação (ver "Relatório da Fase 2")
 - [ ] Fase 3 — Anúncios por evento (AdMob)
 - [ ] Fase 4 — Loja Gatil e Sachês Dourados
 - [ ] Fase 5 — Sem Anúncios, Premium, épicos e Pretinho
@@ -160,6 +160,52 @@ Estimativa (a validar): Fase 1 ≈ 1–2 sem · Fase 2 ≈ 1–2 sem · Fase 3 �
 2. **Confirmar o `applicationId`** (ver acima).
 3. **Nome definitivo da loja** (hoje "Sudoku para Gatos").
 4. **Arte final das figurinhas** (ilustrador/ferramenta) — antes da Fase 6.
+
+## 9.2 Relatório da Fase 2
+
+**Branch:** `fase-2-nucleo`
+
+**Feito**
+- `GameConfig` completo (D2): vidas, recompensas, temas, anúncios, produtos, missões/patinhas/figurinhas e sequência. Valores ainda sem decisão estão marcados `PROVISÓRIO`.
+- **Vidas (`LivesManager`):** 3 por partida, sempre ativas, mostradas como patinhas na tela de jogo. O erro é "valor diferente da solução", independente de o destaque de erros estar ligado. Vidas restantes são derivadas de (erros, recuperações) e a coluna nova `life_recoveries` é persistida, então fechar o app não altera nada. Ao zerar, abre o diálogo: recuperar 1 vida com 100 Sachês (limite de 2 por partida), reiniciar ou encerrar. O botão voltar sai da partida e o diálogo reaparece ao retomar. Recuperar com anúncio (Fase 3) e com Sachês Dourados (Fase 4) ficam ocultos por enquanto.
+- **Economia (`EconomyManager`):** livro-razão em Room com `source`, `provisional`, `relatedPurchaseToken`, `grantedAt`, chave de idempotência e assinatura SHA-256 de cada lançamento (lançamentos adulterados são ignorados). Ganho/gasto atômicos, saldo nunca negativo (testado com gastos concorrentes).
+- **Recompensa (`RewardManager`):** fórmula de B1 (base × (1 + bônus de vidas), parcela Premium registrada à parte, dobrar multiplica o total). Concedida uma única vez por partida, no momento da conclusão. Partidas personalizadas/importadas não rendem Sachês; "Simple" conta como Fácil.
+- **Tela de resultado:** tempo, dificuldade, erros, vidas, recorde pessoal, detalhamento dos Sachês, gato do tema, botões Receber/Novo jogo/Menu e espaço reservado para as missões da Fase 6. "Novo jogo" volta à Home e já inicia outra partida com a mesma dificuldade e tamanho. Saldos de 🐟 e ✨🐟 aparecem na Home.
+- **Eventos do jogo (`GameEventBus`):** `Completed` (dificuldade, tipo, tempo, erros, vidas, dicas comuns e avançadas, partida perfeita, desafio diário, personalizada, data), `Mistake` e `Abandoned`. Cobrem todo o pool de missões da B9.1.
+- **Figurinhas/patinhas:** tabelas `paw_seal`, `sticker_award` e `album_reward` com `source = monthly_challenge`/`album_reward`, nunca provisórias, idempotentes (1 patinha por dia e missão; brilhante substitui a normal) e assinadas. `StorageManager` expõe as operações; o menu de debug as exercita.
+- Banco passou de v7 para v8 com `AutoMigration` (testado no emulador sobre um banco existente).
+- Testes: 227 testes passam (novos: economia, recompensa, vidas, armazenamento, simulação; `GameViewModel` atualizado e ampliado).
+
+**Simulação de economia (por dia, jogador típico)** — 3,5 partidas médias, mistura de vidas 50% três / 30% duas / 20% uma, Desafio Diário difícil, 2 missões, sequência e marcos médios, 1 rewarded dobrando uma partida, gastos de 0,5 vida e 0,5 dica:
+
+| Item | Sachês/dia |
+|---|---|
+| Partidas médias (3,5) | +80,9 |
+| Desafio Diário | +40,7 |
+| Missões (2 × 15) | +30,0 |
+| Sequência (média de 30 dias) | +13,7 |
+| Marcos mensais | +15,0 |
+| Rewarded opcional | +23,1 |
+| **Bruto** | **+203,3** |
+| Vidas (0,5 × 100) e dicas (0,5 × 50) | −75,0 |
+| **Líquido** | **≈ +128/dia (≈ 898 em 7 dias)** |
+
+Com o preço provisório de **850** o tema Gateiro sai em **6,6 dias**; com 1.200 sairia em 9,4 dias. Missões, marcos e sequência usam valores provisórios (Fase 6) e o teste `RewardAndSimulationTest` recalcula tudo a partir do `GameConfig`.
+
+**Como testar:** instalar o debug; jogar e errar 3 vezes (diálogo de zero vidas); Mais → Configurações → Debug (adicionar Sachês, prévia da tela de resultado, patinhas, figurinha normal e brilhante, resumo).
+
+**Verificado no emulador:** migração do banco, vidas, diálogo de zero vidas (restaurado ao reabrir), recuperar vida com Sachês, saldos na Home, debug de economia/patinhas/figurinhas, tela de resultado (por prévia).
+**Não verificado:** completar uma partida inteira no aparelho (a conclusão é coberta por teste do ViewModel), botões "Reiniciar" e "Encerrar" do diálogo no aparelho, traduções fora de EN/pt.
+
+**Decisões e avisos**
+- O ajuste "Limite de erros" foi **removido** das configurações de jogo, pois as vidas agora são sempre ativas (a chave continua no armazenamento só por compatibilidade com backups). O destaque de erros continua opcional.
+- A recompensa é concedida na conclusão (não ao tocar em "Receber"), para nunca se perder se o app fechar; o botão confirma e fecha. O "assistir e dobrar" da Fase 3 concederá a diferença.
+- Backup/restauração **não** inclui economia nem figurinhas, para não permitir reviver saldos antigos; a consequência é que reinstalar perde esses dados até haver backend/Play Games.
+- Custo de dica (50) está configurado mas **ainda não é cobrado**: depende do estoque de dicas, previsto com o rewarded da Fase 3. Hoje as dicas seguem gratuitas (+30 s), então o sumidouro "dicas" da simulação ainda não existe de fato.
+- O botão "Desafio Diário" da tela de resultado entra na Fase 6.
+- Observei uma vez uma partida reaberta já reiniciada logo após reinstalar o app com o diálogo aberto; não consegui reproduzir (provável toque no botão Reiniciar durante o teste automatizado). Vale conferir ao testar.
+
+**Próximo passo sugerido:** aprovar a Fase 2 e abrir a Fase 3 (anúncios por evento, AdMob com IDs de teste). Isso exige reativar a permissão de internet e o consentimento UMP.
 
 ## 9.1 Relatório da Fase 1
 

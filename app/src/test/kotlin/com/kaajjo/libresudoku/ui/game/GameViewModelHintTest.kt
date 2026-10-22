@@ -12,7 +12,16 @@ import com.kaajjo.libresudoku.data.database.model.SavedGame
 import com.kaajjo.libresudoku.data.database.model.SudokuBoard
 import com.kaajjo.libresudoku.data.datastore.AppSettingsManager
 import com.kaajjo.libresudoku.data.datastore.ThemeSettingsManager
+import com.kaajjo.libresudoku.domain.game.GameEventBus
+import com.kaajjo.libresudoku.economy.Currency
+import com.kaajjo.libresudoku.economy.EconomyManager
+import com.kaajjo.libresudoku.economy.LivesManager
+import com.kaajjo.libresudoku.economy.RewardManager
+import com.kaajjo.libresudoku.economy.SpendResult
+import com.kaajjo.libresudoku.fakeTimeGuard
 import com.kaajjo.libresudoku.domain.repository.BoardRepository
+import io.mockk.every
+import io.mockk.mockk
 import com.kaajjo.libresudoku.domain.repository.RecordRepository
 import com.kaajjo.libresudoku.domain.repository.SavedGameRepository
 import com.kaajjo.libresudoku.domain.usecase.board.GetBoardUseCase
@@ -76,6 +85,8 @@ class GameViewModelHintTest {
             )
         )
         val recordRepository = FakeRecordRepository()
+        val economy = mockk<EconomyManager>(relaxed = true)
+        every { economy.balanceFlow(any()) } returns flowOf(0)
         viewModel = GameViewModel(
             savedGameRepository = FakeSavedGameRepository(),
             appSettingsManager = appSettingsManager,
@@ -86,13 +97,18 @@ class GameViewModelHintTest {
             savedStateHandle = SavedStateHandle(
                 mapOf("gameUid" to BOARD_UID, "playedBefore" to false)
             ),
-            getAllRecordsUseCase = GetAllRecordsUseCase(recordRepository)
+            getAllRecordsUseCase = GetAllRecordsUseCase(recordRepository),
+            livesManager = LivesManager(economy),
+            rewardManager = RewardManager(economy),
+            economyManager = economy,
+            gameEvents = GameEventBus(),
+            timeGuard = fakeTimeGuard()
         )
 
         waitUntil {
             val state = viewModel.uiState.value
             !state.isLoading && !state.loadError && state.remainingUsesList.isNotEmpty() &&
-                    state.settings.mistakesMethod == 1 && state.settings.mistakesLimit
+                    state.settings.mistakesMethod == 1
         }
         viewModel.sendEvent(GameUiEvent.ScreenResumed)
         mainDispatcher.scheduler.runCurrent()

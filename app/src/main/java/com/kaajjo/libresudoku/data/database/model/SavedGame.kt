@@ -38,4 +38,5 @@ data class SavedGame(
     @ColumnInfo(name = "started_at") val startedAt: ZonedDateTime? = null,
     @Serializable(with = ZonedDateTimeLongSerializer::class)
     @ColumnInfo(name = "finished_at") val finishedAt: ZonedDateTime? = null,
+    @ColumnInfo(name = "life_recoveries", defaultValue = "0") val lifeRecoveries: Int = 0,
 )

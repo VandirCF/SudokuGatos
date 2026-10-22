@@ -11,6 +11,13 @@ import com.kaajjo.libresudoku.data.database.model.SavedGame
 import com.kaajjo.libresudoku.data.database.model.SudokuBoard
 import com.kaajjo.libresudoku.data.datastore.AppSettingsManager
 import com.kaajjo.libresudoku.data.datastore.ThemeSettingsManager
+import com.kaajjo.libresudoku.domain.game.GameEventBus
+import com.kaajjo.libresudoku.economy.Currency
+import com.kaajjo.libresudoku.economy.EconomyManager
+import com.kaajjo.libresudoku.economy.LivesManager
+import com.kaajjo.libresudoku.economy.RewardManager
+import com.kaajjo.libresudoku.economy.SpendResult
+import com.kaajjo.libresudoku.fakeTimeGuard
 import com.kaajjo.libresudoku.domain.repository.BoardRepository
 import com.kaajjo.libresudoku.domain.repository.RecordRepository
 import com.kaajjo.libresudoku.domain.repository.SavedGameRepository
@@ -59,6 +66,7 @@ class GameViewModelTest {
     private val recordRepository = mockk<RecordRepository>(relaxed = true)
     private val appSettings = mockk<AppSettingsManager>()
     private val themeSettings = mockk<ThemeSettingsManager>()
+    private val economy = mockk<EconomyManager>(relaxed = true)
     private val viewModels = mutableListOf<GameViewModel>()
     private val savedGames = mutableListOf<SavedGame>()
     private var persistedGame: SavedGame? = null
@@ -66,6 +74,7 @@ class GameViewModelTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(dispatcher)
+        every { economy.balanceFlow(any()) } returns flowOf(0)
         stubSettings(GameSettings(inputMethod = 0, remainingUse = false))
         coEvery { boardRepository.get(BOARD_ID) } returns board()
         every { recordRepository.getAll(any(), any()) } returns flowOf(emptyList())
@@ -168,7 +177,7 @@ class GameViewModelTest {
     @Test
     fun `restart clears mistakes and prevents undo from restoring the previous game`() = runGameTest {
         stubSettings(
-            GameSettings(inputMethod = 0, remainingUse = false, mistakesLimit = true, mistakesMethod = 2)
+            GameSettings(inputMethod = 0, remainingUse = false, mistakesMethod = 2)
         )
         val viewModel = loadedGame()
         viewModel.sendEvent(GameUiEvent.CellTapped(0, 0))
@@ -315,7 +324,7 @@ class GameViewModelTest {
         val highlighted = viewModel.uiState.value
         assertTrue(highlighted.gameBoard[0][0].error)
         assertTrue(highlighted.currCell.error)
-        assertEquals(0, highlighted.mistakesMade)
+        assertEquals(unhighlighted.mistakesMade, highlighted.mistakesMade)
         assertFalse(unhighlighted.gameBoard[0][0].error)
         assertFalse(unhighlighted.currCell.error)
 
@@ -328,19 +337,27 @@ class GameViewModelTest {
     }
 
     @Test
-    fun `mistake limit persists the losing move without a completion record`() = runGameTest {
-        stubSettings(
-            GameSettings(inputMethod = 0, remainingUse = false, mistakesLimit = true, mistakesMethod = 2)
-        )
+    fun `losing every life opens the dialog and giving up persists the losing move without a record`() = runGameTest {
+        stubSettings(GameSettings(inputMethod = 0, remainingUse = false, mistakesMethod = 2))
         val viewModel = loadedGame()
         viewModel.sendEvent(GameUiEvent.CellTapped(0, 0))
         listOf(3, 4, 6).forEach { number -> viewModel.sendEvent(GameUiEvent.NumberTapped(number)) }
         runCurrent()
 
-        assertEquals(3, viewModel.uiState.value.mistakesCount)
+        val dialog = viewModel.uiState.value
+        assertEquals(3, dialog.mistakesCount)
+        assertEquals(0, dialog.livesLeft)
+        assertTrue(dialog.outOfLivesDialog)
+        assertFalse(dialog.endGame)
+        assertFalse(dialog.gamePlaying)
+
+        viewModel.sendEvent(GameUiEvent.GiveUpAfterOutOfLives)
+        runCurrent()
+
         assertEquals(6, viewModel.uiState.value.gameBoard[0][0].value)
         assertTrue(viewModel.uiState.value.endGame)
         assertTrue(viewModel.uiState.value.giveUp)
+        assertFalse(viewModel.uiState.value.outOfLivesDialog)
         assertFalse(viewModel.uiState.value.gamePlaying)
         assertEquals("60" + SOLUTION.drop(2), persistedGame?.currentBoard)
         assertEquals(3, persistedGame?.mistakes)
@@ -349,6 +366,104 @@ class GameViewModelTest {
         assertEquals(false, persistedGame?.canContinue)
         assertEquals(1, savedGames.count { it.completed })
         coVerify(exactly = 0) { recordRepository.insert(any<Record>()) }
+    }
+
+    @Test
+    fun `lives are lost on wrong values even when mistake highlighting is off`() = runGameTest {
+        stubSettings(GameSettings(inputMethod = 0, remainingUse = false, mistakesMethod = 0))
+        val viewModel = loadedGame()
+        viewModel.sendEvent(GameUiEvent.CellTapped(0, 0))
+        viewModel.sendEvent(GameUiEvent.NumberTapped(3))
+        runCurrent()
+        assertEquals(1, viewModel.uiState.value.mistakesCount)
+        assertEquals(2, viewModel.uiState.value.livesLeft)
+        assertFalse(viewModel.uiState.value.gameBoard[0][0].error)
+    }
+
+    @Test
+    fun `recovering a life with sachets resumes the game and persists the recovery`() = runGameTest {
+        coEvery { economy.spend(Currency.SACHET, any(), any()) } returns SpendResult.Success(0)
+        val viewModel = loadedGame()
+        viewModel.sendEvent(GameUiEvent.CellTapped(0, 0))
+        listOf(3, 4, 6).forEach { number -> viewModel.sendEvent(GameUiEvent.NumberTapped(number)) }
+        runCurrent()
+        assertTrue(viewModel.uiState.value.outOfLivesDialog)
+
+        viewModel.sendEvent(GameUiEvent.RecoverLifeWithSachets)
+        runCurrent()
+
+        val resumed = viewModel.uiState.value
+        assertFalse(resumed.outOfLivesDialog)
+        assertEquals(1, resumed.lifeRecoveries)
+        assertEquals(1, resumed.livesLeft)
+        assertTrue(resumed.gamePlaying)
+        assertFalse(resumed.endGame)
+        assertEquals(1, persistedGame?.lifeRecoveries)
+    }
+
+    @Test
+    fun `recovering without enough sachets keeps the dialog and notifies the player`() = runGameTest {
+        coEvery { economy.spend(Currency.SACHET, any(), any()) } returns SpendResult.Insufficient(10, 90)
+        val viewModel = loadedGame()
+        val effects = mutableListOf<GameUiSideEffect>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.effect.toList(effects) }
+        viewModel.sendEvent(GameUiEvent.CellTapped(0, 0))
+        listOf(3, 4, 6).forEach { number -> viewModel.sendEvent(GameUiEvent.NumberTapped(number)) }
+        runCurrent()
+
+        viewModel.sendEvent(GameUiEvent.RecoverLifeWithSachets)
+        runCurrent()
+
+        assertTrue(viewModel.uiState.value.outOfLivesDialog)
+        assertEquals(0, viewModel.uiState.value.lifeRecoveries)
+        assertTrue(GameUiSideEffect.NotEnoughSachets in effects)
+    }
+
+    @Test
+    fun `life recoveries are limited per game`() = runGameTest {
+        coEvery { economy.spend(Currency.SACHET, any(), any()) } returns SpendResult.Success(0)
+        val viewModel = loadedGame()
+        viewModel.sendEvent(GameUiEvent.CellTapped(0, 0))
+        listOf(3, 4, 6).forEach { viewModel.sendEvent(GameUiEvent.NumberTapped(it)) }
+        runCurrent()
+        repeat(2) { round ->
+            viewModel.sendEvent(GameUiEvent.RecoverLifeWithSachets)
+            runCurrent()
+            assertEquals(round + 1, viewModel.uiState.value.lifeRecoveries)
+            viewModel.sendEvent(GameUiEvent.CellTapped(0, 0))
+            viewModel.sendEvent(GameUiEvent.NumberTapped(if (round == 0) 7 else 8))
+            runCurrent()
+            assertTrue(viewModel.uiState.value.outOfLivesDialog)
+        }
+
+        viewModel.sendEvent(GameUiEvent.RecoverLifeWithSachets)
+        runCurrent()
+        assertTrue(viewModel.uiState.value.outOfLivesDialog)
+        assertEquals(2, viewModel.uiState.value.lifeRecoveries)
+        coVerify(exactly = 2) { economy.spend(Currency.SACHET, any(), any()) }
+    }
+
+    @Test
+    fun `finishing a perfect game builds the result and grants the reward once`() = runGameTest {
+        coEvery { boardRepository.get(BOARD_ID) } returns board(emptyCells = 1)
+        val viewModel = loadedGame()
+        viewModel.sendEvent(GameUiEvent.CellTapped(0, 0))
+        viewModel.sendEvent(GameUiEvent.NumberTapped(5))
+        runCurrent()
+
+        val state = viewModel.uiState.value
+        assertTrue(state.endGame)
+        val result = state.result
+        assertEquals(3, result?.livesLeft)
+        assertEquals(0, result?.mistakes)
+        // Easy = 10 Sachets, +25% for a perfect game, rounded
+        assertEquals(13, result?.reward?.total)
+        coVerify(exactly = 1) {
+            economy.earn(Currency.SACHET, 13, any(), any(), any(), "game_reward:$BOARD_ID")
+        }
+
+        viewModel.sendEvent(GameUiEvent.DismissResult)
+        assertEquals(null, viewModel.uiState.value.result)
     }
 
     @Test
@@ -534,7 +649,12 @@ class GameViewModelTest {
         getBoardUseCase = GetBoardUseCase(boardRepository),
         themeSettingsManager = themeSettings,
         savedStateHandle = SavedStateHandle(mapOf("gameUid" to BOARD_ID, "playedBefore" to playedBefore)),
-        getAllRecordsUseCase = GetAllRecordsUseCase(recordRepository)
+        getAllRecordsUseCase = GetAllRecordsUseCase(recordRepository),
+        livesManager = LivesManager(economy),
+        rewardManager = RewardManager(economy),
+        economyManager = economy,
+        gameEvents = GameEventBus(),
+        timeGuard = fakeTimeGuard()
     ).also(viewModels::add)
 
     private fun stubSettings(settings: GameSettings) {
@@ -548,7 +668,6 @@ class GameViewModelTest {
         every { appSettings.positionLines } returns flowOf(settings.positionLines)
         every { themeSettings.boardCrossHighlight } returns flowOf(settings.crossHighlight)
         every { appSettings.funKeyboardOverNumbers } returns flowOf(settings.funKeyboardOverNum)
-        every { appSettings.mistakesLimit } returns flowOf(settings.mistakesLimit)
         every { appSettings.autoEraseNotes } returns flowOf(settings.autoEraseNotes)
         every { appSettings.resetTimerEnabled } returns flowOf(settings.resetTimerOnRestart)
         every { appSettings.hintsDisabled } returns flowOf(settings.disableHints)

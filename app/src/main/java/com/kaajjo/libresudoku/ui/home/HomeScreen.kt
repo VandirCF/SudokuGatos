@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -72,6 +73,7 @@ import com.kaajjo.libresudoku.ui.components.ScrollbarLazyColumn
 import com.kaajjo.libresudoku.ui.components.generation.GenerationDialog
 import com.kaajjo.libresudoku.ui.components.generation.GenerationState
 import com.kaajjo.libresudoku.ui.components.board.BoardPreview
+import com.kaajjo.libresudoku.ui.game.components.SachetAmount
 import com.kaajjo.libresudoku.ui.theme.LocalCatTheme
 import com.kaajjo.libresudoku.ui.theme.cats.CatIllustration
 import com.ramcosta.composedestinations.annotation.Destination
@@ -106,6 +108,10 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), navigator: Destinatio
         }
     }
 
+    val sachets by viewModel.sachets.collectAsStateWithLifecycle(initialValue = 0)
+    val goldenSachets by viewModel.goldenSachets.collectAsStateWithLifecycle(initialValue = 0)
+    LaunchedEffect(Unit) { viewModel.startRequestedGameIfAny() }
+
     val generationState by viewModel.generation.state.collectAsStateWithLifecycle()
     LaunchedEffect(generationState) {
         if (generationState == GenerationState.Completed) {
@@ -139,6 +145,16 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), navigator: Destinatio
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceAround
         ) {
+            Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
+            ) {
+                SachetAmount(amount = sachets)
+                Spacer(Modifier.width(16.dp))
+                SachetAmount(amount = goldenSachets, golden = true)
+            }
+
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 CatIllustration(
                         look = catTheme.cat,

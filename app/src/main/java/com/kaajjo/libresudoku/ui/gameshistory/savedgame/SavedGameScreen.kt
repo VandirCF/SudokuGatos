@@ -65,6 +65,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kaajjo.libresudoku.R
 import com.kaajjo.libresudoku.core.Cell
+import com.kaajjo.libresudoku.config.GameConfig
 import com.kaajjo.libresudoku.core.PreferencesConstants
 import com.kaajjo.libresudoku.core.utils.SudokuParser
 import com.kaajjo.libresudoku.core.utils.toFormattedString
@@ -297,7 +298,7 @@ fun SavedGameScreen(
                     Text(
                         text = viewModel.savedGame?.let {
                             when {
-                                it.mistakes >= PreferencesConstants.MISTAKES_LIMIT -> stringResource(
+                                it.giveUp && it.mistakes >= GameConfig.STARTING_LIVES -> stringResource(
                                     R.string.saved_game_mistakes_limit
                                 )
 

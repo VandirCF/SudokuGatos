@@ -42,4 +42,9 @@ sealed interface GameUiSideEffect {
      * Requests a localized notification that saving the game or its completion record failed.
      */
     data object SaveFailed : GameUiSideEffect
+
+    /**
+     * Tells the player there are not enough Sachês for the requested purchase.
+     */
+    data object NotEnoughSachets : GameUiSideEffect
 }

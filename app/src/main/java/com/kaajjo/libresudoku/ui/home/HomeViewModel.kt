@@ -12,7 +12,10 @@ import com.kaajjo.libresudoku.ui.components.generation.GenerationSession
 import com.kaajjo.libresudoku.core.utils.SudokuParser
 import com.kaajjo.libresudoku.data.database.model.SudokuBoard
 import com.kaajjo.libresudoku.data.datastore.AppSettingsManager
+import com.kaajjo.libresudoku.domain.game.GameEventBus
 import com.kaajjo.libresudoku.domain.repository.BoardRepository
+import com.kaajjo.libresudoku.economy.Currency
+import com.kaajjo.libresudoku.economy.EconomyManager
 import com.kaajjo.libresudoku.domain.repository.SavedGameRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -28,8 +31,21 @@ class HomeViewModel
 @Inject constructor(
     private val appSettingsManager: AppSettingsManager,
     private val boardRepository: BoardRepository,
-    private val savedGameRepository: SavedGameRepository
+    private val savedGameRepository: SavedGameRepository,
+    economyManager: EconomyManager,
+    private val gameEvents: GameEventBus
 ) : ViewModel() {
+
+    val sachets = economyManager.balanceFlow(Currency.SACHET)
+    val goldenSachets = economyManager.balanceFlow(Currency.GOLDEN)
+
+    /** Aplica e consome um pedido de nova partida vindo da tela de resultado. */
+    fun startRequestedGameIfAny() {
+        val request = gameEvents.consumeNewGameRequest() ?: return
+        selectedDifficulty = request.difficulty
+        selectedType = request.type
+        startGame()
+    }
 
     val lastSavedGame = savedGameRepository.getLast()
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)

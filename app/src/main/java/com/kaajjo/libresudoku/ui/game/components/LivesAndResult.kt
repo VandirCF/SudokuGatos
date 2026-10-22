@@ -1,0 +1,297 @@
+package com.kaajjo.libresudoku.ui.game.components
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.kaajjo.libresudoku.R
+import com.kaajjo.libresudoku.config.GameConfig
+import com.kaajjo.libresudoku.ui.game.models.GameResult
+import com.kaajjo.libresudoku.ui.game.models.GameUiEvent
+import com.kaajjo.libresudoku.ui.game.models.GameUiState
+import com.kaajjo.libresudoku.ui.theme.LocalCatTheme
+import com.kaajjo.libresudoku.ui.theme.cats.CatIllustration
+
+private val GoldenColor = Color(0xFFFFB300)
+
+/** Vidas da partida como patinhas: cheias = restantes, apagadas = perdidas. */
+@Composable
+fun LivesRow(livesLeft: Int, maxLives: Int, modifier: Modifier = Modifier) {
+    val description = stringResource(R.string.lives_content_description, livesLeft, maxLives)
+    Row(
+        modifier = modifier.semantics { contentDescription = description },
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        repeat(maxLives) { index ->
+            Icon(
+                painter = painterResource(R.drawable.ic_paw),
+                contentDescription = null,
+                tint = if (index < livesLeft) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
+                modifier = Modifier.size(24.dp)
+            )
+        }
+    }
+}
+
+@Composable
+fun SachetAmount(
+    amount: Int,
+    modifier: Modifier = Modifier,
+    golden: Boolean = false,
+    prefix: String = ""
+) {
+    val description = stringResource(
+        if (golden) R.string.golden_sachets_balance_description else R.string.sachets_balance_description,
+        amount
+    )
+    Row(
+        modifier = modifier.semantics { contentDescription = description },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_sachet),
+            contentDescription = null,
+            tint = if (golden) GoldenColor else MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(20.dp)
+        )
+        Text(text = "$prefix$amount", fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+fun OutOfLivesDialog(uiState: GameUiState, onEvent: (GameUiEvent) -> Unit) {
+    val canRecover = uiState.lifeRecoveries < GameConfig.MAX_LIFE_RECOVERIES_PER_GAME
+    val cost = GameConfig.LIFE_COST_SACHETS
+    val affordable = uiState.sachetBalance >= cost
+    Dialog(
+        onDismissRequest = { onEvent(GameUiEvent.NavigateBack) },
+        properties = DialogProperties(dismissOnBackPress = true, dismissOnClickOutside = false)
+    ) {
+        Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+            Column(
+                modifier = Modifier
+                    .padding(24.dp)
+                    .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                CatIllustration(LocalCatTheme.current.cat, Modifier.size(width = 120.dp, height = 100.dp))
+                Text(
+                    text = stringResource(R.string.out_of_lives_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = stringResource(R.string.out_of_lives_text),
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (canRecover) {
+                    Button(
+                        onClick = { onEvent(GameUiEvent.RecoverLifeWithSachets) },
+                        enabled = affordable,
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text(stringResource(R.string.out_of_lives_recover_sachets, cost)) }
+                    Text(
+                        text = stringResource(R.string.out_of_lives_balance, uiState.sachetBalance),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else {
+                    Text(
+                        text = stringResource(R.string.out_of_lives_limit_reached),
+                        style = MaterialTheme.typography.bodySmall,
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                OutlinedButton(
+                    onClick = { onEvent(GameUiEvent.RestartAfterOutOfLives) },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text(stringResource(R.string.out_of_lives_restart)) }
+                TextButton(onClick = { onEvent(GameUiEvent.GiveUpAfterOutOfLives) }) {
+                    Text(stringResource(R.string.out_of_lives_give_up))
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Tela de fim de partida (vitória). O espaço de "missões concluídas" e patinhas da Fase 6 fica
+ * reservado em [missionsSection], hoje vazio.
+ */
+@Composable
+fun GameResultDialog(
+    result: GameResult,
+    onEvent: (GameUiEvent) -> Unit,
+    modifier: Modifier = Modifier,
+    missionsSection: (@Composable () -> Unit)? = null
+) {
+    Dialog(
+        onDismissRequest = { onEvent(GameUiEvent.DismissResult) },
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Column(
+                modifier = Modifier
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 24.dp, vertical = 32.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                CatIllustration(LocalCatTheme.current.cat, Modifier.size(width = 168.dp, height = 140.dp))
+                Text(
+                    text = stringResource(R.string.result_title),
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                if (result.newRecord) {
+                    Text(
+                        text = stringResource(R.string.result_new_record),
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ResultRow(stringResource(R.string.result_time), result.timeText)
+                        ResultRow(stringResource(R.string.result_difficulty), stringResource(result.difficulty.resName))
+                        ResultRow(stringResource(R.string.result_mistakes), result.mistakes.toString())
+                        ResultRow(stringResource(R.string.result_lives_left), "${result.livesLeft}/${GameConfig.STARTING_LIVES}")
+                        Text(
+                            text = stringResource(R.string.result_personal_best, result.personalBestText),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+
+                val reward = result.reward
+                if (reward.total > 0) {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(20.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            RewardRow(stringResource(R.string.result_reward_base), reward.base)
+                            val bonusPercent = (reward.livesBonus * 100).toInt()
+                            if (reward.subtotal > reward.base) {
+                                val label = if (reward.perfectGame) R.string.result_reward_perfect
+                                else R.string.result_reward_lives_bonus
+                                RewardRow(stringResource(label, bonusPercent), reward.subtotal - reward.base, plus = true)
+                            }
+                            if (reward.premiumPart > 0) {
+                                RewardRow("Premium", reward.premiumPart, plus = true)
+                            }
+                            Spacer(Modifier.height(4.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    stringResource(R.string.result_reward_total),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                SachetAmount(reward.total)
+                            }
+                        }
+                    }
+                } else {
+                    Text(
+                        text = stringResource(R.string.result_no_reward),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                missionsSection?.invoke()
+
+                Spacer(Modifier.height(8.dp))
+                Button(
+                    onClick = { onEvent(GameUiEvent.DismissResult) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
+                ) {
+                    Text(
+                        text = if (reward.total > 0) stringResource(R.string.result_receive, reward.total)
+                        else stringResource(R.string.result_continue),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(
+                        onClick = { onEvent(GameUiEvent.ResultNewGame) },
+                        modifier = Modifier.weight(1f)
+                    ) { Text(stringResource(R.string.result_new_game)) }
+                    OutlinedButton(
+                        onClick = { onEvent(GameUiEvent.ResultMenu) },
+                        modifier = Modifier.weight(1f)
+                    ) { Text(stringResource(R.string.result_menu)) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ResultRow(label: String, value: String) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, fontWeight = FontWeight.Medium)
+    }
+}
+
+@Composable
+private fun RewardRow(label: String, amount: Int, plus: Boolean = false) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        SachetAmount(amount, prefix = if (plus) "+" else "")
+    }
+}

@@ -170,4 +170,34 @@ sealed interface GameUiEvent {
      * Retries loading the game after a previous loading failure
      */
     data object RetryLoading : GameUiEvent
+
+    /**
+     * Spends Sachês to recover one life while the out-of-lives dialog is visible
+     */
+    data object RecoverLifeWithSachets : GameUiEvent
+
+    /**
+     * Restarts the game from the out-of-lives dialog
+     */
+    data object RestartAfterOutOfLives : GameUiEvent
+
+    /**
+     * Ends the game as given up from the out-of-lives dialog
+     */
+    data object GiveUpAfterOutOfLives : GameUiEvent
+
+    /**
+     * Closes the result screen and shows the finished board
+     */
+    data object DismissResult : GameUiEvent
+
+    /**
+     * Requests a new game from the result screen
+     */
+    data object ResultNewGame : GameUiEvent
+
+    /**
+     * Returns to the menu from the result screen
+     */
+    data object ResultMenu : GameUiEvent
 }

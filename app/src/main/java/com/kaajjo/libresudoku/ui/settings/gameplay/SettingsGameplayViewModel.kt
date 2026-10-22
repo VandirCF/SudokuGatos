@@ -19,7 +19,6 @@ class SettingsGameplayViewModel @Inject constructor(
         }
     }
 
-    val mistakesLimit = settings.mistakesLimit
     fun updateMistakesLimit(enabled: Boolean) =
         viewModelScope.launch(Dispatchers.IO) {
             settings.setMistakesLimit(enabled)

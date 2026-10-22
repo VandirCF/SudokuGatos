@@ -87,6 +87,10 @@ import com.kaajjo.libresudoku.ui.game.components.UndoRedoMenu
 import com.kaajjo.libresudoku.ui.game.models.GameUiEvent
 import com.kaajjo.libresudoku.ui.game.models.GameUiSideEffect
 import com.kaajjo.libresudoku.ui.game.models.GameUiState
+import com.kaajjo.libresudoku.config.GameConfig
+import com.kaajjo.libresudoku.ui.game.components.GameResultDialog
+import com.kaajjo.libresudoku.ui.game.components.LivesRow
+import com.kaajjo.libresudoku.ui.game.components.OutOfLivesDialog
 import com.kaajjo.libresudoku.ui.onboarding.FirstGameDialog
 import com.kaajjo.libresudoku.ui.util.ReverseArrangement
 import com.ramcosta.composedestinations.annotation.Destination
@@ -134,6 +138,11 @@ fun GameScreen(
                         localView.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                     }
                     GameUiSideEffect.GameRestarted -> restartButtonAngle -= 360f
+                    GameUiSideEffect.NotEnoughSachets -> Toast.makeText(
+                        context,
+                        R.string.not_enough_sachets,
+                        Toast.LENGTH_SHORT
+                    ).show()
                     GameUiSideEffect.SaveFailed -> Toast.makeText(
                         context,
                         R.string.game_save_error,
@@ -214,8 +223,7 @@ private fun GameScreenContent(
                 actions = {
                     if (!uiState.isLoading && !uiState.loadError) {
                         AnimatedVisibility(
-                            visible = uiState.endGame &&
-                                    (uiState.mistakesCount >= PreferencesConstants.MISTAKES_LIMIT || uiState.giveUp)
+                            visible = uiState.endGame && uiState.giveUp
                         ) {
                             FilledTonalButton(onClick = { onEvent(GameUiEvent.ToggleSolution) }) {
                                 AnimatedContent(
@@ -310,15 +318,7 @@ private fun GameScreenContent(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     TopBoardSection(stringResource(uiState.gameDifficulty.resName))
-                    if (settings.mistakesLimit && settings.mistakesMethod != 0) {
-                        TopBoardSection(
-                            stringResource(
-                                R.string.mistakes_number_out_of,
-                                uiState.mistakesCount,
-                                PreferencesConstants.MISTAKES_LIMIT
-                            )
-                        )
-                    }
+                    LivesRow(livesLeft = uiState.livesLeft, maxLives = GameConfig.STARTING_LIVES)
                     AnimatedVisibility(visible = settings.timerEnabled || uiState.endGame) {
                         TopBoardSection(uiState.timeText)
                     }
@@ -387,8 +387,7 @@ private fun GameScreenContent(
                                 type = uiState.gameType,
                                 hintsUsed = uiState.hintsUsed,
                                 mistakesMade = uiState.mistakesMade,
-                                mistakesLimit = settings.mistakesLimit,
-                                mistakesLimitCount = uiState.mistakesCount,
+                                outOfLives = uiState.giveUp && uiState.livesLeft <= 0,
                                 giveUp = uiState.giveUp,
                                 notesTaken = uiState.notesTaken,
                                 records = uiState.allRecords,
@@ -403,6 +402,12 @@ private fun GameScreenContent(
 
     if (!uiState.isLoading && !uiState.loadError && settings.firstGame) {
         FirstGameDialog(onFinished = { onEvent(GameUiEvent.FirstGameFinished) })
+    }
+    if (uiState.outOfLivesDialog) {
+        OutOfLivesDialog(uiState = uiState, onEvent = onEvent)
+    }
+    uiState.result?.let { result ->
+        GameResultDialog(result = result, onEvent = onEvent)
     }
     if (uiState.restartDialog) {
         AlertDialog(

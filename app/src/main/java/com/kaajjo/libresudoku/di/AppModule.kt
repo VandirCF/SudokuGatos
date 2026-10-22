@@ -4,7 +4,9 @@ import android.app.Application
 import android.content.Context
 import com.kaajjo.libresudoku.data.database.AppDatabase
 import com.kaajjo.libresudoku.data.database.dao.BoardDao
+import com.kaajjo.libresudoku.data.database.dao.EconomyDao
 import com.kaajjo.libresudoku.data.database.dao.FolderDao
+import com.kaajjo.libresudoku.data.database.dao.RetentionDao
 import com.kaajjo.libresudoku.data.database.dao.RecordDao
 import com.kaajjo.libresudoku.data.database.dao.SavedGameDao
 import com.kaajjo.libresudoku.data.database.repository.BoardRepositoryImpl
@@ -81,6 +83,14 @@ class AppModule {
     @Singleton
     fun provideThemeSettingsManager(@ApplicationContext context: Context) =
         ThemeSettingsManager(context)
+
+    @Singleton
+    @Provides
+    fun provideEconomyDao(appDatabase: AppDatabase): EconomyDao = appDatabase.economyDao()
+
+    @Singleton
+    @Provides
+    fun provideRetentionDao(appDatabase: AppDatabase): RetentionDao = appDatabase.retentionDao()
 
     @Singleton
     @Provides

@@ -7,7 +7,9 @@ import com.kaajjo.libresudoku.core.qqwing.Cage
 import com.kaajjo.libresudoku.core.qqwing.GameDifficulty
 import com.kaajjo.libresudoku.core.qqwing.GameType
 import com.kaajjo.libresudoku.core.qqwing.advanced_hint.AdvancedHintData
+import com.kaajjo.libresudoku.config.GameConfig
 import com.kaajjo.libresudoku.data.database.model.Record
+import com.kaajjo.libresudoku.economy.RewardBreakdown
 
 /**
  * UI model for the Game screen. Changes are requested through [GameUiEvent].
@@ -47,6 +49,12 @@ import com.kaajjo.libresudoku.data.database.model.Record
  * @property advancedHintData The calculated hint, or null before calculation, after cancellation,
  * or when no hint is available; [advancedHintLoading] distinguishes an unfinished calculation.
  * @property allRecords Completion records matching the loaded game type and difficulty.
+ * @property livesLeft Lives remaining; derived from counted mistakes and life recoveries.
+ * @property lifeRecoveries Lives recovered in this game (limited by the game config).
+ * @property advancedHintsUsed Advanced hints applied in the current session.
+ * @property outOfLivesDialog Whether the out-of-lives dialog is visible.
+ * @property sachetBalance Current Sachê balance, shown in the out-of-lives dialog.
+ * @property result The result screen data after finishing a game in this session, or null.
  * @property size The number of rows and columns in [gameBoard].
  */
 data class GameUiState(
@@ -82,7 +90,13 @@ data class GameUiState(
     val advancedHintMode: Boolean = false,
     val advancedHintLoading: Boolean = false,
     val advancedHintData: AdvancedHintData? = null,
-    val allRecords: List<Record> = emptyList()
+    val allRecords: List<Record> = emptyList(),
+    val livesLeft: Int = GameConfig.STARTING_LIVES,
+    val lifeRecoveries: Int = 0,
+    val advancedHintsUsed: Int = 0,
+    val outOfLivesDialog: Boolean = false,
+    val sachetBalance: Int = 0,
+    val result: GameResult? = null
 ) {
     val size: Int get() = gameBoard.size
 }
@@ -102,7 +116,6 @@ data class GameUiState(
  * @property positionLines Whether to highlight the selected cell's row and column.
  * @property crossHighlight Whether to highlight the board's alternating boxes where supported.
  * @property funKeyboardOverNum Whether to place the function toolbar above the number keyboard.
- * @property mistakesLimit Whether counted mistakes end the game at [PreferencesConstants.MISTAKES_LIMIT].
  * @property autoEraseNotes Whether entering a value removes conflicting notes from related cells.
  * @property resetTimerOnRestart Whether restarting a game resets its elapsed time.
  * @property disableHints Whether regular hints are disabled.
@@ -120,10 +133,31 @@ data class GameSettings(
     val positionLines: Boolean = PreferencesConstants.DEFAULT_POSITION_LINES,
     val crossHighlight: Boolean = PreferencesConstants.DEFAULT_BOARD_CROSS_HIGHLIGHT,
     val funKeyboardOverNum: Boolean = PreferencesConstants.DEFAULT_FUN_KEYBOARD_OVER_NUM,
-    val mistakesLimit: Boolean = PreferencesConstants.DEFAULT_MISTAKES_LIMIT,
     val autoEraseNotes: Boolean = PreferencesConstants.DEFAULT_AUTO_ERASE_NOTES,
     val resetTimerOnRestart: Boolean = PreferencesConstants.DEFAULT_GAME_RESET_TIMER,
     val disableHints: Boolean = PreferencesConstants.DEFAULT_HINTS_DISABLED,
     val inputMethod: Int = PreferencesConstants.DEFAULT_INPUT_METHOD,
     val advancedHintEnabled: Boolean = PreferencesConstants.DEFAULT_ADVANCED_HINT
+)
+
+
+/**
+ * Data of the end-of-game result screen.
+ *
+ * @property timeText Formatted elapsed time.
+ * @property mistakes Lives lost in the game.
+ * @property livesLeft Lives remaining at the end.
+ * @property reward Sachê reward breakdown; zero total for custom puzzles.
+ * @property personalBestText Formatted best time for this difficulty and type, including this game.
+ * @property newRecord Whether this game beat the previous best time.
+ */
+data class GameResult(
+    val timeText: String,
+    val difficulty: GameDifficulty,
+    val type: GameType,
+    val mistakes: Int,
+    val livesLeft: Int,
+    val reward: RewardBreakdown,
+    val personalBestText: String,
+    val newRecord: Boolean
 )

@@ -5,6 +5,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kaajjo.libresudoku.core.Cell
+import com.kaajjo.libresudoku.config.GameConfig
 import com.kaajjo.libresudoku.core.Note
 import com.kaajjo.libresudoku.core.PreferencesConstants
 import com.kaajjo.libresudoku.core.qqwing.QQWingController
@@ -12,6 +13,8 @@ import com.kaajjo.libresudoku.core.qqwing.advanced_hint.AdvancedHint
 import com.kaajjo.libresudoku.core.utils.GameState
 import com.kaajjo.libresudoku.core.utils.SudokuParser
 import com.kaajjo.libresudoku.core.utils.SudokuUtils
+import com.kaajjo.libresudoku.core.time.TimeGuard
+import com.kaajjo.libresudoku.core.qqwing.GameDifficulty
 import com.kaajjo.libresudoku.core.utils.UndoRedoManager
 import com.kaajjo.libresudoku.core.utils.toFormattedString
 import com.kaajjo.libresudoku.data.database.model.Record
@@ -19,13 +22,22 @@ import com.kaajjo.libresudoku.data.database.model.SavedGame
 import com.kaajjo.libresudoku.data.database.model.SudokuBoard
 import com.kaajjo.libresudoku.data.datastore.AppSettingsManager
 import com.kaajjo.libresudoku.data.datastore.ThemeSettingsManager
+import com.kaajjo.libresudoku.domain.game.AbandonReason
+import com.kaajjo.libresudoku.domain.game.GameEvent
+import com.kaajjo.libresudoku.domain.game.GameEventBus
 import com.kaajjo.libresudoku.domain.repository.RecordRepository
 import com.kaajjo.libresudoku.domain.repository.SavedGameRepository
 import com.kaajjo.libresudoku.domain.usecase.board.GetBoardUseCase
 import com.kaajjo.libresudoku.domain.usecase.board.UpdateBoardUseCase
 import com.kaajjo.libresudoku.domain.usecase.record.GetAllRecordsUseCase
+import com.kaajjo.libresudoku.economy.Currency
+import com.kaajjo.libresudoku.economy.EconomyManager
+import com.kaajjo.libresudoku.economy.LivesManager
+import com.kaajjo.libresudoku.economy.RewardManager
+import com.kaajjo.libresudoku.economy.SpendResult
 import com.kaajjo.libresudoku.navArgs
 import com.kaajjo.libresudoku.ui.game.components.ToolBarItem
+import com.kaajjo.libresudoku.ui.game.models.GameResult
 import com.kaajjo.libresudoku.ui.game.models.GameSettings
 import com.kaajjo.libresudoku.ui.game.models.GameUiEvent
 import com.kaajjo.libresudoku.ui.game.models.GameUiSideEffect
@@ -65,7 +77,12 @@ class GameViewModel @Inject constructor(
     private val getBoardUseCase: GetBoardUseCase,
     themeSettingsManager: ThemeSettingsManager,
     savedStateHandle: SavedStateHandle,
-    private val getAllRecordsUseCase: GetAllRecordsUseCase
+    private val getAllRecordsUseCase: GetAllRecordsUseCase,
+    private val livesManager: LivesManager,
+    private val rewardManager: RewardManager,
+    private val economyManager: EconomyManager,
+    private val gameEvents: GameEventBus,
+    private val timeGuard: TimeGuard
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(GameUiState())
     val uiState = _uiState.asStateFlow()
@@ -116,6 +133,11 @@ class GameViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
+            economyManager.balanceFlow(Currency.SACHET).collect { balance ->
+                _uiState.update { it.copy(sachetBalance = balance) }
+            }
+        }
+        viewModelScope.launch {
             combine(
                 appSettingsManager.firstGame.setting { copy(firstGame = it) },
                 appSettingsManager.fontSize.setting { copy(fontSize = it) },
@@ -127,7 +149,6 @@ class GameViewModel @Inject constructor(
                 appSettingsManager.positionLines.setting { copy(positionLines = it) },
                 themeSettingsManager.boardCrossHighlight.setting { copy(crossHighlight = it) },
                 appSettingsManager.funKeyboardOverNumbers.setting { copy(funKeyboardOverNum = it) },
-                appSettingsManager.mistakesLimit.setting { copy(mistakesLimit = it) },
                 appSettingsManager.autoEraseNotes.setting { copy(autoEraseNotes = it) },
                 appSettingsManager.resetTimerEnabled.setting { copy(resetTimerOnRestart = it) },
                 appSettingsManager.hintsDisabled.setting { copy(disableHints = it) },
@@ -186,6 +207,12 @@ class GameViewModel @Inject constructor(
             GameUiEvent.ComputeNotes -> computeNotes()
             GameUiEvent.ClearNotes -> clearNotes()
             GameUiEvent.ExportBoard -> exportBoard()
+            GameUiEvent.RecoverLifeWithSachets -> recoverLifeWithSachets()
+            GameUiEvent.RestartAfterOutOfLives -> restartAfterOutOfLives()
+            GameUiEvent.GiveUpAfterOutOfLives -> giveUpAfterOutOfLives()
+            GameUiEvent.DismissResult -> _uiState.update { it.copy(result = null) }
+            GameUiEvent.ResultNewGame -> requestNewGameAndLeave()
+            GameUiEvent.ResultMenu -> leaveScreen(GameUiSideEffect.NavigateBack)
         }
 
         onGameStateChanged(previous)
@@ -313,8 +340,7 @@ class GameViewModel @Inject constructor(
             cancelAdvancedHint()
             when {
                 state.endGame -> Unit
-                state.settings.mistakesLimit && state.mistakesCount >= PreferencesConstants.MISTAKES_LIMIT ->
-                    finishGame(giveUp = true)
+                state.livesLeft <= 0 -> showOutOfLives()
                 isCompleted() -> finishGame(giveUp = false)
                 else -> queueSave()
             }
@@ -362,6 +388,8 @@ class GameViewModel @Inject constructor(
                         notes = saved?.let { game -> parser.parseNotes(game.notes) } ?: emptyList(),
                         timeText = duration.toFormattedString(),
                         mistakesCount = saved?.mistakes ?: 0,
+                        lifeRecoveries = saved?.lifeRecoveries ?: 0,
+                        livesLeft = livesManager.livesLeft(saved?.mistakes ?: 0, saved?.lifeRecoveries ?: 0),
                         endGame = saved?.completed == true,
                         giveUp = saved?.giveUp == true,
                         remainingUsesList = countRemainingUses(restoredBoard)
@@ -376,7 +404,7 @@ class GameViewModel @Inject constructor(
                     }
                 }
                 queueSave()
-                startTimer()
+                if (!state.endGame && state.livesLeft <= 0) showOutOfLives() else startTimer()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -482,18 +510,24 @@ class GameViewModel @Inject constructor(
         val checked = checkedBoard(board)
         val cell = checked[selected.row][selected.col]
         if (!countMistake) cell.error = false
+        // Vidas: um erro e qualquer valor diferente da solucao, independente do destaque de erros.
+        val wrong = countMistake && value != 0 && current.solvedBoard.isNotEmpty() &&
+                current.solvedBoard[selected.row][selected.col].value != value
         _uiState.update {
+            val mistakes = it.mistakesCount + if (wrong) 1 else 0
             it.copy(
                 gameBoard = checked,
                 currCell = cell.copy(),
                 remainingUsesList = countRemainingUses(checked),
-                mistakesMade = it.mistakesMade + if (countMistake && cell.error) 1 else 0,
-                mistakesCount = it.mistakesCount + if (countMistake && cell.error && it.settings.mistakesLimit) 1 else 0,
+                mistakesMade = it.mistakesMade + if (wrong) 1 else 0,
+                mistakesCount = mistakes,
+                livesLeft = livesManager.livesLeft(mistakes, it.lifeRecoveries),
                 notes = if (value != 0 && it.settings.autoEraseNotes) {
                     sudokuUtils.autoEraseNotes(checked, it.notes, cell, it.gameType)
                 } else it.notes
             )
         }
+        if (wrong) gameEvents.emit(GameEvent.Mistake(navArgs.gameUid, state.livesLeft))
     }
 
     private fun checkedBoard(board: List<List<Cell>>): List<List<Cell>> = board.map { row ->
@@ -574,7 +608,7 @@ class GameViewModel @Inject constructor(
                 isLoading = false, settings = it.settings, gameType = it.gameType, gameDifficulty = it.gameDifficulty,
                 gameBoard = board, solvedBoard = it.solvedBoard, cages = it.cages,
                 remainingUsesList = countRemainingUses(board), timeText = duration.toFormattedString(),
-                allRecords = it.allRecords, renderNotes = it.renderNotes
+                allRecords = it.allRecords, renderNotes = it.renderNotes, sachetBalance = it.sachetBalance
             )
         }
         undoRedoManager = UndoRedoManager(GameState(state.gameBoard, state.notes))
@@ -588,19 +622,108 @@ class GameViewModel @Inject constructor(
         state.gameBoard[row].indices.all { col -> state.gameBoard[row][col].value == state.solvedBoard[row][col].value }
     }
 
-    private fun finishGame(giveUp: Boolean) {
+    private fun finishGame(giveUp: Boolean, reason: AbandonReason = AbandonReason.GIVE_UP) {
         if (state.endGame) return
         pauseTimer()
         cancelAdvancedHint()
+        val result = if (giveUp) null else buildResult()
         _uiState.update {
-            it.copy(endGame = true, giveUp = giveUp, currCell = Cell(-1, -1), giveUpDialog = false, showMenu = false)
+            it.copy(
+                endGame = true, giveUp = giveUp, currCell = Cell(-1, -1), giveUpDialog = false,
+                showMenu = false, outOfLivesDialog = false, result = result
+            )
         }
         queueSave(recordCompletion = !giveUp)
+        if (result != null) {
+            // A recompensa e concedida na conclusao (idempotente), para nunca se perder se o app fechar.
+            viewModelScope.launch { rewardManager.grant(navArgs.gameUid, result.reward) }
+            gameEvents.emit(
+                GameEvent.Completed(
+                    boardUid = navArgs.gameUid, difficulty = state.gameDifficulty, type = state.gameType,
+                    timeSeconds = duration.inWholeSeconds, mistakes = state.mistakesCount,
+                    livesLeft = state.livesLeft, hintsUsed = state.hintsUsed,
+                    advancedHintsUsed = state.advancedHintsUsed, perfectGame = state.mistakesCount == 0,
+                    isDailyChallenge = false, isCustomPuzzle = state.gameDifficulty == GameDifficulty.Custom,
+                    completedAtMillis = timeGuard.nowMillis()
+                )
+            )
+        } else {
+            gameEvents.emit(
+                GameEvent.Abandoned(
+                    boardUid = navArgs.gameUid, difficulty = state.gameDifficulty, type = state.gameType,
+                    timeSeconds = duration.inWholeSeconds, reason = reason
+                )
+            )
+        }
+    }
+
+    private fun buildResult(): GameResult {
+        val currentTime = duration.toJavaDuration()
+        val previousBest = state.allRecords.minOfOrNull { it.time }
+        val newRecord = previousBest == null || currentTime < previousBest
+        val best = if (newRecord || previousBest == null) currentTime else previousBest
+        return GameResult(
+            timeText = duration.toFormattedString(),
+            difficulty = state.gameDifficulty,
+            type = state.gameType,
+            mistakes = state.mistakesCount,
+            livesLeft = state.livesLeft,
+            reward = rewardManager.calculate(state.gameDifficulty, state.livesLeft),
+            personalBestText = best.toKotlinDuration().toFormattedString(),
+            newRecord = newRecord
+        )
+    }
+
+    private fun showOutOfLives() {
+        pauseTimer()
+        cancelAdvancedHint()
+        _uiState.update {
+            it.copy(outOfLivesDialog = true, currCell = Cell(-1, -1), showMenu = false, giveUpDialog = false)
+        }
+        queueSave()
+    }
+
+    private fun recoverLifeWithSachets() {
+        if (!state.outOfLivesDialog || !livesManager.canRecover(state.lifeRecoveries)) return
+        viewModelScope.launch {
+            when (livesManager.recoverWithSachets()) {
+                is SpendResult.Success -> {
+                    _uiState.update {
+                        val recoveries = it.lifeRecoveries + 1
+                        it.copy(
+                            lifeRecoveries = recoveries,
+                            livesLeft = livesManager.livesLeft(it.mistakesCount, recoveries),
+                            outOfLivesDialog = false
+                        )
+                    }
+                    queueSave()
+                    startTimer()
+                }
+                is SpendResult.Insufficient -> produceSideEffect(GameUiSideEffect.NotEnoughSachets)
+                SpendResult.Invalid -> Unit
+            }
+        }
+    }
+
+    private fun requestNewGameAndLeave() {
+        if (state.gameDifficulty != GameDifficulty.Custom) {
+            gameEvents.requestNewGame(state.gameDifficulty, state.gameType)
+        }
+        leaveScreen(GameUiSideEffect.NavigateBack)
+    }
+
+    private fun restartAfterOutOfLives() {
+        if (state.outOfLivesDialog) resetGame()
+    }
+
+    private fun giveUpAfterOutOfLives() {
+        if (state.outOfLivesDialog) finishGame(giveUp = true, reason = AbandonReason.OUT_OF_LIVES)
     }
 
     private fun startTimer() {
         if (!screenResumed || !playRequested || state.isLoading || state.loadError || state.endGame ||
-            state.settings.firstGame || state.restartDialog || state.giveUpDialog || timerJob?.isActive == true) return
+            state.settings.firstGame || state.restartDialog || state.giveUpDialog || state.outOfLivesDialog ||
+            timerJob?.isActive == true) return
         _uiState.update { it.copy(gamePlaying = true) }
         timerJob = viewModelScope.launch {
             while (isActive) {
@@ -643,7 +766,8 @@ class GameViewModel @Inject constructor(
             canContinue = !snapshot.endGame,
             lastPlayed = now,
             startedAt = existing?.startedAt ?: now,
-            finishedAt = if (snapshot.endGame) existing?.finishedAt ?: now else null
+            finishedAt = if (snapshot.endGame) existing?.finishedAt ?: now else null,
+            lifeRecoveries = snapshot.lifeRecoveries
         )
         if (existing == null) savedGameRepository.insert(saved) else savedGameRepository.update(saved)
         if (request.recordCompletion) {
@@ -688,6 +812,7 @@ class GameViewModel @Inject constructor(
             clearNotesAtCell()
             setValueCell(if (state.currCell.value == target.value) 0 else target.value)
             rememberMove()
+            _uiState.update { it.copy(advancedHintsUsed = it.advancedHintsUsed + 1) }
         }
         cancelAdvancedHint()
     }

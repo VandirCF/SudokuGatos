@@ -39,7 +39,6 @@ fun SettingsGameplayScreen(
     var inputMethodDialog by rememberSaveable { mutableStateOf(false) }
 
     val inputMethod by viewModel.inputMethod.collectAsStateWithLifecycle(initialValue = PreferencesConstants.DEFAULT_INPUT_METHOD)
-    val mistakesLimit by viewModel.mistakesLimit.collectAsStateWithLifecycle(initialValue = PreferencesConstants.DEFAULT_MISTAKES_LIMIT)
     val hintDisabled by viewModel.disableHints.collectAsStateWithLifecycle(initialValue = PreferencesConstants.DEFAULT_HINTS_DISABLED)
     val timerEnabled by viewModel.timer.collectAsStateWithLifecycle(initialValue = PreferencesConstants.DEFAULT_SHOW_TIMER)
     val resetTimer by viewModel.canResetTimer.collectAsStateWithLifecycle(initialValue = PreferencesConstants.DEFAULT_GAME_RESET_TIMER)
@@ -66,16 +65,6 @@ fun SettingsGameplayScreen(
                     },
                     onClick = { inputMethodDialog = true },
                     painter = rememberVectorPainter(Icons.Outlined.EditNote)
-                )
-            }
-
-            item {
-                PreferenceRowSwitch(
-                    title = stringResource(R.string.pref_mistakes_limit),
-                    subtitle = stringResource(R.string.pref_mistakes_limit_summ),
-                    checked = mistakesLimit,
-                    onClick = { viewModel.updateMistakesLimit(!mistakesLimit) },
-                    painter = rememberVectorPainter(Icons.Outlined.Block)
                 )
             }
 
