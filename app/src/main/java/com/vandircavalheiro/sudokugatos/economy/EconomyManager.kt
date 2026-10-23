@@ -214,6 +214,9 @@ class EconomyManager @Inject constructor(
     /** Somente para o menu de debug. */
     suspend fun resetAll() = dao.clear()
 
+    /** Somente para o menu de debug: apaga lançamentos por prefixo de chave (devolve o que foi gasto). */
+    suspend fun deleteByKeyPrefix(prefix: String) = dao.deleteByKeyPrefix(prefix)
+
     private fun balanceOf(entries: List<EconomyEntry>): Int =
         entries.filter { it.isValid() }.sumOf { it.amount }.coerceAtLeast(0)
 }

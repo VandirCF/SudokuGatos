@@ -45,6 +45,7 @@ import javax.inject.Inject
 @HiltViewModel
 class DebugViewModel @Inject constructor(
     private val themeManager: ThemeManager,
+    private val themeStore: com.vandircavalheiro.sudokugatos.ui.theme.cats.ThemeStore,
     private val economy: EconomyManager,
     private val storage: StorageManager,
     val timeGuard: TimeGuard,
@@ -73,7 +74,10 @@ class DebugViewModel @Inject constructor(
     val log: StateFlow<String> = _log.asStateFlow()
 
     fun unlockAllThemes() = viewModelScope.launch { themeManager.unlockAll() }
-    fun resetThemes() = viewModelScope.launch { themeManager.resetUnlocks() }
+    fun resetThemes() = viewModelScope.launch {
+        themeStore.resetPurchases() // antes dos desbloqueios: senão o reconcile() religa os temas comprados
+        themeManager.resetUnlocks()
+    }
     fun toggleTheme(id: String, owned: Boolean) = viewModelScope.launch {
         if (owned) themeManager.removeUnlock(id) else themeManager.unlock(id)
     }

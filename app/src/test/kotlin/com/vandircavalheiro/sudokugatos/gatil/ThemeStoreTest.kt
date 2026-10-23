@@ -165,4 +165,18 @@ class ThemeStoreTest {
         assertEquals(0, storage.stickers().size)
         assertEquals(0, storage.albumRewards().size)
     }
+
+    @Test
+    fun debugResetKeepsThemesLockedAfterReconcile() = runBlocking {
+        economy.earn(Currency.SACHET, GameConfig.THEME_PRICE_GATEIRO_SACHETS, EconomySource.GAMEPLAY)
+        assertEquals(ThemePurchaseResult.Success, store.purchase(ThemeCatalog.WHITE))
+        assertTrue(ThemeCatalog.WHITE in owned())
+
+        store.resetPurchases()
+        themes.resetUnlocks()
+        store.reconcile() // é o que o app faz ao reabrir (troca de idioma recria a tela)
+
+        assertFalse(ThemeCatalog.WHITE in owned())
+        assertEquals(GameConfig.THEME_PRICE_GATEIRO_SACHETS, economy.balance(Currency.SACHET))
+    }
 }

@@ -28,4 +28,7 @@ interface EconomyDao {
 
     @Query("DELETE FROM economy_entry")
     suspend fun clear()
+
+    @Query("DELETE FROM economy_entry WHERE substr(idempotency_key, 1, length(:prefix)) = :prefix")
+    suspend fun deleteByKeyPrefix(prefix: String)
 }

@@ -70,5 +70,15 @@ class ThemeStore @Inject constructor(
         return collectable.count { it.id in owned } to collectable.size
     }
 
-    private fun purchaseKey(themeId: String) = "theme_purchase:$themeId"
+    /**
+     * Somente para o menu de debug: apaga o registro das compras de tema (e devolve os Sachês gastos). Sem isso,
+     * [reconcile] voltaria a liberar os temas já comprados na próxima abertura do app.
+     */
+    suspend fun resetPurchases() = economy.deleteByKeyPrefix(PURCHASE_PREFIX)
+
+    private fun purchaseKey(themeId: String) = "$PURCHASE_PREFIX$themeId"
+
+    private companion object {
+        const val PURCHASE_PREFIX = "theme_purchase:"
+    }
 }
