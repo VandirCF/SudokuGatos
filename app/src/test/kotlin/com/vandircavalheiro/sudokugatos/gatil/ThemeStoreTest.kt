@@ -107,9 +107,11 @@ class ThemeStoreTest {
     }
 
     @Test
-    fun collectionAndFreeThemesCannotBeBought() = runBlocking {
+    fun epicsCollectionAndFreeThemesCannotBeBought() = runBlocking {
         economy.earn(Currency.SACHET, 100_000, EconomySource.GAMEPLAY)
         economy.earn(Currency.GOLDEN, 100_000, EconomySource.GOLDEN_PURCHASE)
+        assertEquals(ThemePurchaseResult.NotPurchasable, store.purchase(ThemeCatalog.BENGAL))
+        assertEquals(ThemePurchaseResult.NotPurchasable, store.purchase(ThemeCatalog.NALA))
         assertEquals(ThemePurchaseResult.NotPurchasable, store.purchase(ThemeCatalog.PRETINHO))
         assertEquals(ThemePurchaseResult.NotPurchasable, store.purchase(ThemeCatalog.ORANGE))
         assertEquals(ThemePurchaseResult.NotPurchasable, store.purchase("tema_inexistente"))
@@ -162,18 +164,5 @@ class ThemeStoreTest {
         assertEquals(0, storage.pawHistory().size)
         assertEquals(0, storage.stickers().size)
         assertEquals(0, storage.albumRewards().size)
-    }
-
-    @Test
-    fun epicThemesCostMoreThanSpecialAndAreBoughtWithGoldenSachets() = runBlocking {
-        assertEquals(350, GameConfig.THEME_PRICE_ESPECIAL_GOLDEN)
-        assertEquals(500, GameConfig.THEME_PRICE_EPICO_GOLDEN)
-        economy.earn(Currency.SACHET, 100_000, EconomySource.GAMEPLAY)
-        economy.earn(Currency.GOLDEN, GameConfig.THEME_PRICE_EPICO_GOLDEN - 1, EconomySource.GOLDEN_PURCHASE)
-        assertEquals(ThemePurchaseResult.Insufficient(Currency.GOLDEN, 1), store.purchase(ThemeCatalog.NALA))
-        economy.earn(Currency.GOLDEN, 1, EconomySource.GOLDEN_PURCHASE)
-        assertEquals(ThemePurchaseResult.Success, store.purchase(ThemeCatalog.NALA))
-        assertEquals(ThemePurchaseResult.AlreadyOwned, store.purchase(ThemeCatalog.NALA))
-        assertEquals(0, economy.balance(Currency.GOLDEN))
     }
 }

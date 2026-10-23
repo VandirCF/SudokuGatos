@@ -74,14 +74,14 @@ object ThemeCatalog {
         ),
         ThemeDefinition(
             id = BENGAL, nameRes = R.string.theme_cat_bengal, descriptionRes = R.string.theme_cat_bengal_desc,
-            level = ThemeLevel.GATEIRO_EPICO, unlock = ThemeUnlock.PREMIUM, price = GameConfig.THEME_PRICE_EPICO_GOLDEN,
+            level = ThemeLevel.GATEIRO_EPICO, unlock = ThemeUnlock.PREMIUM, price = null,
             light = pal(0xFFF8E1, 0xFFFDF5, 0x8A5A00, 0xFFFFFF, 0xD4A017, 0x2B1D00, 0x6B5420, 0xD9C27A, 0x7A5200, 0x2B1D00, 0x8A5A00, 0x7C6830, 0xE6C14F),
             dark = pal(0x17110A, 0x241A0E, 0xE6B84A, 0x17110A, 0xC98A1B, 0xFFF1CC, 0xD9C27A, 0x7A6330, 0xE6B84A, 0xFFF1CC, 0xF0C75E, 0xB59B58, 0xC98A1B, 0xFF8A80),
             cat = CatLook(c(0xE0A63A), c(0x6B3F00), c(0xF5D9A0), c(0x7FD27A), CatPattern.ROSETTES, c(0x6B3F00))
         ),
         ThemeDefinition(
             id = NALA, nameRes = R.string.theme_cat_nala, descriptionRes = R.string.theme_cat_nala_desc,
-            level = ThemeLevel.GATEIRO_EPICO, unlock = ThemeUnlock.PREMIUM, price = GameConfig.THEME_PRICE_EPICO_GOLDEN,
+            level = ThemeLevel.GATEIRO_EPICO, unlock = ThemeUnlock.PREMIUM, price = null,
             light = pal(0xF7F2EC, 0xFFFFFF, 0x6B584A, 0xFFFFFF, 0x9DA84B, 0x2A211C, 0x5E5046, 0xD3C6B9, 0x6B584A, 0x2A211C, 0x56671A, 0x7B6D61, 0xD9DFA8),
             dark = pal(0x181410, 0x261F1A, 0xC9B8A8, 0x181410, 0xB5C25A, 0xF5EFE8, 0xCDBFB2, 0x6B5C50, 0xC9B8A8, 0xF5EFE8, 0xC5D26A, 0xA89A8C, 0x5C6325, 0xFF8A80),
             cat = CatLook(c(0xFAF7F4), c(0xB9AEA6), c(0xF4C2D0), c(0x9DA84B), CatPattern.TABBY_CAP, c(0x75675C))

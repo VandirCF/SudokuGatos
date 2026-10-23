@@ -379,9 +379,7 @@ class AccessManager(
                 val refunded = kind == PremiumState.REFUNDED
                 val before = themes.ownedIds.first()
                 if (refunded) {
-                    ThemeCatalog.all.filter { it.unlock == ThemeUnlock.PREMIUM }
-                        .filterNot { economy.hasEntry(com.vandircavalheiro.sudokugatos.ui.theme.cats.ThemeStore.purchaseKey(it.id)) }
-                        .forEach { themes.removeUnlock(it.id) }
+                    ThemeCatalog.all.filter { it.unlock == ThemeUnlock.PREMIUM }.forEach { themes.removeUnlock(it.id) }
                 } else {
                     themes.revokeProvisional()
                 }

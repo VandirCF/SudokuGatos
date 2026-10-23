@@ -108,7 +108,7 @@ Premissas: 3,5 partidas médias/dia, bônus de vidas médio +10%, Desafio Diári
 | Sachês Dourados médio (destaque) | 700 ✨ — R$ 12,99 | ~7% mais ✨ por real que o pequeno |
 | Sachês Dourados grande | 1.600 ✨ — R$ 27,99 | ~14% mais ✨ por real |
 | Tema Gateiro Especial | 350 ✨ (era 250) | Decisão do autor: acima do pacote pequeno |
-| Tema Gateiro Épico (Bengal e Nala) | 500 ✨, ou incluído no Premium | Decisão do autor; todos os 4 temas em ✨ somam 1.700, então o pacote grande (1.600) deixa faltar um pouco |
+| Tema Gateiro Épico (Bengal e Nala) | Só com o Premium (não se compra com ✨) | Decisão do autor |
 | Sem Anúncios (único) | R$ 14,99 | ~1,5 mês do Premium mensal; compra de impulso |
 | Premium mensal | R$ 9,90 | Referência |
 | Premium anual | R$ 69,90 (≈ R$ 5,83/mês) | ≈ 7 meses do mensal, ~41% de desconto; 7 dias grátis |

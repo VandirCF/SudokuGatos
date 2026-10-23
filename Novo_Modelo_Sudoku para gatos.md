@@ -211,7 +211,7 @@ Os temas representam **cores/raças de gatos**. Cada tema muda a experiência de
 | 5 | **Gato Frajola** | GATEIRO ESPECIAL | Somente Sachês Dourados | Preto e branco, alto contraste, "smoking" |
 | 6 | **Gato Tricolor (Cálico)** | GATEIRO ESPECIAL | Somente Sachês Dourados | Branco, laranja e preto; manchas, alegre |
 | 7 | **Gato Bengal** | GATEIRO ÉPICO 👑 | Premium | Dourado rajado, luxuoso, animações sutis |
-| 8 | **Nala** | GATEIRO ÉPICO 👑 | Premium ou 500 ✨ | Branquinha de boné tigrado, olhos verde-oliva (inspirada na gatinha do autor) |
+| 8 | **Nala** | GATEIRO ÉPICO 👑 | Premium | Branquinha de boné tigrado, olhos verde-oliva (inspirada na gatinha do autor) |
 | 9 | **Pretinho** 🖤 | GATEIRO LENDÁRIO | Possuir os temas 1 a 8 | Preto profundo, olhos âmbar/verdes brilhantes, efeitos exclusivos |
 
 ### Regras do Pretinho (Lendário)
