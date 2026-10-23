@@ -3,6 +3,7 @@ package com.vandircavalheiro.sudokugatos.ui.components
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
@@ -11,10 +12,10 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -29,9 +30,11 @@ import com.vandircavalheiro.sudokugatos.ui.util.LanguageManager
 import com.vandircavalheiro.sudokugatos.ui.util.findActivity
 
 /**
- * Seletor de idioma por bandeiras (ícones vetoriais, não emojis). A bandeira ativa fica com opacidade
- * total e anel na cor do tema; as demais ficam a ~50%. Cada alvo de toque tem 48dp.
+ * Seletor de idioma por bandeiras (ícones vetoriais, não emojis). Todas mantêm as cores reais; a
+ * bandeira ativa fica 20% maior e com anel na cor do tema. Cada alvo de toque tem 48dp.
  */
+private const val SELECTED_SCALE = 1.2f
+
 @Composable
 fun LanguageFlagsRow(modifier: Modifier = Modifier) {
     val activity = LocalContext.current.findActivity()
@@ -58,12 +61,12 @@ fun LanguageFlagsRow(modifier: Modifier = Modifier) {
                     .semantics { contentDescription = name },
                 contentAlignment = Alignment.Center
             ) {
+                val scale by animateFloatAsState(if (selected) SELECTED_SCALE else 1f, label = "flag_scale")
                 Image(
                     painter = painterResource(language.flagRes),
                     contentDescription = null,
                     modifier = Modifier
-                        .size(width = 30.dp, height = 20.dp)
-                        .alpha(if (selected) 1f else 0.5f)
+                        .size(width = 30.dp * scale, height = 20.dp * scale)
                         .clip(flagShape)
                         .border(
                             width = if (selected) 2.dp else 0.dp,
