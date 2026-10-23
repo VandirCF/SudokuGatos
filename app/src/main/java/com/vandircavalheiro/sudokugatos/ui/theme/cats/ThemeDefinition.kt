@@ -20,7 +20,7 @@ enum class ThemeLevel(@StringRes val labelRes: Int) {
 
 enum class ThemeUnlock { FREE, SACHETS, GOLDEN_SACHETS, PREMIUM, COLLECTION }
 
-enum class CatPattern { NONE, STRIPES, POINTS, TUXEDO, CALICO, ROSETTES, GLOW }
+enum class CatPattern { NONE, STRIPES, POINTS, TUXEDO, CALICO, ROSETTES, GLOW, TABBY_CAP }
 
 /** Aparência do gato desenhado em Compose (menu, vitória, loja). Os pontos de cor vêm do tema. */
 data class CatLook(

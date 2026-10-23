@@ -47,8 +47,8 @@ fun SparkleRain(colors: List<Color>, modifier: Modifier = Modifier, count: Int =
 }
 
 /**
- * Efeito de vitória exclusivo: chuva de faíscas na cor do tema (dourado no Bengal, prata-azulado no
- * Azul Russo, âmbar no Pretinho). Apenas decorativo e sem interação.
+ * Efeito de vitória exclusivo: chuva de faíscas na cor do tema (dourado no Bengal, verde-oliva na
+ * Nala, âmbar no Pretinho). Apenas decorativo e sem interação.
  */
 @Composable
 fun ThemeVictoryEffect(theme: ThemeDefinition, modifier: Modifier = Modifier) {

@@ -25,12 +25,13 @@ private val NoseColor = Color(0xFFE58FA0)
 
 /**
  * Gato desenhado em Compose; placeholder de boa qualidade até a arte final. Com [animated], os temas
- * épicos e o Pretinho ganham brilho pulsante nos olhos e faíscas (Bengal dourado, Azul Russo
- * cintilante, Pretinho com olhos âmbar); os demais ficam estáticos.
+ * épicos e o Pretinho ganham brilho pulsante nos olhos e faíscas (Bengal dourado, Nala com
+ * olhos verde-oliva, Pretinho com olhos âmbar); os demais ficam estáticos.
  */
 @Composable
 fun CatIllustration(look: CatLook, modifier: Modifier = Modifier, animated: Boolean = false) {
-    val special = animated && (look.pattern == CatPattern.ROSETTES || look.pattern == CatPattern.GLOW)
+    val special = animated && (look.pattern == CatPattern.ROSETTES || look.pattern == CatPattern.GLOW ||
+            look.pattern == CatPattern.TABBY_CAP)
     val phase = if (special) {
         val transition = rememberInfiniteTransition(label = "cat_phase")
         transition.animateFloat(
@@ -84,7 +85,7 @@ private fun DrawScope.drawCat(look: CatLook, k: Float, phase: Float = -1f) {
 
     // orelhas
     for (sx in listOf(-1f, 1f)) {
-        val earColor = if (look.pattern == CatPattern.POINTS) look.patternColor else look.fur
+        val earColor = if (look.pattern == CatPattern.POINTS || look.pattern == CatPattern.TABBY_CAP) look.patternColor else look.fur
         drawPath(
             tri(o(cx + sx * 22 * s, cy - 6 * s), o(cx + sx * 20 * s, cy - 32 * s), o(cx + sx * 5 * s, cy - 17 * s)),
             earColor
@@ -117,6 +118,18 @@ private fun DrawScope.drawCat(look: CatLook, k: Float, phase: Float = -1f) {
             oval(cx + 13 * s, cy - 6 * s, 9 * s, 8 * s, Ink)
             oval(cx, cy + 9 * s, 12 * s, 7 * s, look.fur)
         }
+        CatPattern.TABBY_CAP -> {
+            // Nala: boné de tigrada marrom-acinzentado, manchas ao lado dos olhos, risca e focinho brancos
+            oval(cx, cy - 9 * s, 21 * s, 11.5f * s, look.patternColor)
+            for (sx in listOf(-1f, 1f)) {
+                oval(cx + sx * 18 * s, cy + 0.5f * s, 5.5f * s, 6f * s, look.patternColor)
+                for (dx in listOf(9f, 14f)) {
+                    drawLine(Ink.copy(alpha = 0.5f), o(cx + sx * dx * s, cy - 19 * s), o(cx + sx * (dx - 1f) * s, cy - 12 * s), 1.5f * s * k, StrokeCap.Round)
+                }
+            }
+            oval(cx, cy - 7 * s, 4.2f * s, 12f * s, look.fur)
+            oval(cx, cy + 8 * s, 12f * s, 9f * s, look.fur)
+        }
         CatPattern.ROSETTES -> {
             val spots = listOf(-14f to -6f, 14f to -6f, -9f to 8f, 9f to 8f, -4f to -13f, 4f to -13f)
             for ((dx, dy) in spots) {
@@ -130,7 +143,7 @@ private fun DrawScope.drawCat(look: CatLook, k: Float, phase: Float = -1f) {
     for (sx in listOf(-1f, 1f)) {
         val ex = cx + sx * 10 * s
         val ey = cy - 1 * s
-        if (look.pattern == CatPattern.GLOW) {
+        if (look.pattern == CatPattern.GLOW || look.pattern == CatPattern.TABBY_CAP) {
             val pulse = if (phase >= 0f) 1f + 0.35f * sin(phase * 2f * PI.toFloat()) else 1f
             drawCircle(
                 Brush.radialGradient(

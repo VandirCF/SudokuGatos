@@ -21,8 +21,8 @@ sealed interface ThemePurchaseResult {
 }
 
 /**
- * Compra de temas no Gatil: Gateiro só com Sachês, Gateiro Especial só com Sachês Dourados; os
- * demais não são vendáveis. O gasto usa uma chave por tema, então repetir a compra (ou o app fechar
+ * Compra de temas no Gatil: Gateiro só com Sachês; Gateiro Especial e Épicos só com Sachês Dourados
+ * (os Épicos também vêm com o Premium); os demais não são vendáveis. O gasto usa uma chave por tema, então repetir a compra (ou o app fechar
  * entre cobrar e liberar) nunca cobra duas vezes: [reconcile] libera o tema já pago.
  */
 @Singleton
@@ -34,6 +34,7 @@ class ThemeStore @Inject constructor(
     fun currencyFor(theme: ThemeDefinition): Currency? = when (theme.unlock) {
         ThemeUnlock.SACHETS -> Currency.SACHET
         ThemeUnlock.GOLDEN_SACHETS -> Currency.GOLDEN
+        ThemeUnlock.PREMIUM -> if (theme.price != null) Currency.GOLDEN else null
         else -> null
     }
 
@@ -70,5 +71,8 @@ class ThemeStore @Inject constructor(
         return collectable.count { it.id in owned } to collectable.size
     }
 
-    private fun purchaseKey(themeId: String) = "theme_purchase:$themeId"
+    companion object {
+        /** Chave do gasto de um tema; o AccessManager a usa para nunca retirar um épico que foi comprado. */
+        fun purchaseKey(themeId: String) = "theme_purchase:$themeId"
+    }
 }

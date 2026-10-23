@@ -384,7 +384,7 @@ private fun AlbumShortcut(onClick: () -> Unit) {
 @Composable
 private fun priceText(theme: ThemeDefinition): String = when (theme.unlock) {
     ThemeUnlock.SACHETS -> stringResource(R.string.themes_price_sachets, theme.price ?: 0)
-    ThemeUnlock.GOLDEN_SACHETS -> stringResource(R.string.themes_price_golden, theme.price ?: 0)
+    ThemeUnlock.GOLDEN_SACHETS, ThemeUnlock.PREMIUM -> stringResource(R.string.themes_price_golden, theme.price ?: 0)
     else -> ""
 }
 
@@ -399,7 +399,7 @@ private fun stateText(
     selected -> stringResource(R.string.themes_in_use)
     onTrial -> stringResource(R.string.premium_trial_badge_short)
     owned -> stringResource(R.string.themes_unlocked)
-    theme.unlock == ThemeUnlock.PREMIUM -> stringResource(R.string.premium_exclusive)
+    theme.unlock == ThemeUnlock.PREMIUM && theme.price == null -> stringResource(R.string.premium_exclusive)
     theme.unlock == ThemeUnlock.COLLECTION ->
         stringResource(R.string.themes_adopted_progress, adoptedProgress.first, adoptedProgress.second)
     else -> priceText(theme)
@@ -566,6 +566,11 @@ private fun ThemeDetailDialog(
                         Text(stringResource(R.string.theme_action_buy_golden, theme.price ?: 0))
                     }
                     theme.unlock == ThemeUnlock.PREMIUM -> {
+                        if (theme.price != null) {
+                            Button(onClick = onBuy, modifier = Modifier.fillMaxWidth()) {
+                                Text(stringResource(R.string.theme_action_buy_golden, theme.price))
+                            }
+                        }
                         Text(
                             text = stringResource(R.string.theme_premium_info),
                             textAlign = TextAlign.Center,

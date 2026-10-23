@@ -54,7 +54,7 @@ class AccessManagerTest {
     private lateinit var storage: StorageManager
     private lateinit var clock: FakeTimeSource
 
-    private val epics = listOf(ThemeCatalog.BENGAL, ThemeCatalog.RUSSIAN_BLUE)
+    private val epics = listOf(ThemeCatalog.BENGAL, ThemeCatalog.NALA)
 
     @Before
     fun setUp() {
