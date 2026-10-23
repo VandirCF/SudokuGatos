@@ -29,7 +29,7 @@ object GameConfig {
 
     // Temas — preços PROVISÓRIOS (decisão de mercado pendente)
     const val THEME_PRICE_GATEIRO_SACHETS = 850
-    const val THEME_PRICE_ESPECIAL_GOLDEN = 350
+    const val THEME_PRICE_ESPECIAL_GOLDEN = 850
     const val DEFAULT_THEME_ID = "gato_laranja"
     const val LEGENDARY_REQUIRED_THEMES = 8 // Pretinho: possuir os temas 1 a 8
 
