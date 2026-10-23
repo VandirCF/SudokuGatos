@@ -107,7 +107,8 @@ Premissas: 3,5 partidas médias/dia, bônus de vidas médio +10%, Desafio Diári
 | Sachês Dourados pequeno | 250 ✨ — R$ 4,99 | Preço de entrada; ≈ 1 tema Especial |
 | Sachês Dourados médio (destaque) | 700 ✨ — R$ 12,99 | ~7% mais ✨ por real que o pequeno |
 | Sachês Dourados grande | 1.600 ✨ — R$ 27,99 | ~14% mais ✨ por real |
-| Tema Gateiro Especial | 250 ✨ | Equivale ao pacote pequeno |
+| Tema Gateiro Especial | 350 ✨ (era 250) | Decisão do autor: acima do pacote pequeno |
+| Tema Gateiro Épico (Bengal e Nala) | 500 ✨, ou incluído no Premium | Decisão do autor; todos os 4 temas em ✨ somam 1.700, então o pacote grande (1.600) deixa faltar um pouco |
 | Sem Anúncios (único) | R$ 14,99 | ~1,5 mês do Premium mensal; compra de impulso |
 | Premium mensal | R$ 9,90 | Referência |
 | Premium anual | R$ 69,90 (≈ R$ 5,83/mês) | ≈ 7 meses do mensal, ~41% de desconto; 7 dias grátis |
@@ -237,7 +238,7 @@ Estimativa (a validar): Fase 1 ≈ 1–2 sem · Fase 2 ≈ 1–2 sem · Fase 3 �
 - **Tela de planos** (`ui/premium/PlansScreen`): anual pré-selecionado, "Melhor opção", preço por mês, selo de 7 dias grátis (só anual e só para quem nunca assinou), data da 1ª cobrança após o teste, renovação automática, link para gerenciar/cancelar, Restaurar compras, botão de fechar sempre visível, sem contagem regressiva falsa, texto de transparência B7.1, informação e desconto para quem tem Sem Anúncios, e Sem Anúncios como compra única. **Não cita figurinhas como benefício.** Acessos: menu Mais, Gatil (cartão e botão "Ver planos" nos épicos).
 - **Mensagens B7.2 a B7.5** (uma única vez, botão principal "Entendi", convite secundário): durante o teste (texto na tela do Premium e no detalhe do tema), fim do teste sem assinatura, reembolso (lista só o que voltou) e expiração (sem citar anúncios para quem tem Sem Anúncios). Selo "No teste grátis" nos épicos e coroa 👑 na Home.
 - **Comparativo no fim da partida** (sem Premium, 1 a cada 3 partidas, `PREMIUM_COMPARISON_FREQUENCY`): "No Premium você receberia X 🐟 nesta partida (+25%) e ..." (variante com Sem Anúncios cita os gatos épicos). +25% só com Premium ativo; Sem Anúncios não dá +25% nem épicos.
-- **Épicos e Pretinho:** gato animado (brilho dos olhos e faíscas no Bengal, Azul Russo e Pretinho) no detalhe, na tela de resultado e na cerimônia; efeito de vitória exclusivo (chuva de faíscas na cor do tema); Pretinho com patinhas de vida âmbar brilhantes e olhos espiando sobre a moldura do tabuleiro. **Cerimônia de revelação** do Pretinho com a conquista "Mestre do Gatil" (aviso extra quando depende de gatos provisórios).
+- **Épicos e Pretinho:** gato animado (brilho dos olhos e faíscas no Bengal, Nala e Pretinho) no detalhe, na tela de resultado e na cerimônia; efeito de vitória exclusivo (chuva de faíscas na cor do tema); Pretinho com patinhas de vida âmbar brilhantes e olhos espiando sobre a moldura do tabuleiro. **Cerimônia de revelação** do Pretinho com a conquista "Mestre do Gatil" (aviso extra quando depende de gatos provisórios).
 - **Debug:** seção "Premium e Sem Anúncios (simulado)" com todos os cenários, mais o deslocamento de data que já existia ("+30 dias") para promover ganhos.
 - Textos em pt-BR, es e en (`strings_premium.xml`, termos do glossário).
 

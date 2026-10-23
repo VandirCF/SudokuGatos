@@ -119,7 +119,7 @@ private fun DrawScope.drawCat(look: CatLook, k: Float, phase: Float = -1f) {
             oval(cx, cy + 9 * s, 12 * s, 7 * s, look.fur)
         }
         CatPattern.TABBY_CAP -> {
-            // Nala: boné de tigrada marrom-acinzentado, manchas ao lado dos olhos, risca e focinho brancos
+            // Nala: boné de tigrada marrom-acinzentado, manchas ao lado dos olhos, triângulo e focinho brancos
             oval(cx, cy - 9 * s, 21 * s, 11.5f * s, look.patternColor)
             for (sx in listOf(-1f, 1f)) {
                 oval(cx + sx * 18 * s, cy + 0.5f * s, 5.5f * s, 6f * s, look.patternColor)
@@ -127,7 +127,7 @@ private fun DrawScope.drawCat(look: CatLook, k: Float, phase: Float = -1f) {
                     drawLine(Ink.copy(alpha = 0.5f), o(cx + sx * dx * s, cy - 19 * s), o(cx + sx * (dx - 1f) * s, cy - 12 * s), 1.5f * s * k, StrokeCap.Round)
                 }
             }
-            oval(cx, cy - 7 * s, 4.2f * s, 12f * s, look.fur)
+            drawPath(tri(o(cx, cy - 11 * s), o(cx - 7 * s, cy + 3 * s), o(cx + 7 * s, cy + 3 * s)), look.fur)
             oval(cx, cy + 8 * s, 12f * s, 9f * s, look.fur)
         }
         CatPattern.ROSETTES -> {
