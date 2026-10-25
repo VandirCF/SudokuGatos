@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Idioma, atalho de temas, tela Temas e Sobre -->
+    <string name="language_selector_description">Idioma</string>
+    <string name="theme_shortcut_label">Tema</string>
+    <string name="theme_shortcut_description">Elegir tema</string>
+    <string name="themes_title">Temas</string>
+    <string name="themes_in_use">En uso</string>
+    <string name="themes_unlocked">Desbloqueado</string>
+    <string name="themes_price_sachets">%1$d Sobres</string>
+    <string name="themes_price_golden">%1$d Sobres Dorados</string>
+    <string name="themes_premium">Premium</string>
+    <string name="themes_collection">Completa la colección</string>
+    <string name="themes_locked_hint">Disponible pronto en la Gatería</string>
+    <string name="import_sudoku_label">Importar sudoku</string>
+    <string name="about_based_on">Basado en LibreSudoku (GPL-3.0)</string>
+    <string name="about_original_project">Proyecto original, por kaajjo</string>
+</resources>
