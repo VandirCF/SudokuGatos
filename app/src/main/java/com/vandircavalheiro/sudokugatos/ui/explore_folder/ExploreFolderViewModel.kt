@@ -1,0 +1,142 @@
+package com.vandircavalheiro.sudokugatos.ui.explore_folder
+
+import android.util.Log
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.vandircavalheiro.sudokugatos.core.qqwing.GameDifficulty
+import com.vandircavalheiro.sudokugatos.core.qqwing.GameType
+import com.vandircavalheiro.sudokugatos.core.qqwing.QQWingController
+import com.vandircavalheiro.sudokugatos.ui.components.generation.GenerationSession
+import com.vandircavalheiro.sudokugatos.core.utils.SudokuParser
+import com.vandircavalheiro.sudokugatos.data.database.model.SudokuBoard
+import com.vandircavalheiro.sudokugatos.domain.usecase.UpdateManyBoardsUseCase
+import com.vandircavalheiro.sudokugatos.domain.usecase.board.DeleteBoardUseCase
+import com.vandircavalheiro.sudokugatos.domain.usecase.board.DeleteBoardsUseCase
+import com.vandircavalheiro.sudokugatos.domain.usecase.board.GetBoardsInFolderWithSavedUseCase
+import com.vandircavalheiro.sudokugatos.domain.usecase.board.InsertBoardUseCase
+import com.vandircavalheiro.sudokugatos.domain.usecase.board.UpdateBoardUseCase
+import com.vandircavalheiro.sudokugatos.domain.usecase.folder.GetFolderUseCase
+import com.vandircavalheiro.sudokugatos.domain.usecase.folder.GetFoldersUseCase
+import com.vandircavalheiro.sudokugatos.navArgs
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import javax.inject.Inject
+
+@HiltViewModel
+class ExploreFolderViewModel @Inject constructor(
+    getFolderUseCase: GetFolderUseCase,
+    getBoardsInFolderWithSavedUseCase: GetBoardsInFolderWithSavedUseCase,
+    private val updateBoardUseCase: UpdateBoardUseCase,
+    private val updateManyBoardsUseCase: UpdateManyBoardsUseCase,
+    private val deleteBoardUseCase: DeleteBoardUseCase,
+    private val deleteBoardsUseCase: DeleteBoardsUseCase,
+    private val insertBoardUseCase: InsertBoardUseCase,
+    getFoldersUseCase: GetFoldersUseCase,
+    savedStateHandle: SavedStateHandle
+) : ViewModel() {
+    private val folderUid = savedStateHandle.navArgs<ExploreFolderScreenNavArgs>().folderUid
+
+    val folder = getFolderUseCase(folderUid)
+    val games = getBoardsInFolderWithSavedUseCase(folderUid)
+
+    var gameUidToPlay: Long? by mutableStateOf(null)
+    var isPlayedBefore by mutableStateOf(false)
+    var readyToPlay by mutableStateOf(false)
+
+    var inSelectionMode by mutableStateOf(false)
+    var selectedBoardsList by mutableStateOf(emptyList<SudokuBoard>())
+
+    val folders = getFoldersUseCase()
+
+    val generation = GenerationSession(viewModelScope, onError = { exception ->
+        Log.e(TAG, "Unable to generate or save Sudoku puzzles for a folder", exception)
+    })
+
+    fun prepareSudokuToPlay(board: SudokuBoard) {
+        gameUidToPlay = board.uid
+        if (board.solvedBoard == "") {
+            viewModelScope.launch {
+                val qqWingController = QQWingController()
+                val sudokuParser = SudokuParser()
+                val boardToSolve = board.initialBoard.map { it.digitToInt(13) }.toIntArray()
+
+                val solved = qqWingController.solve(boardToSolve, board.type)
+
+                if (qqWingController.solutionCount == 1) {
+                    updateBoardUseCase(
+                        board.copy(solvedBoard = sudokuParser.boardToString(solved))
+                    )
+                    readyToPlay = true
+                }
+            }
+        } else {
+            isPlayedBefore = true
+            readyToPlay = true
+        }
+    }
+
+    fun addToSelection(board: SudokuBoard) {
+        var currentSelected = selectedBoardsList
+        currentSelected = if (!currentSelected.contains(board)) {
+            currentSelected + board
+        } else {
+            currentSelected - board
+        }
+        selectedBoardsList = currentSelected
+    }
+
+    fun addAllToSelection(boards: List<SudokuBoard>) {
+        selectedBoardsList = boards
+    }
+
+    fun deleteSelected() {
+        viewModelScope.launch(Dispatchers.IO) {
+            deleteBoardsUseCase(selectedBoardsList)
+            selectedBoardsList = emptyList()
+            inSelectionMode = false
+        }
+    }
+
+    fun deleteGame(board: SudokuBoard) {
+        viewModelScope.launch {
+            deleteBoardUseCase(board)
+        }
+    }
+
+    fun moveBoards(folderUid: Long) {
+        viewModelScope.launch {
+            updateManyBoardsUseCase(
+                selectedBoardsList.map { it.copy(folderId = folderUid) }
+            )
+            selectedBoardsList = emptyList()
+        }
+    }
+
+    fun generateSudoku(type: GameType, difficulty: GameDifficulty, numberToGenerate: Int) {
+        generation.start(type, difficulty, numberToGenerate) { result ->
+            val parser = SudokuParser()
+            Log.d("BOARD", parser.boardToString(result.puzzle))
+            val board = SudokuBoard(
+                uid = 0L,
+                type = type,
+                difficulty = result.difficulty,
+                initialBoard = parser.boardToString(result.puzzle),
+                solvedBoard = parser.boardToString(result.solution),
+                killerCages = result.killerCages?.let(parser::killerSudokuCagesToString),
+                folderId = folderUid,
+                ratingMetadata = result.ratingMetadata
+            )
+            withContext(Dispatchers.IO) { insertBoardUseCase(board) }
+        }
+    }
+
+    private companion object {
+        const val TAG = "ExploreFolderVM"
+    }
+}

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Anúncios recompensados, dicas e privacidade -->
+    <string name="ad_watch_recover_life">Ver anuncio: recuperar 1 vida</string>
+    <string name="ad_watch_double">Ver anuncio y recibir %1$d más</string>
+    <string name="ad_watch_free_hint">Ver anuncio: conseguir 1 sugerencia</string>
+    <string name="ad_doubled">¡Duplicado!</string>
+    <string name="ad_unavailable">No hay ningún anuncio disponible ahora. Inténtalo de nuevo en un momento.</string>
+    <string name="ad_limit_reached">Has llegado al límite diario de anuncios. ¡Vuelve mañana!</string>
+    <string name="ad_not_completed">Mira el anuncio completo para conseguir la recompensa.</string>
+    <string name="hint_dialog_title">Se acabaron las sugerencias</string>
+    <string name="hint_dialog_text">Usa Sobres o mira un anuncio corto para conseguir una sugerencia.</string>
+    <string name="hint_buy_sachets">Comprar 1 sugerencia (%1$d Sobres)</string>
+    <string name="hint_dialog_cancel">Ahora no</string>
+    <string name="hints_count_description">Sugerencias: %1$d</string>
+    <string name="privacy_options_title">Privacidad y anuncios</string>
+    <string name="privacy_options_summary">Revisa tus opciones de privacidad de los anuncios</string>
+</resources>

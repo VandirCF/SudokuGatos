@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Temas de gato -->
+    <string name="theme_level_free">Grátis</string>
+    <string name="theme_level_gateiro">Gateiro</string>
+    <string name="theme_level_especial">Especial</string>
+    <string name="theme_level_epico">Épico</string>
+    <string name="theme_level_lendario">Lendário</string>
+    <string name="theme_cat_orange">Gato Laranja</string>
+    <string name="theme_cat_orange_desc">Acolhedor como uma tarde de sol.</string>
+    <string name="theme_cat_gray">Gato Cinza</string>
+    <string name="theme_cat_gray_desc">Calmo e minimalista.</string>
+    <string name="theme_cat_white">Gato Branco</string>
+    <string name="theme_cat_white_desc">Branco pérola de olhos azuis.</string>
+    <string name="theme_cat_siamese">Gato Siamês</string>
+    <string name="theme_cat_siamese_desc">Creme e chocolate com detalhes azuis.</string>
+    <string name="theme_cat_tuxedo">Gato Frajola</string>
+    <string name="theme_cat_tuxedo_desc">Preto e branco, alto contraste.</string>
+    <string name="theme_cat_calico">Gato Tricolor</string>
+    <string name="theme_cat_calico_desc">Manchas alegres de branco, laranja e preto.</string>
+    <string name="theme_cat_bengal">Gato Bengal</string>
+    <string name="theme_cat_bengal_desc">Dourado rajado e luxuoso.</string>
+    <string name="theme_cat_nala">Nala</string>
+    <string name="theme_cat_nala_desc">Branquinha de boné tigrado e olhos verde-oliva.</string>
+    <string name="theme_cat_pretinho">Pretinho</string>
+    <string name="theme_cat_pretinho_desc">O lendário gato preto do Gatil.</string>
+    <!-- Figurinhas mensais (Coleção 1) -->
+    <string name="sticker_2026_11_name">Nova Casa</string>
+    <string name="sticker_2026_11_desc">Gatinho espiando de dentro de uma caixa de papelão.</string>
+    <string name="sticker_2026_12_name">Presente de Natal</string>
+    <string name="sticker_2026_12_desc">Gato de gorro natalino dentro de uma caixa de presente.</string>
+    <string name="sticker_2027_01_name">Férias na Praia</string>
+    <string name="sticker_2027_01_desc">Gato de óculos escuros numa toalha de praia.</string>
+    <string name="sticker_2027_02_name">Folia Felina</string>
+    <string name="sticker_2027_02_desc">Gato de máscara de carnaval brincando com serpentina.</string>
+    <string name="sticker_2027_03_name">Gato-Coelho</string>
+    <string name="sticker_2027_03_desc">Gato com orelhinhas de coelho abraçando um ovo de Páscoa.</string>
+    <string name="sticker_2027_04_name">Ops, Caiu!</string>
+    <string name="sticker_2027_04_desc">Gato travesso empurrando um copo da mesa.</string>
+    <string name="sticker_2027_05_name">Mamãe Gata</string>
+    <string name="sticker_2027_05_desc">Gata com filhotes aconchegados numa caminha de lã.</string>
+    <string name="sticker_2027_06_name">Arraiá do Gatil</string>
+    <string name="sticker_2027_06_desc">Gato de chapéu de palha ao lado de uma fogueira de brinquedo.</string>
+    <string name="sticker_2027_07_name">Inverno Quentinho</string>
+    <string name="sticker_2027_07_desc">Gato enrolado em cobertor ao lado de uma xícara.</string>
+    <string name="sticker_2027_08_name">Dia do Gato</string>
+    <string name="sticker_2027_08_desc">Gato pulando atrás da varinha de pena, com bolo de aniversário.</string>
+    <string name="sticker_2027_09_name">Home Office</string>
+    <string name="sticker_2027_09_desc">Gato deitado no teclado do notebook, com flores na janela.</string>
+    <string name="sticker_2027_10_name">Noite do Pretinho</string>
+    <string name="sticker_2027_10_desc">Gato preto com abóbora e uma bolinha de lã.</string>
+</resources>

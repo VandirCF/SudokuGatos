@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__ccd_turn__update_plan",
+      "mcp__ccd_turn__wrap_up",
+      "mcp__context7__query-docs",
+      "Bash(adb *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git checkout -b fase-*)",
+      "Bash(git push -u origin fase-*)",
+      "Bash(git push origin fase-*)",
+      "Bash(python *)",
+      "PowerShell(*gradlew.bat*)"
+    ]
+  }
+}
