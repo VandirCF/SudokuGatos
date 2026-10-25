@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="starter_card_title">Oferta de bienvenida 🎁</string>
+    <string name="starter_card_text">Sin anuncios, Sobres y un gato nuevo, en un pago único.</string>
+    <string name="starter_title">Paquete de bienvenida</string>
+    <string name="starter_intro">Un pago único para empezar con todo:</string>
+    <string name="starter_item_noads">Sin anuncios para siempre</string>
+    <string name="starter_item_sachets">%1$d Sobres</string>
+    <string name="starter_item_golden">%1$d Sobres Dorados</string>
+    <string name="starter_item_theme">Gato nuevo: %1$s</string>
+    <string name="starter_price">%1$s (pago único)</string>
+    <string name="starter_buy">Quiero el paquete</string>
+    <string name="starter_later">Ahora no</string>
+    <string name="starter_note">Sin suscripción ni renovación. Las patitas y los cromos se siguen consiguiendo jugando, iguales para todos.</string>
+    <string name="starter_msg_active">¡Paquete de bienvenida activado! Gracias por apoyar 🐾</string>
+    <string name="settings_analytics_title">Estadísticas anónimas</string>
+    <string name="settings_analytics_text">Ayuda a mejorar el juego. No envía datos personales.</string>
+</resources>

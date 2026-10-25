@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Anúncios recompensados, dicas e privacidade -->
+    <string name="ad_watch_recover_life">Watch an ad: recover 1 life</string>
+    <string name="ad_watch_double">Watch an ad and receive %1$d more</string>
+    <string name="ad_watch_free_hint">Watch an ad: get 1 hint</string>
+    <string name="ad_doubled">Doubled!</string>
+    <string name="ad_unavailable">No ad available right now. Try again in a moment.</string>
+    <string name="ad_limit_reached">Daily ad limit reached. Come back tomorrow!</string>
+    <string name="ad_not_completed">Watch the whole ad to get the reward.</string>
+    <string name="hint_dialog_title">Out of hints</string>
+    <string name="hint_dialog_text">Use Pouches or watch a short ad to get a hint.</string>
+    <string name="hint_buy_sachets">Buy 1 hint (%1$d Pouches)</string>
+    <string name="hint_dialog_cancel">Not now</string>
+    <string name="hints_count_description">Hints: %1$d</string>
+    <string name="privacy_options_title">Privacy and ads</string>
+    <string name="privacy_options_summary">Review your ad privacy choices</string>
+</resources>

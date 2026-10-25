@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Nomes dos idiomas no próprio idioma: não são traduzidos -->
+    <string name="language_pt_br" translatable="false">Português (Brasil)</string>
+    <string name="language_es" translatable="false">Español</string>
+    <string name="language_en" translatable="false">English</string>
+</resources>
