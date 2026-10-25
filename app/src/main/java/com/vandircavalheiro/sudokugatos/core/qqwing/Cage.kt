@@ -1,0 +1,13 @@
+package com.vandircavalheiro.sudokugatos.core.qqwing
+
+import com.vandircavalheiro.sudokugatos.core.Cell
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class Cage(
+    val id: Int = 0,
+    val sum: Int = 0,
+    val cells: List<Cell> = emptyList()
+) {
+    fun size() = cells.size
+}

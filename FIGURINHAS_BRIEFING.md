@@ -43,4 +43,4 @@ Dados em `stickers/StickerCatalog.kt`. Coleções futuras podem usar outros nome
 
 - [x] Dados e nomes cadastrados (12)
 - [x] 24 placeholders vetoriais (normal ≠ brilhante)
-- [ ] Arte final (decisão de ilustrador/ferramenta pendente; placeholders por enquanto)
+- [x] Arte final v1: 24 ilustrações vetoriais originais (cena + moldura; brilhante = holográfico, moldura dourada e faíscas), geradas por `tools/gerar_figurinhas.py`. Substituíveis por arte de um ilustrador mantendo os mesmos nomes de arquivo.
