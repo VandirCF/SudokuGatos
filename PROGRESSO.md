@@ -1,21 +1,21 @@
 # PROGRESSO — Sudoku Gatos
 
 Fonte da verdade: `Novo_Modelo_Sudoku para gatos.md` (plano mestre v3).
-Última atualização: 2026-10-22.
+Última atualização: 2026-10-23 (plano concluído; preparação para publicação em `CHECKLIST_PUBLICACAO.md`).
 
 ## Checklist de fases
 
 - [x] **Fase 0 — Diagnóstico** (aprovada em 22/10/2026)
-- [x] **Fase 1 — Sistema de temas e migração do "Robôs"** (+ dados das 12 figurinhas, `TimeGuard`) — concluída, aguardando aprovação (ver "Relatório da Fase 1")
-- [x] **Fase 2 — Núcleo: vidas, Sachês, fim de partida** — concluída, aguardando aprovação (ver "Relatório da Fase 2")
-- [x] **Ajuste — idiomas (pt-BR/es/en) e atalho de temas** — concluído, aguardando aprovação (branch `ajuste-idiomas-e-atalho-tema`; ver "Relatório do ajuste")
-- [x] **Fase 3 — Anúncios por evento (AdMob)** — concluída, aguardando aprovação (ver "Relatório da Fase 3"; refeita sobre o ajuste de idiomas)
-- [x] Fase 4 — Loja Gatil e Sachês Dourados
-- [x] Fase 5 — Sem Anúncios, Premium, épicos e Pretinho
-- [x] Fase 6 — Retenção: Desafio Diário, missões, patinhas, figurinhas, Álbum
-- [ ] Fase 7 — Analytics, Remote Config, Starter Pack
+- [x] **Fase 1 — Sistema de temas e migração do "Robôs"** (+ dados das 12 figurinhas, `TimeGuard`) — **aprovada** (ver "Relatório da Fase 1")
+- [x] **Fase 2 — Núcleo: vidas, Sachês, fim de partida** — **aprovada** (ver "Relatório da Fase 2")
+- [x] **Ajuste — idiomas (pt-BR/es/en) e atalho de temas** — **aprovado** (branch `ajuste-idiomas-e-atalho-tema`; ver "Relatório do ajuste")
+- [x] **Fase 3 — Anúncios por evento (AdMob)** — **aprovada** (ver "Relatório da Fase 3"; refeita sobre o ajuste de idiomas)
+- [x] **Fase 4 — Loja Gatil e Sachês Dourados** — **aprovada**
+- [x] **Fase 5 — Sem Anúncios, Premium, épicos e Pretinho** — **aprovada**
+- [x] **Fase 6 — Retenção: Desafio Diário, missões, patinhas, figurinhas, Álbum** — **aprovada**
+- [x] **Fase 7 — Analytics, Remote Config, Starter Pack** — **aprovada** (plano concluído)
 
-Branches: `robot-sudoku-tema` (tema de teste), `fase-0-diagnostico` (este relatório). Uma branch por fase a partir daqui.
+Branches (em cadeia, cada uma a partir da anterior): `robot-sudoku-tema` → `fase-0-diagnostico` → `fase-1-sistema-de-temas` → `fase-2-nucleo` → `ajuste-idiomas-e-atalho-tema` → `fase-3-anuncios` → `fase-4-gatil` → `fase-5-premium` → `fase-6-retencao` → `fase-7-analytics` → `preparacao-publicacao` → `arte-figurinhas`. Nada foi mesclado na `main` ainda.
 
 ---
 
@@ -32,7 +32,7 @@ Branches: `robot-sudoku-tema` (tema de teste), `fase-0-diagnostico` (este relat�
 | Idiomas | ~30 locales; novas strings precisam de EN + pt-BR no mínimo |
 | Anúncios / Billing / Analytics / Backend | **Nenhum** |
 | Permissões | `INTERNET` foi **removida** no upstream (commit d7b2324) |
-| applicationId | `com.kaajjo.libresudoku` (do upstream), versionCode 22 |
+| applicationId | `com.vandircavalheiro.sudokugatos` (do upstream), versionCode 22 |
 
 ### Onde está o tema "Robôs" (a migrar na Fase 1)
 - `ui/components/BrushedMetal.kt` (paleta, textura, parafusos, `MetalPanel`)
@@ -59,7 +59,7 @@ Branches: `robot-sudoku-tema` (tema de teste), `fase-0-diagnostico` (este relat�
 
 ## 2. Arquitetura alvo (adaptada)
 
-Pacotes novos sob `com.kaajjo.libresudoku` (a mudança de `applicationId` pode ser separada do `namespace`):
+Pacotes novos sob `com.vandircavalheiro.sudokugatos` (a mudança de `applicationId` pode ser separada do `namespace`):
 
 ```
 domain/game/      GameEvents (eventos emitidos pelo GameViewModel)
@@ -107,7 +107,8 @@ Premissas: 3,5 partidas médias/dia, bônus de vidas médio +10%, Desafio Diári
 | Sachês Dourados pequeno | 250 ✨ — R$ 4,99 | Preço de entrada; ≈ 1 tema Especial |
 | Sachês Dourados médio (destaque) | 700 ✨ — R$ 12,99 | ~7% mais ✨ por real que o pequeno |
 | Sachês Dourados grande | 1.600 ✨ — R$ 27,99 | ~14% mais ✨ por real |
-| Tema Gateiro Especial | 250 ✨ | Equivale ao pacote pequeno |
+| Tema Gateiro Especial | 850 ✨ (era 250) | Decisão do autor: dois Especiais (1.700 ✨) custam mais que o pacote grande (1.600 ✨) |
+| Tema Gateiro Épico (Bengal e Nala) | Só com o Premium (não se compra com ✨) | Decisão do autor |
 | Sem Anúncios (único) | R$ 14,99 | ~1,5 mês do Premium mensal; compra de impulso |
 | Premium mensal | R$ 9,90 | Referência |
 | Premium anual | R$ 69,90 (≈ R$ 5,83/mês) | ≈ 7 meses do mensal, ~41% de desconto; 7 dias grátis |
@@ -150,7 +151,7 @@ Estimativa (a validar): Fase 1 ≈ 1–2 sem · Fase 2 ≈ 1–2 sem · Fase 3 �
 - **Nome do app:** "Sudoku para Gatos" (provisório; `app_name` em `strings.xml`).
 - **Arte das figurinhas:** placeholders vetoriais por enquanto; arte final depois (ver `FIGURINHAS_BRIEFING.md`).
 - **`applicationId` = `com.vandircavalheiro.sudokugatos`.** O pedido veio escrito `ccom.vandircavalheiro…`, tratado como erro de digitação de `com.` (**confirmar**; trocar depois do primeiro upload ao Play Console não é possível).
-- **`namespace`/pacote do código mantido** (`com.kaajjo.libresudoku`): é invisível ao jogador e à Play Store (só o `applicationId` conta). Renomear tocaria ~200 arquivos, geraria ruído no histórico e dificultaria trazer correções futuras do projeto original (GPL). Pode ser feito depois, isoladamente, com baixo risco. O `applicationId` antigo não aparece mais em manifest, build, recursos ou arquivos de configuração (o `app/release/output-metadata.json`, artefato de build que o citava, foi removido do Git). Não há Firebase/AdMob ainda.
+- **`namespace`/pacote do código mantido** (`com.vandircavalheiro.sudokugatos`): é invisível ao jogador e à Play Store (só o `applicationId` conta). Renomear tocaria ~200 arquivos, geraria ruído no histórico e dificultaria trazer correções futuras do projeto original (GPL). Pode ser feito depois, isoladamente, com baixo risco. O `applicationId` antigo não aparece mais em manifest, build, recursos ou arquivos de configuração (o `app/release/output-metadata.json`, artefato de build que o citava, foi removido do Git). Não há Firebase/AdMob ainda.
 - **Appearance:** removidos Material You, cores-semente e estilo de paleta, substituídos pelo seletor de temas de gato. Os campos antigos continuam no `ThemeSettingsManager`/backup apenas por compatibilidade (inativos). Modo escuro e "preto puro" continuam.
 - Menu de debug: tela dentro do app, visível só quando `BuildConfig.DEBUG` (o código ainda é compilado no release; separar em `src/debug` fica como melhoria).
 - Campos de tema do guia (ícones de vida/Sachê, sons, efeito de vitória) ficam para as fases que os usam (2 e 5), para não criar código morto.
@@ -161,6 +162,35 @@ Estimativa (a validar): Fase 1 ≈ 1–2 sem · Fase 2 ≈ 1–2 sem · Fase 3 �
 2. **Confirmar o `applicationId`** (ver acima).
 3. **Nome definitivo da loja** (hoje "Sudoku para Gatos").
 4. **Arte final das figurinhas** (ilustrador/ferramenta) — antes da Fase 6.
+
+## 9.8 Relatório da Fase 7 — Analytics, Remote Config e Starter Pack
+
+> ⏰ **Calendário:** a Coleção 1 termina em **Out/2027**. O app já avisa (log e evento `collection_calendar_alert`) a partir de **1º/Set/2027** (60 dias). A Coleção 2 precisa estar cadastrada **antes de Nov/2027**: siga o `COLECAO_2_GUIA.md`.
+
+**Entregue (branch `fase-7-analytics`):**
+- **`AnalyticsManager`** (pacote `analytics`): camada abstrata com **todos os eventos de D3** (`AnalyticsEvent`, ids estáveis) mais `starter_pack_refunded`, `remote_config_applied` e `collection_calendar_alert`. Sem dados pessoais: só enumerações curtas (dificuldade, origem, plano, mês, mensagem) e contagens, com valores truncados em 40 caracteres. Backends plugáveis (`AnalyticsBackend`); hoje o padrão é o **log local** (`Log.i("Analytics")`), porque não há projeto de analytics configurado. O jogador pode desligar em Configurações → Outro → "Estatísticas anônimas" (padrão ligado). O acesso é pelo ponto único `Analytics.track(...)`, instalado na inicialização do app, e `AnalyticsCoordinator` traduz os eventos do jogo e os lançamentos da economia.
+- **Instrumentação:** jogo (iniciado, concluído, abandonado, vida perdida e recuperada com a origem), anúncios (rewarded oferecido, iniciado, concluído e falho; interstitial elegível, exibido e pulado com o motivo), economia (Sachês ganhos e gastos, Sachês Dourados comprados e gastos), temas (pré-visualizado, desbloqueado, selecionado, coleção completa), produtos (Sem Anúncios, Premium em todas as transições, reversão, Starter Pack), retenção (desafio, sequência, proteção, missão, conquista) e **todos os eventos de patinhas e figurinhas** (`paw_seal_earned`, `monthly_milestone_reached` 25/50/60/100, `sticker_earned` normal e brilhante, `sticker_month_missed`, `album_viewed`, `sticker_shared`, `album_reward_unlocked`, `sticker_missing_for_month`, `suspicious_date_change`).
+- **Remote Config** (pacote `config`): `GameSettings` guarda os valores em uso, com os padrões vindos do `GameConfig`. Um JSON parcial muda só o que informa. Cobre limiar da figurinha (`stickerThreshold`) e do brilhante, dias mínimos, pool de missões, recompensas (missão, marcos 25/50/60/100, Álbum, sequência, proteção), notificações por semana, frequência do comparativo Premium, o **Starter Pack** e o **cadastro de coleções de figurinhas**. Tudo é **validado por inteiro** (faixas, missões conhecidas, nome e descrição em pt, es e en, meses sem conflito, https): configuração inválida é recusada e a anterior continua. A última configuração válida fica no aparelho e é buscada de novo a cada 12 h. A **fonte** é plugável (`RemoteConfigSource`): vem uma fonte HTTP (`-PremoteConfigUrl=https://...`); o **Firebase Remote Config** entra implementando a mesma interface (nenhum projeto Firebase foi criado, pois exigiria o `google-services.json` real). Os demais parâmetros da economia (preços de tema, anúncios, vidas) continuam locais e podem migrar pelo mesmo padrão.
+- **Coleções por configuração e download sob demanda:** uma coleção nova aparece no Álbum **sem alterar código** (verificado no emulador com a "Coleção de teste" e coberto por teste). As figurinhas seguem as mesmas regras de patinhas; os textos vêm por idioma e as imagens (PNG, https, limite de 2 MB, tempo limite) são baixadas na primeira vez e guardadas; falha de rede nunca derruba o app. Coleções cadastradas **não** têm recompensas do Álbum (só a Coleção 1).
+- **Alerta de calendário:** ao abrir o app, se faltarem 60 dias ou menos para o fim da última coleção (embutida ou por configuração), registra log e evento uma vez por dia. Também registra `sticker_month_missed` (uma vez por mês, sem mensagem ao jogador).
+- **Starter Pack** (`billing/StarterPackManager`, produto `starter_pack`): oferta única para jogadores novos. Conteúdo **proposto:** **Sem Anúncios permanente + 600 Sachês + 150 Sachês Dourados + o tema Gato Branco**, a **R$ 19,99** (compra única, sem assinatura). **Momento:** depois de **5 partidas concluídas**, como card na Home enquanto vale e diálogo aberto no máximo **1 vez por dia e 3 no total**; a oferta dura **7 dias a partir da primeira exibição** (prazo real, sem contagem regressiva falsa) e some ao comprar, para quem já tem Sem Anúncios ou Premium e depois do prazo. "Agora não" sempre visível. Entrega idempotente pelo token da compra. **Sem conteúdo de origem Premium** (nenhum item provisório). **Nunca inclui patinhas ou figurinhas** (teste automatizado). Reembolso: o Sem Anúncios acaba (se não houver outro), Sachês e Sachês Dourados do pacote voltam só até o saldo (nunca negativo, idempotente) e o tema fica com o jogador (na dúvida, favorece o jogador).
+- **Debug:** seção "Config remota, Starter Pack e analytics" (coleção de teste, configuração inválida, voltar ao local, liberar a oferta, comprar e reembolsar o Starter, últimos eventos).
+- Textos em pt-BR, es e en (`strings_starter.xml`).
+
+**Painel de analytics proposto (figurinhas):** (1) funil mensal: % de jogadores ativos no mês que passam de 25, 50, 60 e 100% (`monthly_milestone_reached` por `month`); (2) dia médio do mês em que a figurinha normal e a brilhante são conquistadas (`sticker_earned` com a data do evento); (3) retenção D7 e D30 de quem conquistou a figurinha do mês contra quem não conquistou; (4) compartilhamentos (`sticker_shared` por mês e por tipo) e visitas ao Álbum (`album_viewed`); (5) meses sem figurinha cadastrada (`sticker_missing_for_month`) e meses perdidos (`sticker_month_missed`); (6) alerta de calendário (`collection_calendar_alert`). Montar no Firebase/BigQuery ou no serviço escolhido, assim que houver projeto.
+
+**Preço do Starter Pack (BRL; você configura no Play Console, não configurei nada):** produto in-app **não consumível** `starter_pack` a **R$ 19,99**. Justificativa: junta Sem Anúncios (R$ 14,99 sozinho) com um tema Gateiro e as moedas por pouco mais que o Sem Anúncios, para ser a primeira compra de baixo atrito. Ajuste o preço e o conteúdo pelo Remote Config (`starterPack`) ou pelo Play Console.
+
+**Testes:** 390 testes, 0 falhas (novos: `AnalyticsTest`, `RemoteConfigTest`, `StarterPackTest`). Verificado no emulador: configuração remota aplicada pelo debug e a coleção de teste aparecendo no Álbum sem alterar código.
+
+**Limitações e decisões:**
+- Sem projeto de analytics ou Firebase configurado, os eventos vão só para o log local; trocar o backend é implementar `AnalyticsBackend`. Em regiões com consentimento obrigatório, o backend remoto deve respeitar o consentimento (UMP) antes de enviar.
+- Sem endereço de configuração (`remoteConfigUrl`), nada é baixado: o app usa os valores locais. A busca da configuração e o download das imagens não foram exercitados contra um servidor real.
+- A moldura "Ano 1" e as recompensas do Álbum valem só para a Coleção 1; a Coleção 2 precisa de recompensas definidas por você.
+- O `PlayAccessProvider` do Starter Pack segue a mesma limitação das Fases 4 e 5: não foi exercitado em aparelho com a loja.
+- Fora do escopo desta fase e ainda abertos: criar os produtos e preços na Play Console (`golden_*`, `no_ads`, `premium`, `starter_pack`), arte final das 24 figurinhas, projeto de analytics e servidor para a Google Play Developer API (reembolso de assinatura sem servidor é inferido).
+
+**Plano concluído:** as Fases 0 a 7 estão entregues. Próximos passos sugeridos: Play Console (produtos, ofertas, testadores de licença), projeto Firebase (analytics e Remote Config), arte final das figurinhas, Coleção 2 até Out/2027 e a verificação de assinaturas em servidor.
 
 ## 9.7 Relatório da Fase 6 — Retenção: Desafio Diário, missões, Patinhas, Figurinhas, Álbum, conquistas e estatísticas
 
@@ -208,7 +238,7 @@ Estimativa (a validar): Fase 1 ≈ 1–2 sem · Fase 2 ≈ 1–2 sem · Fase 3 �
 - **Tela de planos** (`ui/premium/PlansScreen`): anual pré-selecionado, "Melhor opção", preço por mês, selo de 7 dias grátis (só anual e só para quem nunca assinou), data da 1ª cobrança após o teste, renovação automática, link para gerenciar/cancelar, Restaurar compras, botão de fechar sempre visível, sem contagem regressiva falsa, texto de transparência B7.1, informação e desconto para quem tem Sem Anúncios, e Sem Anúncios como compra única. **Não cita figurinhas como benefício.** Acessos: menu Mais, Gatil (cartão e botão "Ver planos" nos épicos).
 - **Mensagens B7.2 a B7.5** (uma única vez, botão principal "Entendi", convite secundário): durante o teste (texto na tela do Premium e no detalhe do tema), fim do teste sem assinatura, reembolso (lista só o que voltou) e expiração (sem citar anúncios para quem tem Sem Anúncios). Selo "No teste grátis" nos épicos e coroa 👑 na Home.
 - **Comparativo no fim da partida** (sem Premium, 1 a cada 3 partidas, `PREMIUM_COMPARISON_FREQUENCY`): "No Premium você receberia X 🐟 nesta partida (+25%) e ..." (variante com Sem Anúncios cita os gatos épicos). +25% só com Premium ativo; Sem Anúncios não dá +25% nem épicos.
-- **Épicos e Pretinho:** gato animado (brilho dos olhos e faíscas no Bengal, Azul Russo e Pretinho) no detalhe, na tela de resultado e na cerimônia; efeito de vitória exclusivo (chuva de faíscas na cor do tema); Pretinho com patinhas de vida âmbar brilhantes e olhos espiando sobre a moldura do tabuleiro. **Cerimônia de revelação** do Pretinho com a conquista "Mestre do Gatil" (aviso extra quando depende de gatos provisórios).
+- **Épicos e Pretinho:** gato animado (brilho dos olhos e faíscas no Bengal, Nala e Pretinho) no detalhe, na tela de resultado e na cerimônia; efeito de vitória exclusivo (chuva de faíscas na cor do tema); Pretinho com patinhas de vida âmbar brilhantes e olhos espiando sobre a moldura do tabuleiro. **Cerimônia de revelação** do Pretinho com a conquista "Mestre do Gatil" (aviso extra quando depende de gatos provisórios).
 - **Debug:** seção "Premium e Sem Anúncios (simulado)" com todos os cenários, mais o deslocamento de data que já existia ("+30 dias") para promover ganhos.
 - Textos em pt-BR, es e en (`strings_premium.xml`, termos do glossário).
 

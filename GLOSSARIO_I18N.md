@@ -43,7 +43,7 @@ Decisões: nos selos dos temas o nível básico usa o termo do glossário ("Gate
 | tuxedo | Gato Frajola | Gato Esmoquin | Tuxedo Cat |
 | calico | Gato Tricolor | Gato Tricolor | Calico Cat |
 | bengal | Gato Bengal | Gato Bengalí | Bengal Cat |
-| russian_blue | Gato Azul Russo | Gato Azul Ruso | Russian Blue |
+| nala | Nala | Nala | Nala |
 | pretinho | Pretinho | Pretinho | Pretinho |
 
 ## Figurinhas da Coleção 1 (nome e descrição nos 3 idiomas)
@@ -121,3 +121,10 @@ Decisões: nos selos dos temas o nível básico usa o termo do glossário ("Gate
 - EN: A black cat with a pumpkin and a ball of yarn.
 
 Coleções futuras (Coleção 2 em diante) exigem nome e descrição nos 3 idiomas; o `COLECAO_2_GUIA.md` repete essa regra.
+
+## Fase 7
+
+| Pt-BR | Español | English |
+|---|---|---|
+| Pacote de boas-vindas | Paquete de bienvenida | Welcome pack |
+| Estatísticas anônimas | Estadísticas anónimas | Anonymous statistics |

@@ -211,7 +211,7 @@ Os temas representam **cores/raças de gatos**. Cada tema muda a experiência de
 | 5 | **Gato Frajola** | GATEIRO ESPECIAL | Somente Sachês Dourados | Preto e branco, alto contraste, "smoking" |
 | 6 | **Gato Tricolor (Cálico)** | GATEIRO ESPECIAL | Somente Sachês Dourados | Branco, laranja e preto; manchas, alegre |
 | 7 | **Gato Bengal** | GATEIRO ÉPICO 👑 | Premium | Dourado rajado, luxuoso, animações sutis |
-| 8 | **Gato Azul Russo** | GATEIRO ÉPICO 👑 | Premium | Azul-prateado cintilante, olhos verde-esmeralda |
+| 8 | **Nala** | GATEIRO ÉPICO 👑 | Premium | Branquinha de boné tigrado, olhos verde-oliva (inspirada na gatinha do autor) |
 | 9 | **Pretinho** 🖤 | GATEIRO LENDÁRIO | Possuir os temas 1 a 8 | Preto profundo, olhos âmbar/verdes brilhantes, efeitos exclusivos |
 
 ### Regras do Pretinho (Lendário)
@@ -265,7 +265,7 @@ Implementação no Google Play:
 | Remove interstitials | ✅ permanente | ✅ enquanto ativo |
 | Rewarded opcional continua disponível | ✅ | ✅ |
 | +25% Sachês por partida | ❌ | ✅ enquanto ativo |
-| Temas épicos Bengal e Azul Russo | ❌ | ✅ (provisórios até o 1º ciclo pago; depois permanentes) |
+| Temas épicos Bengal e Nala | ❌ | ✅ (provisórios até o 1º ciclo pago; depois permanentes) |
 | Estatísticas avançadas | ❌ | ✅ enquanto ativo |
 | Selo/coroa no perfil | ❌ | ✅ enquanto ativo |
 | Sachês Dourados de bônus | ❌ | ✅ por ciclo (mensal: X; anual: valor maior — proponha) |
@@ -395,7 +395,7 @@ Crie um `EntitlementManager` responsável por calcular `ownsNoAds`, `isPremiumAc
 | Item | Resultado |
 |---|---|
 | Benefícios ativos do Premium | ❌ Encerrados |
-| Temas épicos Bengal e Azul Russo (provisórios) | ❌ Removidos |
+| Temas épicos Bengal e Nala (provisórios) | ❌ Removidos |
 | Pretinho e "Mestre do Gatil" (se dependiam dos épicos provisórios) | ❌ Removidos |
 | Sachês Dourados de bônus do Premium | ❌ Debitados |
 | Parcela de +25% dos Sachês | ❌ Debitada |
@@ -1023,7 +1023,7 @@ Botões:
 
 ### 5.6 Temas Épicos e Pretinho
 
-- [ ] Visual completo de **Bengal** e **Azul Russo** (animações e vitória exclusivas).
+- [ ] Visual completo de **Bengal** e **Nala** (animações e vitória exclusivas).
 - [ ] `CollectionManager`: detectar posse dos temas 1–8 e liberar o **Pretinho** (permanente ou provisório conforme B2).
 - [ ] Cerimônia de revelação + conquista "Mestre do Gatil".
 - [ ] Visual completo do Pretinho (o mais caprichado do jogo).
