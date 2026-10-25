@@ -1,5 +1,0 @@
-package com.kaajjo.libresudoku.core
-
-const val GITHUB_REPOSITORY = "https://github.com/VandirCF/LibreSudoku"
-const val GITHUB_NEW_ISSUE = "https://github.com/VandirCF/LibreSudoku/issues/new"
-const val ORIGINAL_PROJECT_URL = "https://github.com/kaajjo/Libre-Sudoku"
