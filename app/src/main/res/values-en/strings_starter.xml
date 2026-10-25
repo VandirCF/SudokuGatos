@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="starter_card_title">Welcome offer 🎁</string>
+    <string name="starter_card_text">No Ads, Pouches and a new cat, in one purchase.</string>
+    <string name="starter_title">Welcome pack</string>
+    <string name="starter_intro">One purchase to get you started:</string>
+    <string name="starter_item_noads">No Ads forever</string>
+    <string name="starter_item_sachets">%1$d Pouches</string>
+    <string name="starter_item_golden">%1$d Golden Pouches</string>
+    <string name="starter_item_theme">New cat: %1$s</string>
+    <string name="starter_price">%1$s (one-time purchase)</string>
+    <string name="starter_buy">I want the pack</string>
+    <string name="starter_later">Not now</string>
+    <string name="starter_note">No subscription or renewal. Paws and stickers are still earned by playing, the same for everyone.</string>
+    <string name="starter_msg_active">Welcome pack is on! Thanks for your support 🐾</string>
+    <string name="settings_analytics_title">Anonymous statistics</string>
+    <string name="settings_analytics_text">Helps improve the game. No personal data is sent.</string>
+</resources>
