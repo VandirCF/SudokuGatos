@@ -15,12 +15,19 @@ Tom: fofo e acolhedor nos 3 idiomas, sem tradução literal robótica. Datas, me
 | Figurinha / Figurinha Brilhante | Cromo / Cromo Brillante | Sticker / Shiny Sticker |
 | Álbum | Álbum | Album |
 | Gatil (loja de temas) | Gatería | Cattery |
+| Sem Anúncios / Premium | Sin anuncios / Premium | No Ads / Premium |
+| Teste grátis | Prueba gratis | Free trial |
+| Mestre do Gatil | Maestro de la Gatería | Cattery Master |
+| Sequência (🔥) | Racha | Streak |
+| Desafio Diário | Desafío Diario | Daily Challenge |
+| Selo de Patinha | Sello de Patita | Paw Seal |
 | Gateiro (nível básico) | Gatero | Cat Lover |
 | Especial / Épico / Lendário | Especial / Épico / Legendario | Special / Epic / Legendary |
 | Desafio Diário | Desafío Diario | Daily Challenge |
 | Sem Anúncios | Sin Anuncios | No Ads |
 | Partida Perfeita | Partida Perfecta | Perfect Game |
 | Tema | Tema | Theme |
+| Dica | Sugerencia | Hint |
 | Pretinho (nome próprio) | Pretinho | Pretinho |
 
 Decisões: nos selos dos temas o nível básico usa o termo do glossário ("Gateiro / Gatero / Cat Lover") e os demais usam só o adjetivo ("Especial", "Épico", "Lendário"). "Cromo" segue o espanhol da Espanha. O nome do app no ícone do celular segue o idioma do **sistema**, não o do app (limitação do Android).
@@ -36,7 +43,7 @@ Decisões: nos selos dos temas o nível básico usa o termo do glossário ("Gate
 | tuxedo | Gato Frajola | Gato Esmoquin | Tuxedo Cat |
 | calico | Gato Tricolor | Gato Tricolor | Calico Cat |
 | bengal | Gato Bengal | Gato Bengalí | Bengal Cat |
-| russian_blue | Gato Azul Russo | Gato Azul Ruso | Russian Blue |
+| nala | Nala | Nala | Nala |
 | pretinho | Pretinho | Pretinho | Pretinho |
 
 ## Figurinhas da Coleção 1 (nome e descrição nos 3 idiomas)
@@ -114,3 +121,10 @@ Decisões: nos selos dos temas o nível básico usa o termo do glossário ("Gate
 - EN: A black cat with a pumpkin and a ball of yarn.
 
 Coleções futuras (Coleção 2 em diante) exigem nome e descrição nos 3 idiomas; o `COLECAO_2_GUIA.md` repete essa regra.
+
+## Fase 7
+
+| Pt-BR | Español | English |
+|---|---|---|
+| Pacote de boas-vindas | Paquete de bienvenida | Welcome pack |
+| Estatísticas anônimas | Estadísticas anónimas | Anonymous statistics |
