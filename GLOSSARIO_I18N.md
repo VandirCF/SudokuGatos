@@ -43,7 +43,7 @@ Decisões: nos selos dos temas o nível básico usa o termo do glossário ("Gate
 | tuxedo | Gato Frajola | Gato Esmoquin | Tuxedo Cat |
 | calico | Gato Tricolor | Gato Tricolor | Calico Cat |
 | bengal | Gato Bengal | Gato Bengalí | Bengal Cat |
-| russian_blue | Gato Azul Russo | Gato Azul Ruso | Russian Blue |
+| nala | Nala | Nala | Nala |
 | pretinho | Pretinho | Pretinho | Pretinho |
 
 ## Figurinhas da Coleção 1 (nome e descrição nos 3 idiomas)

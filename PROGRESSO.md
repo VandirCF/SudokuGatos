@@ -32,7 +32,7 @@ Branches (em cadeia, cada uma a partir da anterior): `robot-sudoku-tema` → `fa
 | Idiomas | ~30 locales; novas strings precisam de EN + pt-BR no mínimo |
 | Anúncios / Billing / Analytics / Backend | **Nenhum** |
 | Permissões | `INTERNET` foi **removida** no upstream (commit d7b2324) |
-| applicationId | `com.kaajjo.libresudoku` (do upstream), versionCode 22 |
+| applicationId | `com.vandircavalheiro.sudokugatos` (do upstream), versionCode 22 |
 
 ### Onde está o tema "Robôs" (a migrar na Fase 1)
 - `ui/components/BrushedMetal.kt` (paleta, textura, parafusos, `MetalPanel`)
@@ -59,7 +59,7 @@ Branches (em cadeia, cada uma a partir da anterior): `robot-sudoku-tema` → `fa
 
 ## 2. Arquitetura alvo (adaptada)
 
-Pacotes novos sob `com.kaajjo.libresudoku` (a mudança de `applicationId` pode ser separada do `namespace`):
+Pacotes novos sob `com.vandircavalheiro.sudokugatos` (a mudança de `applicationId` pode ser separada do `namespace`):
 
 ```
 domain/game/      GameEvents (eventos emitidos pelo GameViewModel)
@@ -107,7 +107,8 @@ Premissas: 3,5 partidas médias/dia, bônus de vidas médio +10%, Desafio Diári
 | Sachês Dourados pequeno | 250 ✨ — R$ 4,99 | Preço de entrada; ≈ 1 tema Especial |
 | Sachês Dourados médio (destaque) | 700 ✨ — R$ 12,99 | ~7% mais ✨ por real que o pequeno |
 | Sachês Dourados grande | 1.600 ✨ — R$ 27,99 | ~14% mais ✨ por real |
-| Tema Gateiro Especial | 250 ✨ | Equivale ao pacote pequeno |
+| Tema Gateiro Especial | 850 ✨ (era 250) | Decisão do autor: dois Especiais (1.700 ✨) custam mais que o pacote grande (1.600 ✨) |
+| Tema Gateiro Épico (Bengal e Nala) | Só com o Premium (não se compra com ✨) | Decisão do autor |
 | Sem Anúncios (único) | R$ 14,99 | ~1,5 mês do Premium mensal; compra de impulso |
 | Premium mensal | R$ 9,90 | Referência |
 | Premium anual | R$ 69,90 (≈ R$ 5,83/mês) | ≈ 7 meses do mensal, ~41% de desconto; 7 dias grátis |
@@ -150,7 +151,7 @@ Estimativa (a validar): Fase 1 ≈ 1–2 sem · Fase 2 ≈ 1–2 sem · Fase 3 �
 - **Nome do app:** "Sudoku para Gatos" (provisório; `app_name` em `strings.xml`).
 - **Arte das figurinhas:** placeholders vetoriais por enquanto; arte final depois (ver `FIGURINHAS_BRIEFING.md`).
 - **`applicationId` = `com.vandircavalheiro.sudokugatos`.** O pedido veio escrito `ccom.vandircavalheiro…`, tratado como erro de digitação de `com.` (**confirmar**; trocar depois do primeiro upload ao Play Console não é possível).
-- **`namespace`/pacote do código mantido** (`com.kaajjo.libresudoku`): é invisível ao jogador e à Play Store (só o `applicationId` conta). Renomear tocaria ~200 arquivos, geraria ruído no histórico e dificultaria trazer correções futuras do projeto original (GPL). Pode ser feito depois, isoladamente, com baixo risco. O `applicationId` antigo não aparece mais em manifest, build, recursos ou arquivos de configuração (o `app/release/output-metadata.json`, artefato de build que o citava, foi removido do Git). Não há Firebase/AdMob ainda.
+- **`namespace`/pacote do código mantido** (`com.vandircavalheiro.sudokugatos`): é invisível ao jogador e à Play Store (só o `applicationId` conta). Renomear tocaria ~200 arquivos, geraria ruído no histórico e dificultaria trazer correções futuras do projeto original (GPL). Pode ser feito depois, isoladamente, com baixo risco. O `applicationId` antigo não aparece mais em manifest, build, recursos ou arquivos de configuração (o `app/release/output-metadata.json`, artefato de build que o citava, foi removido do Git). Não há Firebase/AdMob ainda.
 - **Appearance:** removidos Material You, cores-semente e estilo de paleta, substituídos pelo seletor de temas de gato. Os campos antigos continuam no `ThemeSettingsManager`/backup apenas por compatibilidade (inativos). Modo escuro e "preto puro" continuam.
 - Menu de debug: tela dentro do app, visível só quando `BuildConfig.DEBUG` (o código ainda é compilado no release; separar em `src/debug` fica como melhoria).
 - Campos de tema do guia (ícones de vida/Sachê, sons, efeito de vitória) ficam para as fases que os usam (2 e 5), para não criar código morto.
@@ -237,7 +238,7 @@ Estimativa (a validar): Fase 1 ≈ 1–2 sem · Fase 2 ≈ 1–2 sem · Fase 3 �
 - **Tela de planos** (`ui/premium/PlansScreen`): anual pré-selecionado, "Melhor opção", preço por mês, selo de 7 dias grátis (só anual e só para quem nunca assinou), data da 1ª cobrança após o teste, renovação automática, link para gerenciar/cancelar, Restaurar compras, botão de fechar sempre visível, sem contagem regressiva falsa, texto de transparência B7.1, informação e desconto para quem tem Sem Anúncios, e Sem Anúncios como compra única. **Não cita figurinhas como benefício.** Acessos: menu Mais, Gatil (cartão e botão "Ver planos" nos épicos).
 - **Mensagens B7.2 a B7.5** (uma única vez, botão principal "Entendi", convite secundário): durante o teste (texto na tela do Premium e no detalhe do tema), fim do teste sem assinatura, reembolso (lista só o que voltou) e expiração (sem citar anúncios para quem tem Sem Anúncios). Selo "No teste grátis" nos épicos e coroa 👑 na Home.
 - **Comparativo no fim da partida** (sem Premium, 1 a cada 3 partidas, `PREMIUM_COMPARISON_FREQUENCY`): "No Premium você receberia X 🐟 nesta partida (+25%) e ..." (variante com Sem Anúncios cita os gatos épicos). +25% só com Premium ativo; Sem Anúncios não dá +25% nem épicos.
-- **Épicos e Pretinho:** gato animado (brilho dos olhos e faíscas no Bengal, Azul Russo e Pretinho) no detalhe, na tela de resultado e na cerimônia; efeito de vitória exclusivo (chuva de faíscas na cor do tema); Pretinho com patinhas de vida âmbar brilhantes e olhos espiando sobre a moldura do tabuleiro. **Cerimônia de revelação** do Pretinho com a conquista "Mestre do Gatil" (aviso extra quando depende de gatos provisórios).
+- **Épicos e Pretinho:** gato animado (brilho dos olhos e faíscas no Bengal, Nala e Pretinho) no detalhe, na tela de resultado e na cerimônia; efeito de vitória exclusivo (chuva de faíscas na cor do tema); Pretinho com patinhas de vida âmbar brilhantes e olhos espiando sobre a moldura do tabuleiro. **Cerimônia de revelação** do Pretinho com a conquista "Mestre do Gatil" (aviso extra quando depende de gatos provisórios).
 - **Debug:** seção "Premium e Sem Anúncios (simulado)" com todos os cenários, mais o deslocamento de data que já existia ("+30 dias") para promover ganhos.
 - Textos em pt-BR, es e en (`strings_premium.xml`, termos do glossário).
 
