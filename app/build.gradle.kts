@@ -32,14 +32,14 @@ val keystoreProps = Properties().apply {
 }
 
 android {
-    namespace = "com.kaajjo.libresudoku"
-    compileSdk = 35
+    namespace = "com.vandircavalheiro.sudokugatos"
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.vandircavalheiro.sudokugatos"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 1
+        targetSdk = 36
+        versionCode = 2
         versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -74,6 +74,12 @@ android {
                 keyPassword = keystoreProps.getProperty("keyPassword")
             }
         }
+    }
+
+    lint {
+        // As pastas de idiomas herdadas do LibreSudoku não são empacotadas (resourceConfigurations: pt, es, en),
+        // então traduções "extras" (textos removidos do idioma padrão) são só ruído e quebravam o lint vital.
+        disable += "ExtraTranslation"
     }
 
     buildTypes {
