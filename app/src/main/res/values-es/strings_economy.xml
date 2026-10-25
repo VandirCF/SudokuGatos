@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Vidas y Sobres -->
+    <string name="lives_content_description">Vidas: %1$d de %2$d</string>
+    <string name="sachets_balance_description">%1$d Sobres</string>
+    <string name="golden_sachets_balance_description">%1$d Sobres Dorados</string>
+    <string name="out_of_lives_title">Sin vidas</string>
+    <string name="out_of_lives_text">Tu gatito necesita otra oportunidad. ¿Cómo quieres continuar?</string>
+    <string name="out_of_lives_recover_sachets">Recuperar 1 vida (%1$d Sobres)</string>
+    <string name="out_of_lives_balance">Tienes %1$d Sobres</string>
+    <string name="out_of_lives_limit_reached">Ya recuperaste el máximo de vidas en esta partida.</string>
+    <string name="out_of_lives_restart">Reiniciar partida</string>
+    <string name="out_of_lives_give_up">Terminar partida</string>
+    <string name="not_enough_sachets">Aún no tienes suficientes Sobres. ¡Juega más para conseguirlos!</string>
+    <string name="result_title">¡Muy bien!</string>
+    <string name="result_time">Tiempo</string>
+    <string name="result_difficulty">Dificultad</string>
+    <string name="result_mistakes">Errores</string>
+    <string name="result_lives_left">Vidas restantes</string>
+    <string name="result_personal_best">Récord personal: %1$s</string>
+    <string name="result_new_record">¡Nuevo récord!</string>
+    <string name="result_reward_base">Base</string>
+    <string name="result_reward_lives_bonus">Bonus de vidas (+%1$d%%)</string>
+    <string name="result_reward_perfect">Partida Perfecta (+%1$d%%)</string>
+    <string name="result_reward_total">Total</string>
+    <string name="result_receive">Recibir %1$d</string>
+    <string name="result_continue">Continuar</string>
+    <string name="result_new_game">Nueva partida</string>
+    <string name="result_menu">Menú</string>
+    <string name="result_no_reward">Los sudokus importados no dan Sobres.</string>
+</resources>

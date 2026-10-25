@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Gatil, compras, prévia de temas e Álbum -->
+    <string name="gatil_title">Gatería</string>
+    <string name="gatil_watch_ad_sachets">Ver anuncio: +%1$d Sobres</string>
+    <string name="gatil_packs_title">Sobres Dorados</string>
+    <string name="gatil_pack_small">Pequeño</string>
+    <string name="gatil_pack_medium">Mediano</string>
+    <string name="gatil_pack_large">Grande</string>
+    <string name="gatil_pack_best_value">Mejor relación calidad-precio</string>
+    <string name="gatil_price_unavailable">No disponible</string>
+    <string name="gatil_themes_title">Temas</string>
+    <string name="gatil_album_title">Mis Cromos</string>
+    <string name="gatil_album_subtitle">Mira los cromos que ya has conseguido</string>
+    <string name="themes_adopted_progress">%1$d/%2$d gatos adoptados</string>
+    <string name="theme_action_preview">Previsualizar</string>
+    <string name="theme_action_use">Usar este tema</string>
+    <string name="theme_action_buy_sachets">Adoptar por %1$d Sobres</string>
+    <string name="theme_action_buy_golden">Adoptar por %1$d Sobres Dorados</string>
+    <string name="theme_premium_info">Disponible con Premium</string>
+    <string name="theme_collection_info">Adopta los 8 gatos para desbloquear a Pretinho</string>
+    <string name="theme_close">Cerrar</string>
+    <string name="theme_confirm_title">Confirmar adopción</string>
+    <string name="theme_confirm_text">¿Gastar %1$s para adoptar a %2$s?</string>
+    <string name="theme_confirm_yes">Confirmar</string>
+    <string name="theme_adopted">¡Has adoptado a %1$s!</string>
+    <string name="insufficient_title">Saldo insuficiente</string>
+    <string name="insufficient_sachets_text">Faltan %1$d Sobres. Juega más o mira un anuncio para conseguirlos.</string>
+    <string name="insufficient_golden_text">Faltan %1$d Sobres Dorados. Puedes comprar un paquete.</string>
+    <string name="insufficient_play_more">Jugar más</string>
+    <string name="insufficient_see_packs">Ver paquetes</string>
+    <string name="purchase_completed">¡Compra completada! +%1$d Sobres Dorados.</string>
+    <string name="purchase_pending">Pago pendiente. En cuanto se apruebe, tus Sobres Dorados llegarán automáticamente.</string>
+    <string name="purchase_canceled">Compra cancelada.</string>
+    <string name="purchase_failed">No se pudo completar la compra. Inténtalo de nuevo.</string>
+    <string name="purchase_refunded">Tu reembolso se ha procesado. Los Sobres Dorados de ese paquete han vuelto a la Gatería.</string>
+    <string name="purchase_store_unavailable">La tienda no está disponible ahora.</string>
+    <string name="preview_title">Vista previa</string>
+    <string name="preview_notice">Esto es solo una vista previa: no se ha desbloqueado nada.</string>
+    <string name="album_title">Álbum</string>
+    <string name="album_collection_title">Año 1 de la Gatería</string>
+    <string name="album_empty_hint">Consigue cromos completando las misiones del mes (próximamente).</string>
+    <string name="album_slot_empty">Cromo aún no conseguido</string>
+    <string name="album_shiny">Brillante</string>
+    <string name="out_of_lives_recover_golden">Recuperar 1 vida (%1$d Sobres Dorados)</string>
+    <string name="out_of_lives_golden_balance">Tienes %1$d Sobres Dorados</string>
+</resources>
