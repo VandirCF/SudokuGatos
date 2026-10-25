@@ -39,7 +39,7 @@ android {
         applicationId = "com.vandircavalheiro.sudokugatos"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
+        versionCode = 3
         versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -99,6 +99,12 @@ android {
             signingConfig = signingConfigs.findByName("release")
                 ?: if (gradleProp("releaseDebugSigned") == "true") signingConfigs.getByName("debug") else null
         }
+    }
+
+    bundle {
+        // O app troca de idioma por dentro (bandeiras): sem isso a Play entrega só o idioma do aparelho
+        // e pt/es/en deixam de estar juntos no APK instalado.
+        language { enableSplit = false }
     }
 
     compileOptions {
