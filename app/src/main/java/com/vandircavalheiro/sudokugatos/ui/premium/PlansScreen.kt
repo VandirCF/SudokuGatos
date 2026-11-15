@@ -210,6 +210,12 @@ fun PlansScreen(
                     scope.launch { snackbar.showSnackbar(context.getString(R.string.premium_restore_done)) }
                 }
             }) { Text(stringResource(R.string.premium_restore)) }
+            TextButton(onClick = {
+                openUrl(context, com.vandircavalheiro.sudokugatos.core.TERMS_OF_SERVICE_URL)
+            }) { Text(stringResource(R.string.legal_terms_of_service)) }
+            TextButton(onClick = {
+                openUrl(context, com.vandircavalheiro.sudokugatos.core.PRIVACY_POLICY_URL)
+            }) { Text(stringResource(R.string.legal_privacy_policy)) }
             TextButton(onClick = { navigator.popBackStack() }) { Text(stringResource(R.string.premium_close)) }
         }
     }

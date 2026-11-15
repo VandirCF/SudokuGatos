@@ -14,5 +14,8 @@
     <string name="themes_locked_hint">Coming soon to the Cattery</string>
     <string name="import_sudoku_label">Import sudoku</string>
     <string name="about_based_on">Based on LibreSudoku (GPL-3.0)</string>
+    <string name="legal_privacy_policy">Privacy Policy</string>
+    <string name="legal_terms_of_service">Terms of Service</string>
+    <string name="legal_opens_in_browser">Opens in the browser</string>
     <string name="about_original_project">Original project, by kaajjo</string>
 </resources>

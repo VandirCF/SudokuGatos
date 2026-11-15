@@ -1,8 +1,10 @@
 package com.vandircavalheiro.sudokugatos
 
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.os.Bundle
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.WindowInsets
@@ -72,6 +74,9 @@ import javax.inject.Inject
 
 val LocalBoardColors = staticCompositionLocalOf { SudokuBoardColorsImpl() }
 
+/** Largura mínima (dp) a partir da qual o aparelho é tratado como tela grande e não fica preso em retrato. */
+private const val LARGE_SCREEN_MIN_WIDTH_DP = 600
+
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
     @Inject
@@ -105,6 +110,9 @@ class MainActivity : AppCompatActivity() {
     lateinit var retentionStore: RetentionStore
 
     @Inject
+    lateinit var trustedTimeSync: com.vandircavalheiro.sudokugatos.core.time.TrustedTimeSync
+
+    @Inject
     lateinit var remoteConfigManager: com.vandircavalheiro.sudokugatos.config.RemoteConfigManager
 
     override fun onStart() {
@@ -112,11 +120,18 @@ class MainActivity : AppCompatActivity() {
         // ao voltar do segundo plano: reconfere compras e assinatura (reembolso, expiração, renovação)
         lifecycleScope.launch { accessManager.refresh() }
         lifecycleScope.launch { retentionCoordinator.onAppOpen() }
+        // hora de rede: se a âncora do relógio for corrigida, refaz a abertura do dia com a data certa
+        lifecycleScope.launch { if (trustedTimeSync.sync()) retentionCoordinator.onAppOpen() }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Ponta a ponta pela API atual (Android 15+ já aplica por padrão); as cores dos ícones das barras vêm do tema.
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        WindowCompat.setDecorFitsSystemWindows(window, false)
+        // Celulares continuam em retrato; telas grandes (tablets, dobráveis, desktop) giram e redimensionam livremente.
+        if (resources.configuration.smallestScreenWidthDp < LARGE_SCREEN_MIN_WIDTH_DP) {
+            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        }
         if (!BuildConfig.DEBUG) {
             GlobalExceptionHandler.initialize(applicationContext, CrashActivity::class.java)
         }

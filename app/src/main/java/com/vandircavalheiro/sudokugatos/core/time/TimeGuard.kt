@@ -43,9 +43,15 @@ class TimeGuard(private val source: TimeSource) {
     @Volatile
     var debugOffsetDays: Long = 0
 
+    /** Verdadeiro depois de [anchorTo]: a data do jogo vem de uma hora confiável, não do relógio do aparelho. */
+    @Volatile
+    var isTrusted: Boolean = false
+        private set
+
     fun anchorTo(trustedEpochMillis: Long) {
         anchorWall = trustedEpochMillis
         anchorElapsed = source.elapsedMillis()
+        isTrusted = true
     }
 
     fun nowMillis(): Long =
@@ -61,8 +67,12 @@ class TimeGuard(private val source: TimeSource) {
     fun driftMillis(): Long =
         source.wallMillis() - (anchorWall + (source.elapsedMillis() - anchorElapsed))
 
+    /**
+     * Com âncora confiável nunca é suspeito: [now] já ignora o relógio do aparelho, e um aparelho
+     * com a hora apenas errada não deve perder patinhas.
+     */
     fun isClockSuspicious(toleranceMillis: Long = DEFAULT_TOLERANCE_MILLIS): Boolean =
-        abs(driftMillis()) > toleranceMillis
+        !isTrusted && abs(driftMillis()) > toleranceMillis
 
     fun millisUntilNextMidnight(): Long {
         val now = now()

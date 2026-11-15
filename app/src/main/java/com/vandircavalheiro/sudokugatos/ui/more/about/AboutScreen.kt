@@ -156,6 +156,18 @@ fun AboutScreen(
                     icon = Icons.Outlined.Info,
                     onClick = { navigator.navigate(AboutLibrariesScreenDestination()) }
                 )
+                AboutSectionBox(
+                    title = stringResource(R.string.legal_privacy_policy),
+                    subtitle = stringResource(R.string.legal_opens_in_browser),
+                    icon = Icons.Outlined.Info,
+                    onClick = { uriHandler.openUri(com.vandircavalheiro.sudokugatos.core.PRIVACY_POLICY_URL) }
+                )
+                AboutSectionBox(
+                    title = stringResource(R.string.legal_terms_of_service),
+                    subtitle = stringResource(R.string.legal_opens_in_browser),
+                    icon = Icons.Outlined.Info,
+                    onClick = { uriHandler.openUri(com.vandircavalheiro.sudokugatos.core.TERMS_OF_SERVICE_URL) }
+                )
             }
 
         }

@@ -14,5 +14,8 @@
     <string name="themes_locked_hint">Disponível em breve no Gatil</string>
     <string name="import_sudoku_label">Importar sudoku</string>
     <string name="about_based_on">Baseado no LibreSudoku (GPL-3.0)</string>
+    <string name="legal_privacy_policy">Política de Privacidade</string>
+    <string name="legal_terms_of_service">Termos de Serviço</string>
+    <string name="legal_opens_in_browser">Abre no navegador</string>
     <string name="about_original_project">Projeto original, por kaajjo</string>
 </resources>
