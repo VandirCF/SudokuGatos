@@ -44,4 +44,5 @@
     <string name="album_shiny">Brillante</string>
     <string name="out_of_lives_recover_golden">Recuperar 1 vida (%1$d Sobres Dorados)</string>
     <string name="out_of_lives_golden_balance">Tienes %1$d Sobres Dorados</string>
+    <string name="gatil_packs_note">Los Sobres Dorados se guardan solo en este dispositivo y se pierden si se desinstala la app. Puedes desistir de la compra en los 7 días siguientes (consulta los Términos de Servicio).</string>
 </resources>

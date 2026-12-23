@@ -17,6 +17,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -90,16 +91,46 @@ fun PlansScreen(
     var selected by rememberSaveable { mutableStateOf(PremiumPlan.YEARLY) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    // Lembrete pós-assinatura: o Android não avisa o app quando ele é desinstalado, então o aviso de que
+    // desinstalar não cancela a cobrança é dado aqui, logo depois da contratação.
+    var subscribedReminder by remember { mutableStateOf<AccessMessageType?>(null) }
 
     LaunchedEffect(Unit) { viewModel.load() }
     LaunchedEffect(Unit) {
-        viewModel.messages.collect { snackbar.showSnackbar(accessMessageText(context, it)) }
+        viewModel.messages.collect {
+            if (it == AccessMessageType.PREMIUM_ACTIVE || it == AccessMessageType.TRIAL_ACTIVE) subscribedReminder = it
+            snackbar.showSnackbar(accessMessageText(context, it))
+        }
+    }
+
+    subscribedReminder?.let { type ->
+        AlertDialog(
+            onDismissRequest = { subscribedReminder = null },
+            title = { Text(stringResource(R.string.premium_reminder_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.premium_reminder_uninstall))
+                    if (type == AccessMessageType.TRIAL_ACTIVE) Text(stringResource(R.string.premium_reminder_trial))
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { subscribedReminder = null }) { Text(stringResource(R.string.entitlement_understood)) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    subscribedReminder = null
+                    openUrl(context, viewModel.manageUrl())
+                }) { Text(stringResource(R.string.premium_manage)) }
+            }
+        )
     }
 
     val yearly = products[GameConfig.BASE_PLAN_YEARLY]
     val monthly = products[GameConfig.BASE_PLAN_MONTHLY]
     val noAds = products[GameConfig.PRODUCT_NO_ADS]
-    val trial = yearly?.trialAvailable == true && !everSubscribed && selected == PremiumPlan.YEARLY
+    // Quem tem Sem Anúncios assina com a oferta de desconto (ela tem prioridade sobre o teste grátis).
+    val yearlyDiscount = if (ownsNoAds) yearly?.discountPriceText else null
+    val trial = yearly?.trialAvailable == true && !everSubscribed && selected == PremiumPlan.YEARLY && yearlyDiscount == null
     val subscribed = state == PremiumState.TRIAL || state == PremiumState.ACTIVE || state == PremiumState.GRACE_PERIOD ||
         state == PremiumState.CANCELED_ACTIVE || state == PremiumState.ON_HOLD
 
@@ -171,19 +202,35 @@ fun PlansScreen(
                     )
                 }
                 if (product != null) {
+                    val discount = if (ownsNoAds) product.discountPriceText else null
+                    val yearlySelected = selected == PremiumPlan.YEARLY
+                    // Dever de informação (CDC arts. 6º, III, e 31): preço, quando começa a cobrança e renovação automática.
                     Text(
-                        text = if (trial) {
-                            val date = LocalDate.now().plusDays(GameConfig.YEARLY_TRIAL_DAYS.toLong())
-                                .format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
-                            stringResource(R.string.premium_first_charge, product.priceText, date)
-                        } else {
-                            val period = stringResource(
-                                if (selected == PremiumPlan.YEARLY) R.string.premium_price_year
-                                else R.string.premium_price_month,
-                                product.priceText
+                        text = when {
+                            trial -> {
+                                val date = LocalDate.now().plusDays(GameConfig.YEARLY_TRIAL_DAYS.toLong())
+                                    .format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+                                stringResource(R.string.premium_first_charge, product.priceText, date)
+                            }
+                            discount != null -> stringResource(
+                                if (yearlySelected) R.string.premium_discount_billing_year
+                                else R.string.premium_discount_billing_month,
+                                discount, product.priceText
                             )
-                            stringResource(R.string.premium_billing_info, period)
+                            else -> {
+                                val period = stringResource(
+                                    if (yearlySelected) R.string.premium_price_year else R.string.premium_price_month,
+                                    product.priceText
+                                )
+                                stringResource(R.string.premium_billing_info, period)
+                            }
                         },
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
+                    )
+                    Text(
+                        text = stringResource(R.string.premium_renewal_notice),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
@@ -210,6 +257,9 @@ fun PlansScreen(
                     scope.launch { snackbar.showSnackbar(context.getString(R.string.premium_restore_done)) }
                 }
             }) { Text(stringResource(R.string.premium_restore)) }
+            TextButton(onClick = {
+                openUrl(context, com.vandircavalheiro.sudokugatos.core.WITHDRAWAL_RIGHT_URL)
+            }) { Text(stringResource(R.string.legal_withdrawal_right)) }
             TextButton(onClick = {
                 openUrl(context, com.vandircavalheiro.sudokugatos.core.TERMS_OF_SERVICE_URL)
             }) { Text(stringResource(R.string.legal_terms_of_service)) }

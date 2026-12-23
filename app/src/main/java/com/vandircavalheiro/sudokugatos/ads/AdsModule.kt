@@ -12,4 +12,8 @@ abstract class AdsModule {
     @Binds
     @Singleton
     abstract fun bindAdProvider(impl: AdMobProvider): AdProvider
+
+    @Binds
+    @Singleton
+    abstract fun bindAdAudience(impl: AgeGateStore): AdAudience
 }

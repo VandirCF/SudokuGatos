@@ -44,4 +44,5 @@
     <string name="album_shiny">Brilhante</string>
     <string name="out_of_lives_recover_golden">Recuperar 1 vida (%1$d Sachês Dourados)</string>
     <string name="out_of_lives_golden_balance">Você tem %1$d Sachês Dourados</string>
+    <string name="gatil_packs_note">Os Sachês Dourados ficam salvos só neste aparelho e se perdem se o app for desinstalado. Você pode desistir da compra em até 7 dias (veja os Termos de Serviço).</string>
 </resources>

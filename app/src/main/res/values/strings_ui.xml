@@ -18,4 +18,17 @@
     <string name="legal_terms_of_service">Termos de Serviço</string>
     <string name="legal_opens_in_browser">Abre no navegador</string>
     <string name="about_original_project">Projeto original, por kaajjo</string>
+    <string name="license_title">Licença e direitos</string>
+    <string name="license_subtitle">Código GPL-3.0 e direitos sobre as artes</string>
+    <string name="license_copyright_title">Autoria</string>
+    <string name="license_copyright_body">Sudoku para Gatos © 2026 Vandir Cavalheiro Filho.\n\nBaseado no LibreSudoku © kaajjo e colaboradores (github.com/kaajjo/Libre-Sudoku).\n\nO código deste aplicativo é software livre: você pode redistribuí-lo e modificá-lo nos termos da GNU General Public License, versão 3, publicada pela Free Software Foundation. Ele é distribuído na esperança de ser útil, mas SEM NENHUMA GARANTIA, nem mesmo a garantia implícita de COMERCIALIZAÇÃO ou de ADEQUAÇÃO A UM FIM ESPECÍFICO. O código-fonte completo está em github.com/VandirCF/SudokuGatos.</string>
+    <string name="license_art_title">Nome e artes: todos os direitos reservados</string>
+    <string name="license_art_body">O nome \"Sudoku para Gatos\", o ícone, o logotipo, as ilustrações dos gatos, as figurinhas e os demais elementos visuais próprios do jogo são criações de Vandir Cavalheiro Filho, com todos os direitos reservados. Eles não fazem parte da licença GPL-3.0 do código e não podem ser copiados, modificados ou redistribuídos sem autorização.</string>
+    <string name="license_full_text_title">Texto integral da licença (versão oficial, em inglês)</string>
+    <string name="about_rights_notice">© 2026 Vandir Cavalheiro Filho. O nome, o ícone, os gatos e as figurinhas do Sudoku para Gatos são criações próprias, com todos os direitos reservados. O código é software livre sob a GPL-3.0.</string>
+    <string name="age_gate_title">Boas-vindas! 🐾</string>
+    <string name="age_gate_question">Em que ano você nasceu?</string>
+    <string name="age_gate_explanation">Usamos essa resposta só para escolher anúncios adequados à idade. Guardamos apenas a faixa etária, somente neste aparelho.</string>
+    <string name="age_gate_confirm">Confirmar</string>
+    <string name="legal_withdrawal_right">Desistência e reembolso (7 dias)</string>
 </resources>

@@ -18,4 +18,17 @@
     <string name="legal_terms_of_service">Términos de Servicio</string>
     <string name="legal_opens_in_browser">Se abre en el navegador</string>
     <string name="about_original_project">Proyecto original, por kaajjo</string>
+    <string name="license_title">Licencia y derechos</string>
+    <string name="license_subtitle">Código GPL-3.0 y derechos sobre las ilustraciones</string>
+    <string name="license_copyright_title">Autoría</string>
+    <string name="license_copyright_body">Sudoku para Gatos © 2026 Vandir Cavalheiro Filho.\n\nBasado en LibreSudoku © kaajjo y colaboradores (github.com/kaajjo/Libre-Sudoku).\n\nEl código de esta aplicación es software libre: puedes redistribuirlo y modificarlo según los términos de la Licencia Pública General GNU, versión 3, publicada por la Free Software Foundation. Se distribuye con la esperanza de que sea útil, pero SIN NINGUNA GARANTÍA, ni siquiera la garantía implícita de COMERCIABILIDAD o de IDONEIDAD PARA UN PROPÓSITO PARTICULAR. El código fuente completo está en github.com/VandirCF/SudokuGatos.</string>
+    <string name="license_art_title">Nombre e ilustraciones: todos los derechos reservados</string>
+    <string name="license_art_body">El nombre \"Sudoku para Gatos\", el icono, el logotipo, las ilustraciones de los gatos, los cromos y los demás elementos visuales propios del juego son creaciones de Vandir Cavalheiro Filho, con todos los derechos reservados. No forman parte de la licencia GPL-3.0 del código y no pueden copiarse, modificarse ni redistribuirse sin autorización.</string>
+    <string name="license_full_text_title">Texto íntegro de la licencia (versión oficial, en inglés)</string>
+    <string name="about_rights_notice">© 2026 Vandir Cavalheiro Filho. El nombre, el icono, los gatos y los cromos de Sudoku para Gatos son creaciones propias, con todos los derechos reservados. El código es software libre bajo la GPL-3.0.</string>
+    <string name="age_gate_title">¡Bienvenida y bienvenido! 🐾</string>
+    <string name="age_gate_question">¿En qué año naciste?</string>
+    <string name="age_gate_explanation">Solo usamos esta respuesta para elegir anuncios adecuados a la edad. Guardamos únicamente el rango de edad, solo en este dispositivo.</string>
+    <string name="age_gate_confirm">Confirmar</string>
+    <string name="legal_withdrawal_right">Desistimiento y reembolso (7 días)</string>
 </resources>

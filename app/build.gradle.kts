@@ -39,8 +39,8 @@ android {
         applicationId = "com.vandircavalheiro.sudokugatos"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.0.1"
+        versionCode = 5
+        versionName = "1.0.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // Endereço https do JSON de configuração remota (vazio = só valores locais). Ex.: -PremoteConfigUrl=https://...

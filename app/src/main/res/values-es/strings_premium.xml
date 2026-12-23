@@ -27,8 +27,8 @@
     <string name="premium_benefit_crown">Corona Premium en el perfil</string>
     <string name="premium_benefit_content">Novedades cada trimestre</string>
     <string name="premium_transparency">Los gatos épicos y las bonificaciones de Premium pasan a ser tuyos para siempre después del primer mes pagado, aunque no renueves. Si hay un reembolso o si la prueba gratis termina sin suscripción, vuelven a la Gatería.</string>
-    <string name="premium_billing_info">Cobro de %1$s. Renovación automática; cancela cuando quieras en Google Play.</string>
-    <string name="premium_first_charge">Primer cobro de %1$s el %2$s.</string>
+    <string name="premium_billing_info">Cobro de %1$s, con renovación automática hasta que canceles.</string>
+    <string name="premium_first_charge">7 días gratis. Después, %1$s al año a partir del %2$s, con renovación automática hasta que canceles.</string>
     <string name="premium_manage">Gestionar o cancelar suscripción</string>
     <string name="premium_restore">Restaurar compras</string>
     <string name="premium_restore_done">Compras verificadas.</string>
@@ -77,4 +77,10 @@
     <string name="ceremony_achievement">Logro: Maestro de la Gatería</string>
     <string name="ceremony_use">Usar al Pretinho</string>
     <string name="ceremony_later">Después</string>
+    <string name="premium_discount_billing_month">Primer mes por %1$s. Después, %2$s al mes, con renovación automática hasta que canceles.</string>
+    <string name="premium_discount_billing_year">Primer año por %1$s. Después, %2$s al año, con renovación automática hasta que canceles.</string>
+    <string name="premium_renewal_notice">Desinstalar la app no cancela la suscripción. Para cancelar, usa \"Gestionar o cancelar suscripción\" abajo o Google Play › Pagos y suscripciones › Suscripciones. Puedes desistir en los 7 días siguientes a la contratación y recibir el reembolso íntegro.</string>
+    <string name="premium_reminder_title">Suscripción activa 🐾</string>
+    <string name="premium_reminder_uninstall">Recordatorio: desinstalar la app no cancela la suscripción. Para cancelar, ve a Google Play › Pagos y suscripciones › Suscripciones.</string>
+    <string name="premium_reminder_trial">Si no quieres que se te cobre, cancela antes de que terminen los 7 días gratis.</string>
 </resources>

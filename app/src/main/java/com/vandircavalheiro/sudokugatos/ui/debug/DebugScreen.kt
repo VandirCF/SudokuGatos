@@ -119,6 +119,7 @@ fun DebugScreen(
                         OutlinedButton(onClick = { viewModel.adsSnapshot() }) { Text("Estado") }
                         OutlinedButton(onClick = { viewModel.resetAdCounters() }) { Text("Zerar") }
                         OutlinedButton(onClick = { viewModel.resetConsent(context) }) { Text("UMP") }
+                        OutlinedButton(onClick = { viewModel.resetAgeGate() }) { Text("Idade") }
                     }
                     if (log.isNotEmpty()) Text(log, style = MaterialTheme.typography.bodySmall)
                 }

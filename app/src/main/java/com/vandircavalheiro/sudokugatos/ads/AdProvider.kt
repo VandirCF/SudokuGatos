@@ -5,6 +5,12 @@ import android.content.Context
 
 /** Camada fina sobre o SDK de anúncios, para a lógica do [AdManager] poder ser testada sem o SDK. */
 interface AdProvider {
+    /**
+     * Configura o público antes de [initialize]: anúncios sempre com classificação livre e, para menores de
+     * 13 anos, tratados como direcionados a crianças (sem personalização).
+     */
+    fun configureAudience(childDirected: Boolean) {}
+
     fun initialize(context: Context, onDone: () -> Unit)
 
     val interstitialReady: Boolean

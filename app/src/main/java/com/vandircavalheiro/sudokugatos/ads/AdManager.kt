@@ -47,7 +47,8 @@ class AdManager(
     private val store: AdsStateStore,
     private val timeGuard: TimeGuard,
     gameEvents: GameEventBus,
-    private val scope: CoroutineScope
+    private val scope: CoroutineScope,
+    private val audience: AdAudience = AdAudience.Unrestricted
 ) {
     @Inject
     constructor(
@@ -57,10 +58,11 @@ class AdManager(
         guard: AdGuard,
         store: AdsStateStore,
         timeGuard: TimeGuard,
-        gameEvents: GameEventBus
+        gameEvents: GameEventBus,
+        audience: AdAudience
     ) : this(
         provider, consent, entitlement, guard, store, timeGuard, gameEvents,
-        CoroutineScope(SupervisorJob() + Dispatchers.Main)
+        CoroutineScope(SupervisorJob() + Dispatchers.Main), audience
     )
 
     private val _rewardedAvailable = MutableStateFlow(false)
@@ -85,12 +87,24 @@ class AdManager(
         }
     }
 
-    /** Pede o consentimento (UMP) e só então inicializa o SDK e pré-carrega os anúncios. */
+    /**
+     * Aplica a faixa etária (pergunta de idade), pede o consentimento (UMP) e só então inicializa o SDK e
+     * pré-carrega os anúncios. A MainActivity só chama depois que a idade foi respondida.
+     */
     fun start(activity: Activity) {
         if (started) return
         started = true
         val context = activity.applicationContext
         appContext = context
+        scope.launch {
+            val childDirected = audience.awaitChildDirected()
+            provider.configureAudience(childDirected)
+            consent.underAgeOfConsent = childDirected
+            gatherConsentAndInit(activity, context)
+        }
+    }
+
+    private fun gatherConsentAndInit(activity: Activity, context: Context) {
         consent.gatherConsent(activity) { canRequestAds ->
             if (canRequestAds) {
                 scope.launch(Dispatchers.IO) {

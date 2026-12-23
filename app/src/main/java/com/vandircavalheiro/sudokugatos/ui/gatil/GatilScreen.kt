@@ -293,6 +293,19 @@ private fun SectionTitle(text: String) {
 
 @Composable
 private fun PacksRow(products: Map<String, ProductInfo>, onBuy: (GoldenPack) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    PacksCards(products, onBuy)
+    // Dever de informação (CDC): o que se perde ao desinstalar e o direito de arrependimento.
+    Text(
+        text = stringResource(R.string.gatil_packs_note),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+    }
+}
+
+@Composable
+private fun PacksCards(products: Map<String, ProductInfo>, onBuy: (GoldenPack) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         GoldenPacks.all.forEach { pack ->
             val label = when (pack.productId) {

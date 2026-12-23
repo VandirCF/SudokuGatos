@@ -119,7 +119,8 @@ class PlayAccessProvider @Inject constructor(
                         if (currency.isNotEmpty()) this.currency = java.util.Currency.getInstance(currency)
                     }.format(yearlyMicros / 12_000_000.0)
                 } else null,
-                discountPriceText = discount?.let(::price)
+                // a oferta de desconto tem duas fases (desconto, depois o preço normal): o desconto é a primeira
+                discountPriceText = discount?.pricingPhases?.pricingPhaseList?.firstOrNull()?.formattedPrice
             )
         }
         return result
