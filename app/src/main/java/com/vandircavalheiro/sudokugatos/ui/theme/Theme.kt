@@ -7,8 +7,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.graphics.Color
-import com.google.accompanist.systemuicontroller.rememberSystemUiController
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
+import com.vandircavalheiro.sudokugatos.ui.util.findActivity
 import com.vandircavalheiro.sudokugatos.ui.theme.cats.ThemeCatalog
 import com.vandircavalheiro.sudokugatos.ui.theme.cats.ThemeDefinition
 
@@ -25,18 +26,22 @@ fun LibreSudokuTheme(
     val colorScheme = remember(theme, darkTheme, amoled) {
         theme.palette(darkTheme).toColorScheme(darkTheme, amoled)
     }
-    val systemUiController = rememberSystemUiController()
+    val view = LocalView.current
 
     CompositionLocalProvider(LocalCatTheme provides theme) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = Typography,
             content = {
-                SideEffect {
-                    systemUiController.setSystemBarsColor(
-                        color = Color.Transparent,
-                        darkIcons = !darkTheme
-                    )
+                // As barras já são transparentes (enableEdgeToEdge); aqui só o contraste dos ícones segue o tema.
+                if (!view.isInEditMode) {
+                    SideEffect {
+                        val window = view.context.findActivity()?.window ?: return@SideEffect
+                        WindowCompat.getInsetsController(window, view).apply {
+                            isAppearanceLightStatusBars = !darkTheme
+                            isAppearanceLightNavigationBars = !darkTheme
+                        }
+                    }
                 }
 
                 content()

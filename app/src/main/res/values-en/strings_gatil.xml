@@ -44,4 +44,5 @@
     <string name="album_shiny">Shiny</string>
     <string name="out_of_lives_recover_golden">Recover 1 life (%1$d Golden Pouches)</string>
     <string name="out_of_lives_golden_balance">You have %1$d Golden Pouches</string>
+    <string name="gatil_packs_note">Golden Sachets are saved only on this device and are lost if the app is uninstalled. You can cancel a purchase within 7 days (see the Terms of Service).</string>
 </resources>

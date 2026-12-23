@@ -27,8 +27,8 @@
     <string name="premium_benefit_crown">Coroa Premium no perfil</string>
     <string name="premium_benefit_content">Novidades a cada trimestre</string>
     <string name="premium_transparency">Os gatos épicos e bônus do Premium passam a ser seus para sempre depois do primeiro mês pago, mesmo que você não renove. Em caso de reembolso ou se o teste grátis terminar sem assinatura, eles voltam para o Gatil.</string>
-    <string name="premium_billing_info">Cobrança de %1$s. Renovação automática; cancele quando quiser na Google Play.</string>
-    <string name="premium_first_charge">Primeira cobrança de %1$s em %2$s.</string>
+    <string name="premium_billing_info">Cobrança de %1$s, com renovação automática até você cancelar.</string>
+    <string name="premium_first_charge">7 dias grátis. Depois, %1$s por ano a partir de %2$s, com renovação automática até você cancelar.</string>
     <string name="premium_manage">Gerenciar ou cancelar assinatura</string>
     <string name="premium_restore">Restaurar compras</string>
     <string name="premium_restore_done">Compras verificadas.</string>
@@ -77,4 +77,10 @@
     <string name="ceremony_achievement">Conquista: Mestre do Gatil</string>
     <string name="ceremony_use">Usar o Pretinho</string>
     <string name="ceremony_later">Depois</string>
+    <string name="premium_discount_billing_month">Primeiro mês por %1$s. Depois, %2$s por mês, com renovação automática até você cancelar.</string>
+    <string name="premium_discount_billing_year">Primeiro ano por %1$s. Depois, %2$s por ano, com renovação automática até você cancelar.</string>
+    <string name="premium_renewal_notice">Desinstalar o app não cancela a assinatura. Para cancelar, use \"Gerenciar ou cancelar assinatura\" abaixo ou Google Play › Pagamentos e assinaturas › Assinaturas. Você pode desistir em até 7 dias da contratação e receber o reembolso integral.</string>
+    <string name="premium_reminder_title">Assinatura ativa 🐾</string>
+    <string name="premium_reminder_uninstall">Lembrete: desinstalar o app não cancela a assinatura. Para cancelar, acesse Google Play › Pagamentos e assinaturas › Assinaturas.</string>
+    <string name="premium_reminder_trial">Se não quiser ser cobrado, cancele antes do fim dos 7 dias grátis.</string>
 </resources>

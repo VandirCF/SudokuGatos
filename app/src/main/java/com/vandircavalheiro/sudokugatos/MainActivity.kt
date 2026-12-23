@@ -1,8 +1,10 @@
 package com.vandircavalheiro.sudokugatos
 
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.os.Bundle
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.WindowInsets
@@ -46,6 +48,10 @@ import com.vandircavalheiro.sudokugatos.economy.HintsManager
 import com.vandircavalheiro.sudokugatos.ui.theme.cats.ThemeStore
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import androidx.compose.runtime.remember
 import com.vandircavalheiro.sudokugatos.ui.theme.cats.ThemeCatalog
 import com.vandircavalheiro.sudokugatos.ui.theme.cats.ThemeManager
 import com.vandircavalheiro.sudokugatos.core.utils.GlobalExceptionHandler
@@ -72,6 +78,9 @@ import javax.inject.Inject
 
 val LocalBoardColors = staticCompositionLocalOf { SudokuBoardColorsImpl() }
 
+/** Largura mínima (dp) a partir da qual o aparelho é tratado como tela grande e não fica preso em retrato. */
+private const val LARGE_SCREEN_MIN_WIDTH_DP = 600
+
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
     @Inject
@@ -82,6 +91,9 @@ class MainActivity : AppCompatActivity() {
 
     @Inject
     lateinit var adGuard: AdGuard
+
+    @Inject
+    lateinit var ageGateStore: com.vandircavalheiro.sudokugatos.ads.AgeGateStore
 
     @Inject
     lateinit var hintsManager: HintsManager
@@ -105,6 +117,9 @@ class MainActivity : AppCompatActivity() {
     lateinit var retentionStore: RetentionStore
 
     @Inject
+    lateinit var trustedTimeSync: com.vandircavalheiro.sudokugatos.core.time.TrustedTimeSync
+
+    @Inject
     lateinit var remoteConfigManager: com.vandircavalheiro.sudokugatos.config.RemoteConfigManager
 
     override fun onStart() {
@@ -112,11 +127,18 @@ class MainActivity : AppCompatActivity() {
         // ao voltar do segundo plano: reconfere compras e assinatura (reembolso, expiração, renovação)
         lifecycleScope.launch { accessManager.refresh() }
         lifecycleScope.launch { retentionCoordinator.onAppOpen() }
+        // hora de rede: se a âncora do relógio for corrigida, refaz a abertura do dia com a data certa
+        lifecycleScope.launch { if (trustedTimeSync.sync()) retentionCoordinator.onAppOpen() }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Ponta a ponta pela API atual (Android 15+ já aplica por padrão); as cores dos ícones das barras vêm do tema.
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        WindowCompat.setDecorFitsSystemWindows(window, false)
+        // Celulares continuam em retrato; telas grandes (tablets, dobráveis, desktop) giram e redimensionam livremente.
+        if (resources.configuration.smallestScreenWidthDp < LARGE_SCREEN_MIN_WIDTH_DP) {
+            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        }
         if (!BuildConfig.DEBUG) {
             GlobalExceptionHandler.initialize(applicationContext, CrashActivity::class.java)
         }
@@ -131,8 +153,11 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             StickerReminderScheduler.apply(applicationContext, retentionStore.read().notificationsEnabled)
         }
-        // Consentimento (UMP) primeiro; o SDK de anúncios só inicia se for permitido.
-        adManager.start(this)
+        // Pergunta de idade primeiro, depois o consentimento (UMP); o SDK de anúncios só inicia se for permitido.
+        lifecycleScope.launch {
+            ageGateStore.bracket.filterNotNull().first()
+            adManager.start(this@MainActivity)
+        }
 
         setContent {
             val mainViewModel: MainActivityViewModel = hiltViewModel()
@@ -141,6 +166,9 @@ class MainActivity : AppCompatActivity() {
             val amoledBlack by mainViewModel.amoledBlack.collectAsStateWithLifecycle(PreferencesConstants.DEFAULT_AMOLED_BLACK)
             val firstLaunch by mainViewModel.firstLaunch.collectAsStateWithLifecycle(false)
             val catTheme by mainViewModel.activeTheme.collectAsStateWithLifecycle(ThemeCatalog.default)
+            // começa como "respondida" para não piscar a pergunta antes de ler o que está salvo
+            val ageAnswered by remember { ageGateStore.bracket.map { it != null } }
+                .collectAsStateWithLifecycle(initialValue = true)
             val isDark = when (darkTheme) {
                 1 -> false
                 2 -> true
@@ -224,6 +252,12 @@ class MainActivity : AppCompatActivity() {
                             enabled = overlaysEnabled,
                             onOpenAlbum = { navController.navigate(AlbumScreenDestination()) }
                         )
+                        if (!ageAnswered) {
+                            val currentYear = java.time.LocalDate.now().year
+                            com.vandircavalheiro.sudokugatos.ui.agegate.AgeGateDialog(currentYear) { birthYear ->
+                                lifecycleScope.launch { ageGateStore.answer(birthYear, currentYear) }
+                            }
+                        }
                     }
                 }
             }

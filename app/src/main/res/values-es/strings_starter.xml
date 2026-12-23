@@ -11,7 +11,7 @@
     <string name="starter_price">%1$s (pago único)</string>
     <string name="starter_buy">Quiero el paquete</string>
     <string name="starter_later">Ahora no</string>
-    <string name="starter_note">Sin suscripción ni renovación. Las patitas y los cromos se siguen consiguiendo jugando, iguales para todos.</string>
+    <string name="starter_note">Sin suscripción ni renovación. Las patitas y los cromos se siguen consiguiendo jugando, iguales para todos. Puedes desistir de la compra en los 7 días siguientes (consulta los Términos de Servicio).</string>
     <string name="starter_msg_active">¡Paquete de bienvenida activado! Gracias por apoyar 🐾</string>
     <string name="settings_analytics_title">Estadísticas anónimas</string>
     <string name="settings_analytics_text">Ayuda a mejorar el juego. No envía datos personales.</string>

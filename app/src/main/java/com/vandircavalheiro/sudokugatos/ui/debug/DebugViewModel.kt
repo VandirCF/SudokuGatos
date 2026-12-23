@@ -50,6 +50,7 @@ class DebugViewModel @Inject constructor(
     private val storage: StorageManager,
     val timeGuard: TimeGuard,
     private val adManager: AdManager,
+    private val ageGateStore: com.vandircavalheiro.sudokugatos.ads.AgeGateStore,
     private val adGuard: AdGuard,
     private val entitlement: EntitlementManager,
     private val billing: RoutingBillingProvider,
@@ -176,6 +177,11 @@ class DebugViewModel @Inject constructor(
     fun resetConsent(context: Context) {
         adManager.debugResetConsent(context)
         _log.value = "consentimento UMP apagado; reabra o app"
+    }
+
+    fun resetAgeGate() {
+        viewModelScope.launch { ageGateStore.debugReset() }
+        _log.value = "pergunta de idade apagada; reabra o app"
     }
 
     // ---- Compras simuladas (somente debug)

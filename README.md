@@ -27,3 +27,5 @@ Para gerar o release, veja [CHECKLIST_PUBLICACAO.md](CHECKLIST_PUBLICACAO.md).
 ## Licença e créditos
 
 Este projeto é distribuído sob a **GNU GPL v3** (veja [LICENSE](LICENSE)). Ele é uma obra derivada do [LibreSudoku](https://github.com/kaajjo/Libre-Sudoku), de kaajjo e colaboradores, também sob GPL-3.0; o histórico do Git preserva a autoria original. O código-fonte completo deve permanecer disponível a quem receber o aplicativo, e os avisos de licença e autoria do projeto de origem não podem ser removidos.
+
+O **nome, o ícone, as ilustrações dos gatos e as figurinhas** não fazem parte da GPL: são obras próprias, com todos os direitos reservados. Veja [ASSETS_LICENSE.md](ASSETS_LICENSE.md) antes de redistribuir uma versão modificada.

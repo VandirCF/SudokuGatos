@@ -14,5 +14,21 @@
     <string name="themes_locked_hint">Coming soon to the Cattery</string>
     <string name="import_sudoku_label">Import sudoku</string>
     <string name="about_based_on">Based on LibreSudoku (GPL-3.0)</string>
+    <string name="legal_privacy_policy">Privacy Policy</string>
+    <string name="legal_terms_of_service">Terms of Service</string>
+    <string name="legal_opens_in_browser">Opens in the browser</string>
     <string name="about_original_project">Original project, by kaajjo</string>
+    <string name="license_title">License and rights</string>
+    <string name="license_subtitle">GPL-3.0 code and rights to the artwork</string>
+    <string name="license_copyright_title">Authorship</string>
+    <string name="license_copyright_body">Sudoku para Gatos © 2026 Vandir Cavalheiro Filho.\n\nBased on LibreSudoku © kaajjo and contributors (github.com/kaajjo/Libre-Sudoku).\n\nThe code of this app is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License, version 3, as published by the Free Software Foundation. It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. The complete source code is available at github.com/VandirCF/SudokuGatos.</string>
+    <string name="license_art_title">Name and artwork: all rights reserved</string>
+    <string name="license_art_body">The name \"Sudoku para Gatos\", the icon, the logo, the cat illustrations, the stickers and the game\'s other original visual elements are creations of Vandir Cavalheiro Filho, with all rights reserved. They are not part of the GPL-3.0 license of the code and may not be copied, modified or redistributed without permission.</string>
+    <string name="license_full_text_title">Full license text (official English version)</string>
+    <string name="about_rights_notice">© 2026 Vandir Cavalheiro Filho. The name, icon, cats and stickers of Sudoku para Gatos are original creations, with all rights reserved. The code is free software under the GPL-3.0.</string>
+    <string name="age_gate_title">Welcome! 🐾</string>
+    <string name="age_gate_question">What year were you born?</string>
+    <string name="age_gate_explanation">We only use this answer to choose age-appropriate ads. We keep just the age range, and only on this device.</string>
+    <string name="age_gate_confirm">Confirm</string>
+    <string name="legal_withdrawal_right">Cancellation and refund (7 days)</string>
 </resources>

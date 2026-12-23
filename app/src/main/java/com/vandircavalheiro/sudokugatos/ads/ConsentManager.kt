@@ -16,6 +16,10 @@ import javax.inject.Singleton
 class ConsentManager @Inject constructor() {
     private var consentInformation: ConsentInformation? = null
 
+    /** Menor de 13 anos (pergunta de idade): o formulário de consentimento trata o usuário como menor. */
+    @Volatile
+    var underAgeOfConsent: Boolean = false
+
     fun canRequestAds(): Boolean = consentInformation?.canRequestAds() == true
 
     /** Verdadeiro quando a região exige oferecer ao jogador a revisão das escolhas de privacidade. */
@@ -28,7 +32,7 @@ class ConsentManager @Inject constructor() {
         consentInformation = info
         info.requestConsentInfoUpdate(
             activity,
-            ConsentRequestParameters.Builder().build(),
+            ConsentRequestParameters.Builder().setTagForUnderAgeOfConsent(underAgeOfConsent).build(),
             {
                 UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) {
                     onComplete(info.canRequestAds())

@@ -11,7 +11,7 @@
     <string name="starter_price">%1$s (compra única)</string>
     <string name="starter_buy">Quero o pacote</string>
     <string name="starter_later">Agora não</string>
-    <string name="starter_note">Sem assinatura nem renovação. Patinhas e figurinhas continuam sendo conquistadas jogando, iguais para todos.</string>
+    <string name="starter_note">Sem assinatura nem renovação. Patinhas e figurinhas continuam sendo conquistadas jogando, iguais para todos. Você pode desistir da compra em até 7 dias (veja os Termos de Serviço).</string>
     <string name="starter_msg_active">Pacote de boas-vindas ativado! Obrigado por apoiar 🐾</string>
     <string name="settings_analytics_title">Estatísticas anônimas</string>
     <string name="settings_analytics_text">Ajuda a melhorar o jogo. Não envia dados pessoais.</string>

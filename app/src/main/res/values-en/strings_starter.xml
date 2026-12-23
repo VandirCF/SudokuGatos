@@ -11,7 +11,7 @@
     <string name="starter_price">%1$s (one-time purchase)</string>
     <string name="starter_buy">I want the pack</string>
     <string name="starter_later">Not now</string>
-    <string name="starter_note">No subscription or renewal. Paws and stickers are still earned by playing, the same for everyone.</string>
+    <string name="starter_note">No subscription or renewal. Paws and stickers are still earned by playing, the same for everyone. You can cancel the purchase within 7 days (see the Terms of Service).</string>
     <string name="starter_msg_active">Welcome pack is on! Thanks for your support 🐾</string>
     <string name="settings_analytics_title">Anonymous statistics</string>
     <string name="settings_analytics_text">Helps improve the game. No personal data is sent.</string>

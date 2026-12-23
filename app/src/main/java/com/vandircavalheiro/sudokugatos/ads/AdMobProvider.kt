@@ -7,6 +7,7 @@ import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.FullScreenContentCallback
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.MobileAds
+import com.google.android.gms.ads.RequestConfiguration
 import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import com.google.android.gms.ads.rewarded.RewardedAd
@@ -23,6 +24,22 @@ import javax.inject.Singleton
 class AdMobProvider @Inject constructor() : AdProvider {
     private var interstitial: InterstitialAd? = null
     private var rewarded: RewardedAd? = null
+
+    override fun configureAudience(childDirected: Boolean) {
+        val config = MobileAds.getRequestConfiguration().toBuilder()
+            // classificação livre para todos: o jogo pode atrair crianças (público misto)
+            .setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_G)
+            .setTagForChildDirectedTreatment(
+                if (childDirected) RequestConfiguration.TAG_FOR_CHILD_DIRECTED_TREATMENT_TRUE
+                else RequestConfiguration.TAG_FOR_CHILD_DIRECTED_TREATMENT_UNSPECIFIED
+            )
+            .setTagForUnderAgeOfConsent(
+                if (childDirected) RequestConfiguration.TAG_FOR_UNDER_AGE_OF_CONSENT_TRUE
+                else RequestConfiguration.TAG_FOR_UNDER_AGE_OF_CONSENT_UNSPECIFIED
+            )
+            .build()
+        MobileAds.setRequestConfiguration(config)
+    }
 
     override fun initialize(context: Context, onDone: () -> Unit) {
         MobileAds.initialize(context) { onDone() }

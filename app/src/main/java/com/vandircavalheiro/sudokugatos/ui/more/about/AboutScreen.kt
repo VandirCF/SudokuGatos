@@ -48,9 +48,9 @@ import com.vandircavalheiro.sudokugatos.R
 import com.vandircavalheiro.sudokugatos.core.GITHUB_REPOSITORY
 import com.vandircavalheiro.sudokugatos.core.ORIGINAL_PROJECT_URL
 import com.vandircavalheiro.sudokugatos.destinations.AboutLibrariesScreenDestination
+import com.vandircavalheiro.sudokugatos.destinations.LicenseScreenDestination
 import com.vandircavalheiro.sudokugatos.ui.components.AnimatedNavigation
 import com.vandircavalheiro.sudokugatos.ui.theme.ColorUtils.harmonizeWithPrimary
-import com.vandircavalheiro.sudokugatos.ui.theme.icons.LibreSudokuIconAlt
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 
@@ -90,13 +90,15 @@ fun AboutScreen(
                     .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                     .align(Alignment.CenterHorizontally)
             ) {
+                // Logo próprio do Sudoku para Gatos (o ícone do LibreSudoku não é usado como marca do app).
                 Icon(
                     modifier = Modifier
                         .padding(12.dp)
                         .align(Alignment.Center)
                         .size(48.dp),
-                    imageVector = Icons.Rounded.LibreSudokuIconAlt,
-                    contentDescription = null
+                    painter = painterResource(R.drawable.cat_logo),
+                    contentDescription = null,
+                    tint = androidx.compose.ui.graphics.Color.Unspecified
                 )
             }
             Spacer(modifier = Modifier.height(16.dp))
@@ -151,13 +153,37 @@ fun AboutScreen(
                     onClick = { uriHandler.openUri(ORIGINAL_PROJECT_URL) }
                 )
                 AboutSectionBox(
+                    title = stringResource(R.string.license_title),
+                    subtitle = stringResource(R.string.license_subtitle),
+                    icon = Icons.Outlined.Info,
+                    onClick = { navigator.navigate(LicenseScreenDestination()) }
+                )
+                AboutSectionBox(
                     title = stringResource(R.string.libraries_licenses),
                     subtitle = stringResource(R.string.libraries_licenses_title),
                     icon = Icons.Outlined.Info,
                     onClick = { navigator.navigate(AboutLibrariesScreenDestination()) }
                 )
+                AboutSectionBox(
+                    title = stringResource(R.string.legal_privacy_policy),
+                    subtitle = stringResource(R.string.legal_opens_in_browser),
+                    icon = Icons.Outlined.Info,
+                    onClick = { uriHandler.openUri(com.vandircavalheiro.sudokugatos.core.PRIVACY_POLICY_URL) }
+                )
+                AboutSectionBox(
+                    title = stringResource(R.string.legal_terms_of_service),
+                    subtitle = stringResource(R.string.legal_opens_in_browser),
+                    icon = Icons.Outlined.Info,
+                    onClick = { uriHandler.openUri(com.vandircavalheiro.sudokugatos.core.TERMS_OF_SERVICE_URL) }
+                )
             }
 
+            Text(
+                text = stringResource(R.string.about_rights_notice),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp)
+            )
         }
     }
 }
